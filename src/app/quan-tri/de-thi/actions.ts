@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 
-export const FORM_ROLES = ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "CHIEF_RATER", "EXAM_BOARD", "BLUEPRINT_OWNER", "TECH_LEAD"];
+const FORM_ROLES = ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "CHIEF_RATER", "EXAM_BOARD", "BLUEPRINT_OWNER", "TECH_LEAD"];
 const UUID = /^[0-9a-f-]{36}$/i;
 
 const ERR: Record<string, string> = {
