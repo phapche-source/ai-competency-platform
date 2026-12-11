@@ -1,7 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { createUserClient } from "@/lib/supabase/server";
-import { adminClient } from "@/lib/supabase/admin";
 
 export type SessionUser = { id: string; email: string | null; roles: string[] };
 
@@ -13,6 +12,8 @@ export const STAFF_ROLES = [
   "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "EXECUTIVE",
 ];
 
+const ALL_ROLES = [...STAFF_ROLES, "CANDIDATE", "FINANCE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"];
+
 /** Roles that may import or edit the item bank. */
 export const BANK_EDITORS = ["PRODUCT_OWNER", "ITEM_AUTHOR", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD"];
 
@@ -21,20 +22,20 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const { data } = await supabase.auth.getUser();
   if (!data.user) return null;
 
-  // Same rule as public.has_any_role(): ACTIVE, in effect, GLOBAL scope.
-  const now = new Date().toISOString();
-  const { data: rows } = await adminClient()
-    .from("role_assignments")
-    .select("status, effective_from, effective_to, scope_type, roles(code)")
-    .eq("user_id", data.user.id)
-    .eq("status", "ACTIVE")
-    .eq("scope_type", "GLOBAL")
-    .lte("effective_from", now);
-
-  const roles = (rows ?? [])
-    .filter((r) => !r.effective_to || r.effective_to > now)
-    .map((r) => (r.roles as unknown as { code: string } | null)?.code)
-    .filter((c): c is string => Boolean(c));
+  // Preferred: one call to app_my_roles(). Fallback: has_any_role() per code (same rule: ACTIVE, in effect, GLOBAL).
+  let roles: string[] = [];
+  const mine = await supabase.rpc("app_my_roles");
+  if (!mine.error && Array.isArray(mine.data)) {
+    roles = mine.data as string[];
+  } else {
+    const checks = await Promise.all(
+      ALL_ROLES.map(async (code) => {
+        const r = await supabase.rpc("has_any_role", { p_codes: [code] });
+        return r.data === true ? code : null;
+      }),
+    );
+    roles = checks.filter((c): c is string => Boolean(c));
+  }
 
   return { id: data.user.id, email: data.user.email ?? null, roles };
 }

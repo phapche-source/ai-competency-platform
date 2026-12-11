@@ -1,12 +1,11 @@
 import "server-only";
-import { adminClient } from "@/lib/supabase/admin";
+import { createUserClient } from "@/lib/supabase/server";
 import type { ParsedItem } from "@/lib/import/vthrive-xlsx";
 
 export type CommitResult = { inserted: number; skippedExisting: string[]; failed: { itemCode: string; message: string }[] };
 
 /** Latest framework version of the track that belongs to a population (F1..F6). */
-async function trackFor(population: string) {
-  const db = adminClient();
+async function trackFor(db: Awaited<ReturnType<typeof createUserClient>>, population: string) {
   const { data: track, error } = await db.from("tracks").select("id").eq("code", population).single();
   if (error || !track) throw new Error(`Không tìm thấy track cho ${population}`);
   const { data: fv } = await db
@@ -21,15 +20,15 @@ async function trackFor(population: string) {
  * (re-importing the same file is safe); editing an existing item goes through review, not import.
  */
 export async function commitItems(items: ParsedItem[], population: string, userId: string, fileName: string): Promise<CommitResult> {
-  const db = adminClient();
-  const { trackId, frameworkVersionId } = await trackFor(population);
+  // Runs as the signed-in user: RLS (items_insert_owner / items_insert_author) decides what may be inserted.
+  const db = await createUserClient();
+  const { trackId, frameworkVersionId } = await trackFor(db, population);
 
   const codes = items.map((i) => i.itemCode);
   const { data: existing } = await db.from("items").select("item_code").in("item_code", codes);
   const existingSet = new Set((existing ?? []).map((e) => e.item_code as string));
   const fresh = items.filter((i) => !existingSet.has(i.itemCode));
 
-  const { data: author } = await db.from("users").select("id").eq("id", userId).maybeSingle();
 
   const rows = fresh.map((i) => ({
     item_code: i.itemCode,
@@ -52,7 +51,8 @@ export async function commitItems(items: ParsedItem[], population: string, userI
     source_language_status: "UNVERIFIED",
     source_license: "USAII / AIVAC",
     est_time_seconds: 60,
-    imported_by: author?.id ?? null,
+    author_id: userId,
+    imported_by: userId,
     note: `Nhập từ ${fileName} · ${i.sheet} dòng ${i.row}`,
   }));
 
@@ -73,7 +73,7 @@ export async function commitItems(items: ParsedItem[], population: string, userI
   await db.from("audit_events").insert({
     action: "ITEM_BANK_IMPORT",
     resource_type: "items",
-    actor_user_id: author?.id ?? null,
+    actor_user_id: userId,
     reason: `${population} · ${fileName}: thêm ${inserted}, bỏ qua ${existingSet.size} câu đã có, lỗi ${failed.length}`,
   }).then(() => undefined, () => undefined);
 

@@ -1,5 +1,6 @@
 import "server-only";
-import { adminClient } from "@/lib/supabase/admin";
+import { publicClient } from "@/lib/supabase/public";
+import { createUserClient } from "@/lib/supabase/server";
 
 export type Bilingual = { vi: string; en: string };
 export type Population = { code: string; name: Bilingual; description: string | null; minLevel: string | null; maxLevel: string | null; trackId: string | null };
@@ -13,7 +14,10 @@ export type PracticalSpec = { level: string; titleVi: string; titleEn: string; d
 export const POPULATION_CODES = ["F1", "F2", "F3", "F4", "F5", "F6"] as const;
 
 export async function loadFramework() {
-  const db = adminClient();
+  // Signed-in users read through their own session (staff also see tracks); visitors use the anon client.
+  const user = await createUserClient();
+  const { data: auth } = await user.auth.getUser();
+  const db = auth.user ? user : publicClient();
   const [pop, tracks, ref, comp, lv, bands, pls] = await Promise.all([
     db.from("population_profiles").select("population_code,name,name_vi,description,minimum_level,maximum_level"),
     db.from("tracks").select("id,code,name,name_en"),
@@ -23,7 +27,8 @@ export async function loadFramework() {
     db.from("theory_eligibility_bands").select("band_code,min_score,max_score,max_practical_level,score_scale_max,status"),
     db.from("practical_level_specs").select("level_code,certification_title_vi,certification_title_en,duration_text,marks_breakdown,pass_threshold_pct,required_evidence,expected_capability,status,note"),
   ]);
-  for (const r of [pop, tracks, ref, comp, lv, bands, pls]) if (r.error) throw new Error(r.error.message);
+  // Core ontology must load; tracks/bands/practical specs may be hidden by RLS for visitors.
+  for (const r of [pop, ref, comp, lv]) if (r.error) throw new Error(r.error.message);
 
   const trackByCode = new Map((tracks.data ?? []).map((t) => [t.code, t]));
   const populations: Population[] = (pop.data ?? [])

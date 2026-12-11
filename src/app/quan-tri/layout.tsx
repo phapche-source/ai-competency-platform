@@ -10,6 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri">Tổng quan</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/ngan-hang">Ngân hàng câu hỏi</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/ngan-hang/nhap">Nhập từ Excel</Link>
+        <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/ai-ra-de">AI hỗ trợ ra đề</Link>
       </aside>
       <div>{children}</div>
     </div>

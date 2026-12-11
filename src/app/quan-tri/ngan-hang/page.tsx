@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { adminClient } from "@/lib/supabase/admin";
+import { createUserClient } from "@/lib/supabase/server";
 
 const PAGE = 50;
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p ?? 1));
-  let q = adminClient()
+  const db = await createUserClient();
+  let q = db
     .from("items")
     .select("id,item_code,population_framework_code,domain_code,competency_code,target_level,difficulty_class,item_kind,status,stem", { count: "exact" })
     .order("item_code")

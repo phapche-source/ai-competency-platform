@@ -1,11 +1,11 @@
 import "server-only";
-import { adminClient } from "@/lib/supabase/admin";
+import { createUserClient } from "@/lib/supabase/server";
 
 export type CoverageRow = { population: string; blueprint: string | null; target: number; total: number; ready: number; byDifficulty: Record<string, { have: number; need: number }> };
 
 /** Theory item counts per framework vs the active V-THRIVE theory blueprint (Blueprint 31/10/2026, Table 5). */
 export async function theoryCoverage(): Promise<CoverageRow[]> {
-  const db = adminClient();
+  const db = await createUserClient();
   const [{ data: bps }, { data: cells }, { data: items }] = await Promise.all([
     db.from("blueprints").select("id,blueprint_code,population_framework_code,total_items,status").like("blueprint_code", "VT-THEORY-%").neq("status", "RETIRED"),
     db.from("blueprint_cells").select("blueprint_id,difficulty_class,item_count"),
