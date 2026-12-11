@@ -20,7 +20,9 @@ export async function loadFramework() {
   const db = auth.user ? user : publicClient();
   const [pop, tracks, ref, comp, lv, bands, pls] = await Promise.all([
     db.from("population_profiles").select("population_code,name,name_vi,description,minimum_level,maximum_level"),
-    db.from("tracks").select("id,code,name,name_en"),
+    auth.user
+      ? db.from("tracks").select("id,code,name,name_en")
+      : db.from("tracks").select("code,name,name_en").then((r) => ({ ...r, data: (r.data ?? []).map((t) => ({ ...t, id: null as string | null })) })),
     db.from("vthrive_reference").select("domain_code,name,focus,display_order"),
     db.from("vthrive_competencies").select("competency_code,domain_code,name,name_vi,implementation_descriptor_en,implementation_descriptor_vi,display_order"),
     db.from("vthrive_levels").select("level_code,level_order,name,name_vi,descriptor,descriptor_vi"),

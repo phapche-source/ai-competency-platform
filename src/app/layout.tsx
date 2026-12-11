@@ -24,6 +24,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
             <nav className="flex gap-4 text-sm text-slate-600">
               <Link href="/khung" className="hover:text-slate-900">Khung năng lực</Link>
+              <Link href="/thi" className="hover:text-slate-900">Thi lý thuyết</Link>
+              {user && <Link href="/ket-qua" className="hover:text-slate-900">Kết quả của tôi</Link>}
               {hasAnyRole(user, STAFF_ROLES) && <Link href="/quan-tri" className="hover:text-slate-900">Quản trị</Link>}
             </nav>
             <div className="ml-auto text-sm">

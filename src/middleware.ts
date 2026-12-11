@@ -19,7 +19,8 @@ export async function middleware(request: NextRequest) {
   });
   const { data } = await supabase.auth.getUser();
 
-  if (!data.user && request.nextUrl.pathname.startsWith("/quan-tri")) {
+  const p = request.nextUrl.pathname;
+  if (!data.user && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua"))) {
     const login = request.nextUrl.clone();
     login.pathname = "/dang-nhap";
     login.searchParams.set("next", request.nextUrl.pathname);
