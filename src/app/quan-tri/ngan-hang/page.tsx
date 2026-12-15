@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { createUserClient } from "@/lib/supabase/server";
+import { getT } from "@/i18n/server";
 
 const PAGE = 50;
 
@@ -7,6 +8,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p ?? 1));
   const db = await createUserClient();
+  const { t } = await getT();
   let q = db
     .from("items")
     .select("id,item_code,population_framework_code,domain_code,competency_code,target_level,difficulty_class,item_kind,status,stem", { count: "exact" })
@@ -25,21 +27,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Ngân hàng câu hỏi</h1>
-        <Link href="/quan-tri/ngan-hang/nhap" className="btn">Nhập từ Excel</Link>
+        <h1 className="text-2xl font-bold">{t("adm.bankTitle")}</h1>
+        <Link href="/quan-tri/ngan-hang/nhap" className="btn">{t("admin.import")}</Link>
       </div>
       <form className="card flex flex-wrap items-end gap-3 text-sm">
-        <Select name="f" label="Khung" value={sp.f} options={["F1", "F2", "F3", "F4", "F5", "F6"]} />
-        <Select name="d" label="Miền" value={sp.d} options={["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]} />
-        <Select name="l" label="Cấp" value={sp.l} options={["1", "2", "3", "4", "5"]} />
-        <Select name="k" label="Độ khó" value={sp.k} options={["EASY", "MEDIUM", "HARD"]} />
-        <Select name="s" label="Trạng thái" value={sp.s} options={["DRAFT", "SME_REVIEW", "PILOT", "ACTIVE", "RETIRED", "QUARANTINED"]} />
-        <button className="btn">Lọc</button>
+        <Select name="f" label={t("adm.population")} all={t("adm.all")} value={sp.f} options={["F1", "F2", "F3", "F4", "F5", "F6"]} />
+        <Select name="d" label={t("adm.domain")} all={t("adm.all")} value={sp.d} options={["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8"]} />
+        <Select name="l" label={t("adm.level")} all={t("adm.all")} value={sp.l} options={["1", "2", "3", "4", "5"]} />
+        <Select name="k" label={t("adm.difficulty")} all={t("adm.all")} value={sp.k} options={["EASY", "MEDIUM", "HARD"]} />
+        <Select name="s" label={t("adm.status")} all={t("adm.all")} value={sp.s} options={["DRAFT", "SME_REVIEW", "PILOT", "ACTIVE", "RETIRED", "QUARANTINED"]} />
+        <button className="btn">{t("adm.filter")}</button>
       </form>
-      <p className="text-sm text-slate-500">{count ?? 0} câu</p>
+      <p className="text-sm text-slate-500">{t("adm.itemsCount", { n: count ?? 0 })}</p>
       <div className="card overflow-x-auto p-0">
         <table className="tbl">
-          <thead><tr><th>Mã</th><th>Khung</th><th>Năng lực</th><th>Cấp</th><th>Độ khó</th><th>Loại</th><th>Trạng thái</th><th>Câu hỏi</th></tr></thead>
+          <thead><tr><th>{t("adm.code")}</th><th>{t("adm.population")}</th><th>{t("adm.competency")}</th><th>{t("adm.level")}</th><th>{t("adm.difficulty")}</th><th>{t("adm.type")}</th><th>{t("adm.status")}</th><th>{t("adm.question")}</th></tr></thead>
           <tbody>
             {(data ?? []).map((i) => (
               <tr key={i.id}>
@@ -57,19 +59,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </table>
       </div>
       <div className="flex gap-2">
-        {page > 1 && <Link className="btn-ghost" href={qs({ p: page - 1 })}>← Trước</Link>}
-        {(count ?? 0) > page * PAGE && <Link className="btn-ghost" href={qs({ p: page + 1 })}>Sau →</Link>}
+        {page > 1 && <Link className="btn-ghost" href={qs({ p: page - 1 })}>{t("adm.prev")}</Link>}
+        {(count ?? 0) > page * PAGE && <Link className="btn-ghost" href={qs({ p: page + 1 })}>{t("adm.next")}</Link>}
       </div>
     </div>
   );
 }
 
-function Select({ name, label, value, options }: { name: string; label: string; value?: string; options: string[] }) {
+function Select({ name, label, value, options, all }: { name: string; label: string; value?: string; options: string[]; all: string }) {
   return (
     <label className="block">
       <span className="text-xs text-slate-500">{label}</span>
       <select name={name} defaultValue={value ?? ""} className="input mt-1 w-32">
-        <option value="">Tất cả</option>
+        <option value="">{all}</option>
         {options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
     </label>

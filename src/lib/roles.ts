@@ -26,12 +26,13 @@ export const ROLE_LABEL: Record<string, string> = {
   CANDIDATE: "Thí sinh",
 };
 
+/** Group keys map to messages adm.roleGroup.*; role names to adm.role.*. */
 export const ROLE_GROUPS: { title: string; codes: string[] }[] = [
-  { title: "Quản trị", codes: ["PRODUCT_OWNER", "TECH_LEAD", "DPO", "EXECUTIVE"] },
-  { title: "Học thuật và ra đề", codes: ["FRAMEWORK_OWNER", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD", "ITEM_AUTHOR", "ITEM_REVIEWER"] },
-  { title: "Thẩm định câu hỏi", codes: ["SME_REVIEWER", "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "LOCALIZATION_REVIEWER", "SECURITY_REVIEWER"] },
-  { title: "Tổ chức thi và chấm", codes: ["EXAM_BOARD", "EXAM_OPS", "CHIEF_RATER", "RATER", "MODERATOR"] },
-  { title: "Khác", codes: ["FINANCE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF", "CANDIDATE"] },
+  { title: "admin", codes: ["PRODUCT_OWNER", "TECH_LEAD", "DPO", "EXECUTIVE"] },
+  { title: "academic", codes: ["FRAMEWORK_OWNER", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD", "ITEM_AUTHOR", "ITEM_REVIEWER"] },
+  { title: "review", codes: ["SME_REVIEWER", "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "LOCALIZATION_REVIEWER", "SECURITY_REVIEWER"] },
+  { title: "exam", codes: ["EXAM_BOARD", "EXAM_OPS", "CHIEF_RATER", "RATER", "MODERATOR"] },
+  { title: "other", codes: ["FINANCE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF", "CANDIDATE"] },
 ];
 
 export const ROLE_ADMINS = ["PRODUCT_OWNER", "TECH_LEAD"];
