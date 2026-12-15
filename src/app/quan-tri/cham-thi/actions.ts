@@ -1,0 +1,37 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { requireRole } from "@/lib/auth";
+import { getT } from "@/i18n/server";
+import { createUserClient } from "@/lib/supabase/server";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function scoreAction(assignmentId: string, levels: Record<string, string>, critical: boolean, rationale: string) {
+  await requireRole(["RATER", "CHIEF_RATER", "MODERATOR"]);
+  const { t } = await getT();
+  const ok = UUID.test(assignmentId) && Object.keys(levels).length <= 40
+    && Object.entries(levels).every(([k, v]) => /^[\w.-]{1,40}$/.test(k) && /^[\w.-]{1,20}$/.test(v));
+  if (!ok || rationale.trim().length < 10 || rationale.length > 8000) return { error: t("adm.rtNeedAll") };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("app_rater_score", {
+    p_assignment_id: assignmentId, p_criterion_levels: levels, p_critical_failure: critical, p_rationale: rationale.trim(),
+  });
+  if (error) return { error: /does not exist|could not find/i.test(error.message) ? t("adm.rtNotReady") : error.message };
+  revalidatePath("/quan-tri/cham-thi");
+  const mod = (data as { moderation?: string } | null)?.moderation;
+  const modText = mod === "agreed" || mod === "resolved_by_third_rater" ? t("adm.rtModAgreed")
+    : mod === "third_rater_assigned" ? t("adm.rtModThird")
+    : mod === "third_rater_needed_none_available" ? t("adm.rtModNone") : t("adm.rtModPending");
+  return { ok: true, message: t("adm.rtSaved", { mod: modText }) };
+}
+
+export async function signDecisionAction(sessionId: string) {
+  await requireRole(["EXAM_BOARD"]);
+  if (!UUID.test(sessionId)) return { error: "BAD_PARAM" };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("app_decision_sign", { p_session_id: sessionId });
+  if (error) return { error: error.message };
+  revalidatePath("/quan-tri/ket-luan");
+  const r = data as { status?: string; credential_status?: string } | null;
+  return { ok: true, status: r?.status ?? null, credential: r?.credential_status ?? null };
+}
