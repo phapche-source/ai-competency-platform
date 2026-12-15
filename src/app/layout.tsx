@@ -4,46 +4,50 @@ import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
 import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
+import { I18nProvider } from "@/i18n/client";
+import { getT } from "@/i18n/server";
+import { LangSwitch } from "./lang-switch";
 
 const font = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"] });
 
-export const metadata: Metadata = {
-  title: "V-THRIVE · Đánh giá năng lực AI",
-  description: "Hệ thống đánh giá và chứng nhận năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return { title: t("meta.title"), description: t("meta.description") };
+}
 
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await getSessionUser().catch(() => null);
+  const [user, { locale, messages, t }] = await Promise.all([getSessionUser().catch(() => null), getT()]);
   return (
-    <html lang="vi">
+    <html lang={locale}>
       <body className={font.className}>
-        <header className="border-b border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-            <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
-            <nav className="flex gap-4 text-sm text-slate-600">
-              <Link href="/khung" className="hover:text-slate-900">Khung năng lực</Link>
-              <Link href="/thi" className="hover:text-slate-900">Thi lý thuyết</Link>
-              {user && <Link href="/ket-qua" className="hover:text-slate-900">Kết quả của tôi</Link>}
-              {hasAnyRole(user, STAFF_ROLES) && <Link href="/quan-tri" className="hover:text-slate-900">Quản trị</Link>}
-            </nav>
-            <div className="ml-auto text-sm">
-              {user ? (
-                <form action={signOut} className="flex items-center gap-3">
-                  <span className="text-slate-500">{user.email}</span>
-                  <button className="btn-ghost">Đăng xuất</button>
-                </form>
-              ) : (
-                <Link href="/dang-nhap" className="btn">Đăng nhập</Link>
-              )}
+        <I18nProvider locale={locale} messages={messages}>
+          <header className="border-b border-slate-200 bg-white">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+              <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
+              <nav className="flex gap-4 text-sm text-slate-600">
+                <Link href="/khung" className="hover:text-slate-900">{t("nav.framework")}</Link>
+                <Link href="/thi" className="hover:text-slate-900">{t("nav.theory")}</Link>
+                {user && <Link href="/ket-qua" className="hover:text-slate-900">{t("nav.results")}</Link>}
+                {hasAnyRole(user, STAFF_ROLES) && <Link href="/quan-tri" className="hover:text-slate-900">{t("nav.admin")}</Link>}
+              </nav>
+              <div className="ml-auto flex items-center gap-3 text-sm">
+                <LangSwitch locale={locale} label={t("nav.language")} />
+                {user ? (
+                  <form action={signOut} className="flex items-center gap-3">
+                    <span className="hidden text-slate-500 sm:inline">{user.email}</span>
+                    <button className="btn-ghost">{t("nav.logout")}</button>
+                  </form>
+                ) : (
+                  <Link href="/dang-nhap" className="btn">{t("nav.login")}</Link>
+                )}
+              </div>
             </div>
-          </div>
-        </header>
-        <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-        <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-          AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)
-        </footer>
+          </header>
+          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">{t("footer")}</footer>
+        </I18nProvider>
       </body>
     </html>
   );

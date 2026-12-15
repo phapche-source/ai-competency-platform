@@ -52,37 +52,34 @@ export function textOf(t: LocalText | undefined | null, lang: "vi" | "en" = "vi"
   return (lang === "vi" ? t.vi || t.en : t.en || t.vi) ?? "";
 }
 
-const CODES: Record<string, string> = {
-  NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.",
-  UNKNOWN_POPULATION: "Khung đối tượng không hợp lệ.",
-  NO_THEORY_BLUEPRINT: "Khung này chưa có ma trận đề lý thuyết.",
-  NO_APPROVED_FORM: "Chưa có đề thi đã niêm phong cho khung này. Hội đồng thi đang chuẩn bị đề.",
-  NOT_FOUND: "Không tìm thấy bài thi.",
-  SESSION_CLOSED: "Bài thi đã kết thúc.",
-  TIME_UP: "Đã hết giờ làm bài.",
-  ITEM_NOT_IN_SESSION: "Câu hỏi không thuộc bài thi này.",
-  BAD_ANSWER_FORMAT: "Định dạng câu trả lời không hợp lệ.",
-  UNKNOWN_OPTION: "Lựa chọn không hợp lệ.",
-};
+/** Error codes from the exam RPCs; the UI translates them (messages exam.errors.*). */
+export const EXAM_ERROR_CODES = [
+  "NOT_AUTHENTICATED", "UNKNOWN_POPULATION", "NO_THEORY_BLUEPRINT", "NO_APPROVED_FORM", "NOT_FOUND",
+  "SESSION_CLOSED", "TIME_UP", "ITEM_NOT_IN_SESSION", "BAD_ANSWER_FORMAT", "UNKNOWN_OPTION",
+  "ALREADY_SUBMITTED", "FORBIDDEN", "NOT_READY", "OTHER",
+] as const;
+export type ExamErrorCode = (typeof EXAM_ERROR_CODES)[number];
 
-function friendly(message: string): string {
-  for (const [code, vi] of Object.entries(CODES)) if (message.includes(code)) return vi;
-  if (/does not exist|could not find the function/i.test(message))
-    return "Chức năng thi đang được hoàn thiện ở phía cơ sở dữ liệu. Vui lòng quay lại sau.";
-  if (/no (approved|sealed) form|NO_FORM/i.test(message))
-    return "Chưa có đề thi đã được phê duyệt cho khung này.";
-  if (/deadline|time.?up|expired/i.test(message)) return "Đã hết giờ làm bài.";
-  if (/submitted/i.test(message)) return "Bài thi đã được nộp.";
-  if (/not.*own|forbidden|permission/i.test(message)) return "Bạn không có quyền với bài thi này.";
-  return "Có lỗi xảy ra: " + message;
+function classify(message: string): ExamErrorCode {
+  for (const code of EXAM_ERROR_CODES) if (message.includes(code)) return code;
+  if (/does not exist|could not find the function/i.test(message)) return "NOT_READY";
+  if (/no (approved|sealed) form|NO_FORM/i.test(message)) return "NO_APPROVED_FORM";
+  if (/deadline|time.?up|expired/i.test(message)) return "TIME_UP";
+  if (/submitted/i.test(message)) return "ALREADY_SUBMITTED";
+  if (/not.*own|forbidden|permission/i.test(message)) return "FORBIDDEN";
+  return "OTHER";
 }
 
-export class ExamError extends Error {}
+export class ExamError extends Error {
+  constructor(public code: ExamErrorCode, public detail: string) {
+    super(`${code}: ${detail}`);
+  }
+}
 
 async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new ExamError(friendly(error.message));
+  if (error) throw new ExamError(classify(error.message), error.message);
   return data as T;
 }
 

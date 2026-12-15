@@ -1,8 +1,11 @@
 import { notFound, redirect } from "next/navigation";
-import { ExamError, loadSession } from "@/lib/exam/theory";
+import { getT, examErrorText } from "@/i18n/server";
+import { loadSession } from "@/lib/exam/theory";
 import { ExamRunner } from "./exam-runner";
 
-export const metadata = { title: "Đang làm bài · V-THRIVE" };
+export async function generateMetadata() {
+  return { title: `${(await getT()).t("exam.title")} · V-THRIVE` };
+}
 
 export default async function ExamPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
@@ -11,7 +14,7 @@ export default async function ExamPage({ params }: { params: Promise<{ sessionId
   try {
     session = await loadSession(sessionId);
   } catch (e) {
-    return <p className="card text-red-700">{e instanceof ExamError ? e.message : "Không mở được bài thi."}</p>;
+    return <p className="card text-red-700">{await examErrorText(e, "exam.errOpen")}</p>;
   }
   if (!session) notFound();
   if (session.submitted_at || /SUBMITTED|SCORED|COMPLETED/i.test(session.status)) redirect(`/thi/${sessionId}/ket-qua`);

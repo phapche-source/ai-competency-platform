@@ -1,0 +1,76 @@
+import type vi from "./vi";
+
+type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
+
+const en: Shape<typeof vi> = {
+  meta: { title: "V-THRIVE · AI Competency Assessment", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
+  nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
+  footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
+  common: { back: "Back", prev: "← Previous", next: "Next →", save: "Save", cancel: "Cancel", error: "Something went wrong.", notAllowed: "You do not have access to this page.", home: "Go to home page" },
+  home: {
+    kicker: "AIVAC Vietnam × USAII",
+    title: "AI competency assessment and certification on the V-THRIVE 1.2 framework",
+    lead: "6 populations · 8 domains · 24 competencies · 5 levels. The theory exam sets the highest level you may attempt; the practical exam decides the certified level.",
+    cta: "Explore the framework",
+    populations: "Six populations",
+    stage1: "Stage 1 · Theory exam",
+    stage1Text: "130 multiple-choice questions for your population, covering 8 domains and 24 competencies. Score M sets the highest practical level you may attempt.",
+    scoreM: "Score M", practicalAllowed: "Practical allowed", upTo: "Up to {level}", notEligible: "Not yet eligible",
+    stage2: "Stage 2 · Practical exam",
+    stage2Text: "Candidates choose a level within their limit. The practical result decides the certified level.",
+    level: "Level", certificate: "Certificate", pass: "Pass",
+  },
+  framework: {
+    title: "V-THRIVE 1.2 competency framework",
+    counts: "{p} populations · {d} domains · {c} competencies · {l} levels",
+    note: "Questions, practical contexts and evidence requirements are designed for each population; results are not automatically recognised across populations.",
+    levels: "5 proficiency levels", level: "Level", name: "Name", descriptor: "Descriptor",
+  },
+  auth: {
+    login: "Sign in", email: "Email", password: "Password", loggingIn: "Signing in…", badLogin: "Wrong email or password.",
+    noAccount: "No account yet?", signup: "Sign up", haveAccount: "Already have an account?",
+    signupTitle: "Create an account", signupNote: "During the pilot, only email addresses invited by AIVAC can sign up.",
+    fullName: "Full name", passwordHint: "Password (at least 8 characters)", signingUp: "Signing up…",
+    checkEmail: "Check your email", checkEmailText: "We sent you a confirmation email. Click the link in it, then sign in.", toLogin: "Go to sign in",
+    errEmail: "Invalid email address.", errPassword: "Password must be at least 8 characters.", errNotInvited: "This email has not been invited. Please contact AIVAC to request an invitation.", errExists: "This email already has an account. Please sign in.", errOther: "Sign-up failed: {msg}",
+  },
+  exam: {
+    title: "V-THRIVE theory exam",
+    intro: "The exam has 130 multiple-choice questions for your population, covering 8 domains and 24 competencies from L1 to L5. Every answer is saved automatically; if you lose connection you can come back and continue within the remaining time. Score M sets the highest practical level you may attempt.",
+    myResults: "See results of past attempts",
+    choosePopulation: "1. Choose your population",
+    agree: "2. I have read and will follow the exam rules: work alone, use no materials or AI tools during the theory exam, and do not copy or share exam content.",
+    start: "Start the exam", preparing: "Preparing your exam…",
+    errPopulation: "Please choose a population.", errAgree: "Please confirm you have read the exam rules.", errStart: "Could not start the exam.", errOpen: "Could not open the exam.", errSave: "Could not save.", errSubmit: "Could not submit the exam.", errParam: "Invalid parameters.", errAnswer: "Invalid answer.", flaggedNote: "{n} questions are flagged.", questionAria: "Question {n}", listAria: "Question list",
+    testOnly: "Practice attempt · no certificate",
+    answered: "Answered {n}/{total}", flaggedCount: "Flagged {n}",
+    saving: "Saving…", saved: "Saved", saveRetry: "Not saved yet, retrying",
+    timeLeft: "Time left", submit: "Submit",
+    question: "Question {n} / {total}", flag: "☆ Flag for review", flagged: "★ Flagged",
+    chooseAll: "Select all correct answers.", true: "True", false: "False",
+    prevQ: "← Previous", nextQ: "Next →", shortcuts: "Shortcuts: A–D to answer, ← → to move, F to flag.",
+    list: "Questions", legendAnswered: "Answered", legendEmpty: "Not answered", legendFlag: "Flagged for review",
+    confirmTitle: "Submit the exam?", confirmText: "You have answered {answered}/{total} questions. You cannot change answers after submitting.", unanswered: "{n} questions are unanswered.",
+    keepGoing: "Keep working", submitting: "Submitting…", autoSubmitting: "Time is up, submitting your exam…",
+    contentLang: "Question language",
+    errors: {
+      NOT_AUTHENTICATED: "Please sign in again.", UNKNOWN_POPULATION: "Invalid population.", NO_THEORY_BLUEPRINT: "This population has no theory blueprint yet.",
+      NO_APPROVED_FORM: "No sealed exam form is available for this population yet. The exam board is preparing it.", NOT_FOUND: "Exam not found.", SESSION_CLOSED: "This exam has ended.",
+      TIME_UP: "Time is up.", ITEM_NOT_IN_SESSION: "This question is not part of your exam.", BAD_ANSWER_FORMAT: "Invalid answer format.", UNKNOWN_OPTION: "Invalid option.",
+      ALREADY_SUBMITTED: "The exam has already been submitted.", FORBIDDEN: "You do not have access to this exam.",
+      NOT_READY: "The exam service is still being completed on the database side. Please come back later.", OTHER: "Something went wrong: {msg}",
+    },
+  },
+  result: {
+    mine: "My results", none: "You have no exam attempts yet.", startNow: "Start the theory exam", details: "Details", testOnly: "Practice",
+    submittedTitle: "You have submitted the theory exam", all: "All my results",
+    score: "Theory score (M)", correctPct: "{pct}% correct", scaled: "scaled M = {m}/130",
+    practical: "Practical exam", eligibleUpTo: "Eligible up to level {level}", notEligible: "Not yet eligible (M ≥ 40 required)", selectable: "You may choose: {levels}",
+    byDomain: "Results by domain", byDomainNote: "Domain results show which competencies to strengthen before the practical exam. Results are provisional until the exam board publishes them.",
+    loadError: "Could not load results.",
+  },
+  admin: {
+    section: "Admin", overview: "Overview", bank: "Item bank", import: "Import from Excel", ai: "AI item authoring", review: "Item review", forms: "Exam forms", users: "Users and roles",
+  },
+};
+export default en;

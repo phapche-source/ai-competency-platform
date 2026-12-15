@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ExamAnswer, ExamItem, ExamSession } from "@/lib/exam/theory";
+import { useT } from "@/i18n/client";
 import { saveAction, submitAction } from "../actions";
 
 type Lang = "vi" | "en";
@@ -39,7 +40,8 @@ function fmt(ms: number) {
 export function ExamRunner({ session, serverNow }: { session: ExamSession; serverNow: number }) {
   const items = useMemo(() => [...session.items].sort((a, b) => a.position - b.position), [session.items]);
   const [idx, setIdx] = useState(0);
-  const [lang, setLang] = useState<Lang>("vi");
+  const { t, locale } = useT();
+  const [lang, setLang] = useState<Lang>(locale === "en" ? "en" : "vi");
   const [answers, setAnswers] = useState<Record<string, ExamAnswer | null>>(
     () => Object.fromEntries(items.map((i) => [i.item_id, i.answer ?? null])));
   const [flags, setFlags] = useState<Record<string, boolean>>(
@@ -169,31 +171,31 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
     <div className="space-y-4">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <span className="badge">{session.population}</span>
-        {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">Thi thử · không cấp chứng chỉ</span>}
-        <span className="text-sm">Đã làm <b>{answered}</b>/{items.length}{flagged ? <> · Đánh dấu <b>{flagged}</b></> : null}</span>
+        {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
+        <span className="text-sm">{t("exam.answered", { n: answered, total: items.length })}{flagged ? <> · {t("exam.flaggedCount", { n: flagged })}</> : null}</span>
         <span className="text-xs text-slate-500" aria-live="polite">
-          {save === "saving" ? "Đang lưu…" : save === "saved" ? "Đã lưu" : save === "error" ? <span className="text-red-600">Chưa lưu được, đang thử lại{saveErr ? `: ${saveErr}` : ""}</span> : ""}
+          {save === "saving" ? t("exam.saving") : save === "saved" ? t("exam.saved") : save === "error" ? <span className="text-red-600">{t("exam.saveRetry")}{saveErr ? `: ${saveErr}` : ""}</span> : ""}
         </span>
         <div className="ml-auto flex items-center gap-3">
-          <button type="button" className="btn-ghost !px-2 !py-1 text-xs" onClick={() => setLang(lang === "vi" ? "en" : "vi")}>
+          <button type="button" className="btn-ghost !px-2 !py-1 text-xs" title={t("exam.contentLang")} onClick={() => setLang(lang === "vi" ? "en" : "vi")}>
             {lang === "vi" ? "English" : "Tiếng Việt"}
           </button>
-          <span className={`font-mono text-lg font-semibold ${low ? "text-red-600" : ""}`} role="timer" aria-label="Thời gian còn lại">{fmt(left)}</span>
-          <button type="button" className="btn" onClick={() => setConfirm(true)} disabled={submitting}>Nộp bài</button>
+          <span className={`font-mono text-lg font-semibold ${low ? "text-red-600" : ""}`} role="timer" aria-label={t("exam.timeLeft")}>{fmt(left)}</span>
+          <button type="button" className="btn" onClick={() => setConfirm(true)} disabled={submitting}>{t("exam.submit")}</button>
         </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
         <article className="card space-y-4">
           <div className="flex items-center justify-between text-sm text-slate-500">
-            <span>Câu {idx + 1} / {items.length}</span>
+            <span>{t("exam.question", { n: idx + 1, total: items.length })}</span>
             <button type="button" onClick={toggleFlag} className={`rounded px-2 py-1 ${flags[item.item_id] ? "bg-amber-100 text-amber-800" : "hover:bg-slate-100"}`}>
-              {flags[item.item_id] ? "★ Đã đánh dấu" : "☆ Đánh dấu xem lại"}
+              {flags[item.item_id] ? t("exam.flagged") : t("exam.flag")}
             </button>
           </div>
           <p className="whitespace-pre-line text-base leading-relaxed">{pick(item.stem, lang)}</p>
           {exhibit && <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{exhibit}</pre>}
-          {mode === "multi" && <p className="text-xs font-medium text-slate-500">Chọn tất cả đáp án đúng.</p>}
+          {mode === "multi" && <p className="text-xs font-medium text-slate-500">{t("exam.chooseAll")}</p>}
           {mode === "tf" ? (
             <div className="space-y-2">
               {item.options.map((o) => {
@@ -204,7 +206,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
                     {([true, false] as const).map((b) => (
                       <button key={String(b)} type="button" aria-pressed={v === b} onClick={() => judge(String(o.key), b)}
                         className={`rounded-lg border px-3 py-1 ${v === b ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-slate-300"}`}>
-                        {b ? "Đúng" : "Sai"}
+                        {b ? t("exam.true") : t("exam.false")}
                       </button>
                     ))}
                   </div>
@@ -226,17 +228,17 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
           </div>
           )}
           <div className="flex justify-between pt-2">
-            <button type="button" className="btn-ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>← Câu trước</button>
-            <button type="button" className="btn-ghost" disabled={idx === items.length - 1} onClick={() => setIdx(idx + 1)}>Câu sau →</button>
+            <button type="button" className="btn-ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>{t("exam.prevQ")}</button>
+            <button type="button" className="btn-ghost" disabled={idx === items.length - 1} onClick={() => setIdx(idx + 1)}>{t("exam.nextQ")}</button>
           </div>
-          <p className="text-xs text-slate-400">Phím tắt: A–D chọn đáp án, ← → chuyển câu, F đánh dấu.</p>
+          <p className="text-xs text-slate-400">{t("exam.shortcuts")}</p>
         </article>
 
-        <nav className="card h-fit" aria-label="Danh sách câu hỏi">
-          <p className="mb-2 text-sm font-semibold">Danh sách câu</p>
+        <nav className="card h-fit" aria-label={t("exam.listAria")}>
+          <p className="mb-2 text-sm font-semibold">{t("exam.list")}</p>
           <div className="grid grid-cols-8 gap-1 lg:grid-cols-6">
             {items.map((it, i) => (
-              <button key={it.item_id} type="button" onClick={() => setIdx(i)} aria-label={`Câu ${i + 1}`}
+              <button key={it.item_id} type="button" onClick={() => setIdx(i)} aria-label={t("exam.questionAria", { n: i + 1 })}
                 className={`relative h-8 rounded text-xs font-medium ${i === idx ? "ring-2 ring-[var(--brand)]" : ""} ${isAnswered(answers[it.item_id]) ? "bg-[var(--brand)] text-white" : "bg-slate-100 text-slate-600"}`}>
                 {i + 1}
                 {flags[it.item_id] && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-amber-500" />}
@@ -244,9 +246,9 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
             ))}
           </div>
           <div className="mt-3 space-y-1 text-xs text-slate-500">
-            <p><span className="mr-1 inline-block h-3 w-3 rounded bg-[var(--brand)] align-middle" /> Đã trả lời</p>
-            <p><span className="mr-1 inline-block h-3 w-3 rounded bg-slate-100 align-middle" /> Chưa trả lời</p>
-            <p><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500 align-middle" /> Đánh dấu xem lại</p>
+            <p><span className="mr-1 inline-block h-3 w-3 rounded bg-[var(--brand)] align-middle" /> {t("exam.legendAnswered")}</p>
+            <p><span className="mr-1 inline-block h-3 w-3 rounded bg-slate-100 align-middle" /> {t("exam.legendEmpty")}</p>
+            <p><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500 align-middle" /> {t("exam.legendFlag")}</p>
           </div>
         </nav>
       </div>
@@ -254,20 +256,21 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
       {confirm && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
           <div className="card max-w-md space-y-3">
-            <h2 className="text-lg font-semibold">Nộp bài?</h2>
+            <h2 className="text-lg font-semibold">{t("exam.confirmTitle")}</h2>
             <p className="text-sm text-slate-600">
-              Bạn đã trả lời {answered}/{items.length} câu{items.length - answered ? `, còn ${items.length - answered} câu chưa làm` : ""}
-              {flagged ? ` và ${flagged} câu đang đánh dấu` : ""}. Sau khi nộp bạn không thể sửa bài.
+              {t("exam.confirmText", { answered, total: items.length })}
+              {items.length - answered ? ` ${t("exam.unanswered", { n: items.length - answered })}` : ""}
+              {flagged ? ` ${t("exam.flaggedNote", { n: flagged })}` : ""}
             </p>
             {submitErr && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
             <div className="flex justify-end gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setConfirm(false)} disabled={submitting}>Làm tiếp</button>
-              <button type="button" className="btn" onClick={doSubmit} disabled={submitting}>{submitting ? "Đang nộp…" : "Nộp bài"}</button>
+              <button type="button" className="btn-ghost" onClick={() => setConfirm(false)} disabled={submitting}>{t("exam.keepGoing")}</button>
+              <button type="button" className="btn" onClick={doSubmit} disabled={submitting}>{submitting ? t("exam.submitting") : t("exam.submit")}</button>
             </div>
           </div>
         </div>
       )}
-      {submitting && !confirm && <p className="text-sm text-slate-500">Hết giờ, hệ thống đang nộp bài…</p>}
+      {submitting && !confirm && <p className="text-sm text-slate-500">{t("exam.autoSubmitting")}</p>}
     </div>
   );
 }

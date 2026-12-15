@@ -1,24 +1,28 @@
 import Link from "next/link";
-import { ExamError, myTheoryResults } from "@/lib/exam/theory";
+import { pickLang } from "@/i18n/config";
+import { examErrorText, getT } from "@/i18n/server";
+import { myTheoryResults } from "@/lib/exam/theory";
 import { loadFramework } from "@/lib/framework";
 import { ResultCard } from "./result-card";
 
-export const metadata = { title: "Kết quả của tôi · V-THRIVE" };
+export async function generateMetadata() {
+  return { title: `${(await getT()).t("result.mine")} · V-THRIVE` };
+}
 
 export default async function MyResults() {
-  const fw = await loadFramework();
-  const domains = fw.domains.map((d) => ({ code: d.code, vi: d.name.vi }));
+  const [fw, { locale, t }] = await Promise.all([loadFramework(), getT()]);
+  const domains = fw.domains.map((d) => ({ code: d.code, name: pickLang(d.name, locale) }));
   let results;
   try {
     results = await myTheoryResults();
   } catch (e) {
-    return <p className="card text-red-700">{e instanceof ExamError ? e.message : "Không tải được kết quả."}</p>;
+    return <p className="card text-red-700">{await examErrorText(e, "result.loadError")}</p>;
   }
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Kết quả của tôi</h1>
+      <h1 className="text-2xl font-bold">{t("result.mine")}</h1>
       {!results?.length ? (
-        <p className="card text-slate-600">Bạn chưa có bài thi nào. <Link href="/thi" className="text-[var(--brand)] underline">Bắt đầu thi lý thuyết</Link></p>
+        <p className="card text-slate-600">{t("result.none")} <Link href="/thi" className="text-[var(--brand)] underline">{t("result.startNow")}</Link></p>
       ) : results.map((r) => <ResultCard key={r.session_id} r={r} domains={domains} />)}
     </div>
   );
