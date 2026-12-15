@@ -28,7 +28,7 @@ export default async function ProctorSession({ params }: { params: Promise<{ ses
   const time = (s: string) => new Date(s).toLocaleTimeString(locale === "en" ? "en-GB" : "vi-VN");
   const [ref, ...snaps] = await Promise.all([
     signedImage(d.reference_photo_ref),
-    ...d.snapshots.map((s) => signedImage(`proctoring/${s.storage_path}`)),
+    ...d.snapshots.map((s) => signedImage(s.storage_path.startsWith("proctoring/") ? s.storage_path : `proctoring/${s.storage_path}`)),
   ]);
   const checkinIdx = d.snapshots.findIndex((s) => s.kind === "checkin");
   const evName = (type: string) => {
