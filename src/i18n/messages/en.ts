@@ -108,6 +108,14 @@ const en: Shape<typeof vi> = {
       BAD_FILE: "Images must be JPG, PNG or WEBP and under 5 MB.", NOT_READY: "Registration is still being enabled on the database side. Please come back later.", OTHER: "Could not save: {msg}",
     },
   },
+  cred: {
+    verifyTitle: "Verify a V-THRIVE credential", verifyLead: "Enter the credential code (or scan the QR code on the certificate) to check a credential issued by AIVAC Vietnam.",
+    code: "Credential code", check: "Check", valid: "Valid credential", invalid: "Could not verify",
+    holder: "Holder", yob: "Year of birth", level: "Level", framework: "Framework", issued: "Issued", expires: "Valid until", status: "Status", issuer: "Issued by",
+    privacy: "To protect personal data, the name is partly masked.", nav: "Credentials", verifyNav: "Verify a credential",
+    mine: "My credentials", mineNone: "You have no credentials yet. Credentials are issued after passing the practical exam and approval by the exam board.",
+    download: "Download PDF", share: "Verification link", pilot: "Pilot", notReady: "Credentials are still being enabled on the database side.",
+  },
   result: {
     mine: "My results", none: "You have no exam attempts yet.", startNow: "Start the theory exam", details: "Details", testOnly: "Practice",
     submittedTitle: "You have submitted the theory exam", all: "All my results",

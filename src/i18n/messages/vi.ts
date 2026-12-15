@@ -104,6 +104,14 @@ const vi = {
       BAD_FILE: "Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 5 MB.", NOT_READY: "Chức năng đăng ký đang được kích hoạt ở phía cơ sở dữ liệu. Vui lòng quay lại sau.", OTHER: "Không lưu được: {msg}",
     },
   },
+  cred: {
+    verifyTitle: "Xác minh chứng chỉ V-THRIVE", verifyLead: "Nhập mã chứng chỉ (hoặc quét mã QR trên chứng chỉ) để kiểm tra chứng chỉ do AIVAC Việt Nam cấp.",
+    code: "Mã chứng chỉ", check: "Kiểm tra", valid: "Chứng chỉ hợp lệ", invalid: "Không xác minh được",
+    holder: "Người được cấp", yob: "Năm sinh", level: "Cấp độ", framework: "Khung", issued: "Ngày cấp", expires: "Hiệu lực đến", status: "Trạng thái", issuer: "Đơn vị cấp",
+    privacy: "Để bảo vệ dữ liệu cá nhân, họ tên được che một phần.", nav: "Chứng chỉ", verifyNav: "Xác minh chứng chỉ",
+    mine: "Chứng chỉ của tôi", mineNone: "Bạn chưa có chứng chỉ nào. Chứng chỉ được cấp sau khi đạt bài thi thực hành và được Hội đồng thi phê duyệt.",
+    download: "Tải PDF", share: "Liên kết xác minh", pilot: "Thí điểm", notReady: "Chức năng chứng chỉ đang được kích hoạt ở phía cơ sở dữ liệu.",
+  },
   result: {
     mine: "Kết quả của tôi", none: "Bạn chưa có bài thi nào.", startNow: "Bắt đầu thi lý thuyết", details: "Chi tiết", testOnly: "Thi thử",
     submittedTitle: "Bạn đã nộp bài thi lý thuyết", all: "Tất cả kết quả của tôi",

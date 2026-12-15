@@ -31,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/thi" className="hover:text-slate-900">{t("nav.theory")}</Link>
                 {user && <Link href="/ho-so" className="hover:text-slate-900">{t("profile.nav")}</Link>}
                 {user && <Link href="/ket-qua" className="hover:text-slate-900">{t("nav.results")}</Link>}
+                {user && <Link href="/chung-chi" className="hover:text-slate-900">{t("cred.nav")}</Link>}
                 {hasAnyRole(user, STAFF_ROLES) && <Link href="/quan-tri" className="hover:text-slate-900">{t("nav.admin")}</Link>}
               </nav>
               <div className="ml-auto flex items-center gap-3 text-sm">
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </header>
           <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-          <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">{t("footer")}</footer>
+          <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">{t("footer")} · <Link href="/xac-minh" className="underline">{t("cred.verifyNav")}</Link></footer>
         </I18nProvider>
       </body>
     </html>
