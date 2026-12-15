@@ -20,7 +20,7 @@ export async function middleware(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
 
   const p = request.nextUrl.pathname;
-  if (!data.user && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi"))) {
+  if (!data.user && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi") || p.startsWith("/thuc-hanh"))) {
     const login = request.nextUrl.clone();
     login.pathname = "/dang-nhap";
     login.searchParams.set("next", request.nextUrl.pathname);

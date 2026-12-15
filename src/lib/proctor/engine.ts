@@ -15,6 +15,9 @@ import { PROCTOR_EVENTS, type ProctorEventType, type SnapshotKind } from "./type
 export type ProctorEvent = { type: ProctorEventType; at: number; detail?: Record<string, unknown> };
 export type FaceReading = { faces: number; lookingAway: boolean; speaking: boolean };
 
+/** theory = closed-book lockdown; practical = AI tools allowed, so leaving the tab and copy/paste are logged, not blocked. */
+export type ProctorMode = "theory" | "practical";
+
 export type ProctorHooks = {
   onEvent: (e: ProctorEvent, snapshot: Blob | null) => void;
   onSnapshot: (kind: SnapshotKind, jpeg: Blob, faces: number) => void;
@@ -89,7 +92,7 @@ export class Proctor {
   private voiceMs = 0;
   private stopped = false;
 
-  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks) {}
+  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory") {}
 
   async start() {
     this.watchBrowser();
@@ -115,7 +118,8 @@ export class Proctor {
     if (now - (this.last.get(type) ?? 0) < cd) return;
     this.last.set(type, now);
     const photo = WITH_PHOTO.has(type) ? await captureJpeg(this.video).catch(() => null) : null;
-    this.hooks.onEvent({ type, at: now, detail: { ...detail, severity: PROCTOR_EVENTS[type] } }, photo);
+    const relaxed = this.mode === "practical" && ["TAB_SWITCH", "COPY", "PASTE", "KEYBOARD_SHORTCUT", "FULLSCREEN_EXIT"].includes(type);
+    this.hooks.onEvent({ type, at: now, detail: { ...detail, mode: this.mode, severity: relaxed ? "info" : PROCTOR_EVENTS[type] } }, relaxed ? null : photo);
   }
 
   private on<K extends keyof WindowEventMap>(target: Window, ev: K, fn: (e: WindowEventMap[K]) => void, opts?: AddEventListenerOptions): void;
@@ -139,12 +143,15 @@ export class Proctor {
         this.hooks.onFullscreenLost?.();
       }
     });
+    const lock = this.mode === "theory";
     for (const ev of ["copy", "cut"] as const)
-      this.on(document, ev, (e) => { e.preventDefault(); this.emit("COPY"); });
-    this.on(document, "paste", (e) => { e.preventDefault(); this.emit("PASTE"); });
-    this.on(document, "contextmenu", (e) => e.preventDefault());
-    this.on(document, "dragstart", (e) => e.preventDefault());
-    this.on(window, "keydown", (e) => {
+      this.on(document, ev, (e) => { if (lock) e.preventDefault(); this.emit("COPY"); });
+    this.on(document, "paste", (e) => { if (lock) e.preventDefault(); this.emit("PASTE"); });
+    if (lock) {
+      this.on(document, "contextmenu", (e) => e.preventDefault());
+      this.on(document, "dragstart", (e) => e.preventDefault());
+    }
+    if (lock) this.on(window, "keydown", (e) => {
       const k = e.key;
       const blocked = e.ctrlKey || e.metaKey || e.altKey || k === "F12" || k === "PrintScreen" || k === "Meta" || k === "OS";
       if (!blocked || ["Control", "Shift", "Alt"].includes(k)) return;

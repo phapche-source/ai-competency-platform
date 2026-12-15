@@ -82,7 +82,9 @@ export async function proctorEventAction(form: FormData): Promise<Result> {
     }
     const supabase = await createUserClient();
     const { data, error } = await supabase.rpc("app_proctor_log", {
-      p_session_id: sessionId, p_event_type: type, p_severity: PROCTOR_EVENTS[type], p_detail: detail,
+      p_session_id: sessionId, p_event_type: type,
+      // Practical mode downgrades allowed actions (tab switch, copy/paste) to info; never upgrades.
+      p_severity: detail.severity === "info" ? "info" : PROCTOR_EVENTS[type], p_detail: detail,
     });
     if (error) throw new Error(error.message);
     return { ok: true, id: String(data ?? "") };

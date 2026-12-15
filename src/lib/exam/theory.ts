@@ -60,7 +60,7 @@ export const EXAM_ERROR_CODES = [
 ] as const;
 export type ExamErrorCode = (typeof EXAM_ERROR_CODES)[number];
 
-function classify(message: string): ExamErrorCode {
+export function classify(message: string): ExamErrorCode {
   for (const code of EXAM_ERROR_CODES) if (message.includes(code)) return code;
   if (/does not exist|could not find the function/i.test(message)) return "NOT_READY";
   if (/no (approved|sealed) form|NO_FORM/i.test(message)) return "NO_APPROVED_FORM";

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/config";
 import type { ExamSession } from "@/lib/exam/theory";
-import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, Proctor, type FaceReading } from "@/lib/proctor/engine";
+import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, Proctor, type FaceReading, type ProctorMode } from "@/lib/proctor/engine";
 import type { ProctorEventType } from "@/lib/proctor/types";
 import { proctorEventAction, proctorSnapshotAction } from "../proctor-actions";
 import { ExamRunner } from "./exam-runner";
@@ -11,18 +11,27 @@ import { ExamRunner } from "./exam-runner";
 type Stage = "checkin" | "exam";
 
 export function ProctoredExam({ session, serverNow }: { session: ExamSession; serverNow: number }) {
+  return (
+    <Proctored sessionId={session.session_id} mode="theory">
+      <ExamRunner session={session} serverNow={serverNow} />
+    </Proctored>
+  );
+}
+
+/** Check-in, then render children with the proctoring panel running. */
+export function Proctored({ sessionId, mode, children }: { sessionId: string; mode: ProctorMode; children: React.ReactNode }) {
   const [stage, setStage] = useState<Stage>("checkin");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [pendingServer, setPendingServer] = useState(false);
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
 
   if (stage === "checkin" || !stream)
-    return <CheckIn sessionId={session.session_id} stream={stream} setStream={setStream}
+    return <CheckIn sessionId={sessionId} mode={mode} stream={stream} setStream={setStream}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
   return (
     <>
-      <ProctorPanel sessionId={session.session_id} stream={stream} pendingServer={pendingServer} />
-      <ExamRunner session={session} serverNow={serverNow} />
+      <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} />
+      {children}
     </>
   );
 }
@@ -38,8 +47,8 @@ function useVideo(stream: MediaStream | null) {
   return ref;
 }
 
-function CheckIn({ sessionId, stream, setStream, onDone }: {
-  sessionId: string; stream: MediaStream | null; setStream: (s: MediaStream) => void; onDone: (pendingServer: boolean) => void;
+function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
+  sessionId: string; mode: ProctorMode; stream: MediaStream | null; setStream: (s: MediaStream) => void; onDone: (pendingServer: boolean) => void;
 }) {
   const { t } = useT();
   const video = useVideo(stream);
@@ -104,7 +113,7 @@ function CheckIn({ sessionId, stream, setStream, onDone }: {
     if (!video.current) return;
     setBusy(true); setErr(null);
     try {
-      await document.documentElement.requestFullscreen?.().catch(() => {});
+      if (mode === "theory") await document.documentElement.requestFullscreen?.().catch(() => {});
       const jpeg = await captureJpeg(video.current, 640, 0.85);
       if (!jpeg) throw new Error("camera");
       const fd = new FormData();
@@ -134,7 +143,9 @@ function CheckIn({ sessionId, stream, setStream, onDone }: {
         <div>
           <p className="text-sm font-semibold">{t("proctor.rules")}</p>
           <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-slate-600">
-            <li>{t("proctor.rule1")}</li><li>{t("proctor.rule2")}</li><li>{t("proctor.rule3")}</li><li>{t("proctor.rule4")}</li>
+            <li>{t("proctor.rule1")}</li>
+            {mode === "theory" ? <><li>{t("proctor.rule2")}</li><li>{t("proctor.rule3")}</li><li>{t("proctor.rule4")}</li></>
+              : <><li>{t("proctor.rule3")}</li><li>{t("proctor.rulePractical")}</li></>}
           </ul>
         </div>
         <label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
@@ -145,7 +156,7 @@ function CheckIn({ sessionId, stream, setStream, onDone }: {
           <Step ok={!!stream} label={t("proctor.step1")} />
           <Step ok={faceOk} label={t("proctor.step2")} />
           <Step ok={false} label={t("proctor.step3")} />
-          <Step ok={false} label={t("proctor.step4")} />
+          {mode === "theory" && <Step ok={false} label={t("proctor.step4")} />}
         </ol>
       </div>
       <div className="card space-y-3">
@@ -185,7 +196,7 @@ function Step({ ok, label }: { ok: boolean; label: string }) {
 
 type Toast = { id: number; type: ProctorEventType };
 
-function ProctorPanel({ sessionId, stream, pendingServer }: { sessionId: string; stream: MediaStream; pendingServer: boolean }) {
+function ProctorPanel({ sessionId, mode, stream, pendingServer }: { sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean }) {
   const { t } = useT();
   const video = useVideo(stream);
   const [count, setCount] = useState(0);
@@ -221,7 +232,7 @@ function ProctorPanel({ sessionId, stream, pendingServer }: { sessionId: string;
         if (photo) fd.set("photo", photo, "event.jpg");
         outbox.current.push(fd);
         void flush();
-        if (e.type !== "SNAPSHOT_FAILED") {
+        if (e.type !== "SNAPSHOT_FAILED" && e.detail?.severity !== "info") {
           setCount((c) => c + 1);
           const toast = { id: ++id, type: e.type };
           setToasts((x) => [...x.slice(-2), toast]);
@@ -235,12 +246,12 @@ function ProctorPanel({ sessionId, stream, pendingServer }: { sessionId: string;
         void flush();
       },
       onReading: setReading,
-      onFullscreenLost: () => setFsLost(true),
-    });
+      onFullscreenLost: () => { if (mode === "theory") setFsLost(true); },
+    }, mode);
     void p.start();
     const retry = setInterval(() => void flush(), 10_000);
     return () => { p.stop(); clearInterval(retry); };
-  }, [sessionId, stream, video, flush]);
+  }, [sessionId, stream, video, flush, mode]);
 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
