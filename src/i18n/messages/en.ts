@@ -89,6 +89,24 @@ const en: Shape<typeof vi> = {
       SNAPSHOT_FAILED: "Could not take a proctoring photo.", IDLE_TIMEOUT: "No activity for a long time.",
     },
   },
+  profile: {
+    title: "Candidate profile", lead: "To sit the exam at home, register a portrait photo and your national ID card. At check-in the system compares your face with this photo.",
+    nav: "Candidate profile", fullName: "Full name (as on your ID)", dob: "Date of birth", idNumber: "National ID number (12 digits)",
+    portrait: "Portrait photo", portraitHint: "Take it with your camera or upload one: face forward, good light, no sunglasses or mask.",
+    takePhoto: "Use camera", retake: "Retake", upload: "Upload photo", cccdFront: "ID card front", cccdBack: "ID card back",
+    consentBio: "I agree that AIVAC may process my face image (biometric data) to verify my identity at the exam.",
+    consentId: "I agree that AIVAC may store my ID card images and number to check my exam registration.",
+    consentRec: "I agree to video, audio and activity recording while I take the online exam.",
+    privacy: "Sensitive personal data is processed under Decree 13/2023/ND-CP: stored privately, visible only to authorised exam staff, and deleted automatically after the retention period. Your ID number is stored only as a one-way hash plus the last 4 digits.",
+    save: "Save profile", saving: "Saving…", saved: "Your candidate profile has been saved.",
+    status: "Profile status", hasPortrait: "Portrait", hasCccd: "ID card", missing: "Missing", done: "Done",
+    needProfile: "Complete your candidate profile (portrait and ID card) before the exam.", goProfile: "Complete profile",
+    errors: {
+      CONSENT_REQUIRED: "Please accept the matching data-processing consents.", BAD_NATIONAL_ID: "The ID number must have 9 or 12 digits.",
+      FULL_NAME_REQUIRED: "Please enter your full name.", BAD_PATH: "Invalid image file.", NOT_AUTHENTICATED: "Please sign in again.",
+      BAD_FILE: "Images must be JPG, PNG or WEBP and under 5 MB.", NOT_READY: "Registration is still being enabled on the database side. Please come back later.", OTHER: "Could not save: {msg}",
+    },
+  },
   result: {
     mine: "My results", none: "You have no exam attempts yet.", startNow: "Start the theory exam", details: "Details", testOnly: "Practice",
     submittedTitle: "You have submitted the theory exam", all: "All my results",
@@ -98,6 +116,9 @@ const en: Shape<typeof vi> = {
     loadError: "Could not load results.",
   },
   admin: {
+    proctoring: "Proctoring", pqTitle: "Online proctoring", pqLead: "Proctored exam sessions, ordered by severity. Open a session to review photos and the incident log before the exam board decides.",
+    pqCandidate: "Candidate", pqSession: "Session", pqCritical: "Critical", pqWarning: "Warning", pqInfo: "Info", pqSnapshots: "Photos", pqFlagged: "Flagged photos", pqEmpty: "No proctored sessions yet.", pqNotReady: "The proctoring database parts (app_04, app_05) are not applied yet.",
+    pdReference: "Registration photo", pdCheckin: "Check-in photo", pdTimeline: "Proctoring log", pdSnapshots: "Photos taken during the exam", pdFaces: "{n} faces", pdNoPhoto: "No photo", pdBack: "← Proctoring list",
     section: "Admin", overview: "Overview", bank: "Item bank", import: "Import from Excel", ai: "AI item authoring", review: "Item review", forms: "Exam forms", users: "Users and roles",
   },
 };

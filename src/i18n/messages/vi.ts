@@ -85,6 +85,24 @@ const vi = {
       SNAPSHOT_FAILED: "Không chụp được ảnh giám sát.", IDLE_TIMEOUT: "Không có thao tác trong thời gian dài.",
     },
   },
+  profile: {
+    title: "Hồ sơ dự thi", lead: "Để thi tại nhà, bạn cần đăng ký ảnh chân dung và Căn cước công dân. Khi vào thi, hệ thống đối chiếu khuôn mặt của bạn với ảnh này.",
+    nav: "Hồ sơ dự thi", fullName: "Họ và tên (như trên CCCD)", dob: "Ngày sinh", idNumber: "Số CCCD (12 số)",
+    portrait: "Ảnh chân dung", portraitHint: "Chụp bằng camera hoặc tải ảnh lên: nhìn thẳng, đủ sáng, không đeo kính râm hay khẩu trang.",
+    takePhoto: "Chụp bằng camera", retake: "Chụp lại", upload: "Tải ảnh lên", cccdFront: "CCCD mặt trước", cccdBack: "CCCD mặt sau",
+    consentBio: "Tôi đồng ý cho AIVAC xử lý ảnh khuôn mặt (dữ liệu sinh trắc học) để xác minh danh tính khi thi.",
+    consentId: "Tôi đồng ý cho AIVAC lưu ảnh và số CCCD để đối chiếu thông tin đăng ký dự thi.",
+    consentRec: "Tôi đồng ý được ghi hình, ghi âm và ghi nhật ký thao tác trong khi làm bài thi trực tuyến.",
+    privacy: "Dữ liệu cá nhân nhạy cảm được xử lý theo Nghị định 13/2023/NĐ-CP: lưu trữ riêng tư, chỉ cán bộ khảo thí được giao quyền mới xem được, tự động xóa sau thời hạn lưu trữ. Số CCCD chỉ lưu dạng mã hóa một chiều và 4 số cuối.",
+    save: "Lưu hồ sơ", saving: "Đang lưu…", saved: "Đã lưu hồ sơ dự thi.",
+    status: "Trạng thái hồ sơ", hasPortrait: "Ảnh chân dung", hasCccd: "CCCD", missing: "Chưa có", done: "Đã có",
+    needProfile: "Bạn cần hoàn thiện hồ sơ dự thi (ảnh chân dung và CCCD) trước khi thi.", goProfile: "Hoàn thiện hồ sơ",
+    errors: {
+      CONSENT_REQUIRED: "Bạn cần đồng ý các điều khoản xử lý dữ liệu tương ứng.", BAD_NATIONAL_ID: "Số CCCD phải gồm 9 hoặc 12 chữ số.",
+      FULL_NAME_REQUIRED: "Vui lòng nhập họ và tên.", BAD_PATH: "Tệp ảnh không hợp lệ.", NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.",
+      BAD_FILE: "Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 5 MB.", NOT_READY: "Chức năng đăng ký đang được kích hoạt ở phía cơ sở dữ liệu. Vui lòng quay lại sau.", OTHER: "Không lưu được: {msg}",
+    },
+  },
   result: {
     mine: "Kết quả của tôi", none: "Bạn chưa có bài thi nào.", startNow: "Bắt đầu thi lý thuyết", details: "Chi tiết", testOnly: "Thi thử",
     submittedTitle: "Bạn đã nộp bài thi lý thuyết", all: "Tất cả kết quả của tôi",
@@ -94,6 +112,9 @@ const vi = {
     loadError: "Không tải được kết quả.",
   },
   admin: {
+    proctoring: "Giám sát thi", pqTitle: "Giám sát thi trực tuyến", pqLead: "Các bài thi có camera giám sát, sắp xếp theo mức độ cảnh báo. Mở từng bài để xem ảnh và nhật ký vi phạm trước khi Hội đồng thi kết luận.",
+    pqCandidate: "Thí sinh", pqSession: "Bài thi", pqCritical: "Nghiêm trọng", pqWarning: "Cảnh báo", pqInfo: "Thông tin", pqSnapshots: "Ảnh", pqFlagged: "Ảnh bị gắn cờ", pqEmpty: "Chưa có bài thi nào được giám sát.", pqNotReady: "Phần cơ sở dữ liệu giám sát (app_04, app_05) chưa được áp dụng.",
+    pdReference: "Ảnh đăng ký", pdCheckin: "Ảnh check-in", pdTimeline: "Nhật ký giám sát", pdSnapshots: "Ảnh chụp trong bài thi", pdFaces: "{n} khuôn mặt", pdNoPhoto: "Không có ảnh", pdBack: "← Danh sách giám sát",
     section: "Quản trị", overview: "Tổng quan", bank: "Ngân hàng câu hỏi", import: "Nhập từ Excel", ai: "AI hỗ trợ ra đề", review: "Duyệt câu hỏi", forms: "Đề thi", users: "Người dùng và vai trò",
   },
 };
