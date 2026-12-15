@@ -1,22 +1,25 @@
 import { requireRole, BANK_EDITORS } from "@/lib/auth";
+import { pickLang } from "@/i18n/config";
+import { getT } from "@/i18n/server";
 import { loadFramework } from "@/lib/framework";
+import { loadTemplates } from "@/lib/ai/template-store";
+import { templateTag } from "@/lib/ai/templates";
 import { AiAuthoringForm } from "./ai-form";
 
 export default async function Page() {
   await requireRole(BANK_EDITORS);
-  const fw = await loadFramework();
+  const [fw, templates, { locale, t }] = await Promise.all([loadFramework(), loadTemplates(), getT()]);
+  const L = (v: unknown) => pickLang(v, locale);
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">AI hỗ trợ ra đề</h1>
-      <p className="text-sm text-slate-600">
-        Chọn một ô của blueprint (khung × năng lực × cấp × độ khó). AI soạn câu nháp song ngữ Anh–Việt theo khung V-THRIVE 1.2,
-        tránh trùng với câu đã có trong ô đó và tự đánh giá từng câu. Tác giả chọn câu đạt để lưu; câu lưu ở trạng thái DRAFT,
-        bắt buộc qua phản biện chuyên môn, ngôn ngữ và đo lường trước khi được dùng để thi. Mọi lần dùng AI đều được ghi nhật ký.
-      </p>
+      <h1 className="text-2xl font-bold">{t("admin.aiTitle")}</h1>
+      <p className="text-sm text-slate-600">{t("admin.aiLead")}</p>
       <AiAuthoringForm
-        populations={fw.populations.map((p) => ({ code: p.code, name: p.name.vi }))}
-        competencies={fw.competencies.map((c) => ({ code: c.code, name: c.name.vi }))}
-        levels={fw.levels.map((l) => ({ order: l.order, code: l.code, name: l.name.vi }))}
+        populations={fw.populations.map((p) => ({ code: p.code, name: L(p.name) }))}
+        competencies={fw.competencies.map((c) => ({ code: c.code, name: L(c.name) }))}
+        levels={fw.levels.map((l) => ({ order: l.order, code: l.code, name: L(l.name) }))}
+        templates={templates.map((x) => ({ tag: templateTag(x), name: L(x.name), summary: L(x.summary), custom: x.source === "custom",
+          populations: x.populations ?? [], domains: x.domains ?? [] }))}
       />
     </div>
   );

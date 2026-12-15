@@ -2,9 +2,10 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
+import type { PromptTemplate } from "./templates";
 
 export const AI_MODEL = "claude-opus-5-5";
-export const PROMPT_VERSION = "vthrive-mcq-gen-v1";
+export const PROMPT_VERSION = "vthrive-mcq-gen-v2";
 
 const OptionSchema = z.object({
   key: z.enum(["A", "B", "C", "D"]),
@@ -43,6 +44,7 @@ export type GenerationSpec = {
   examples: { stem: string; correct: string }[];
   avoidStems: string[];
   instruction?: string;
+  template?: PromptTemplate;
 };
 
 const SYSTEM = `You are a senior item writer for the V-THRIVE AI Competency Framework for Vietnam (version 1.2), \
@@ -57,7 +59,8 @@ Framework facts you must respect:
 
 Item-writing rules:
 - One single best answer and three plausible distractors that each target a real misconception. No "all/none of the above", no trick wording, no negative stems unless the word NOT is capitalised.
-- Options of similar length and grammatical form; the key must not be guessable from length or wording.
+- Options of similar length and grammatical form; the key must not be guessable from length or wording. The correct option must NOT be the longest option; make at least one distractor as long as or longer than the key.
+- Spread the correct answer across positions A–D; do not favour one letter.
 - Vendor-neutral: never require knowledge of one brand's menus or prices. Naming a well-known tool as an example is fine.
 - Vietnamese context where natural (Vietnamese schools, institutions, laws such as the Personal Data Protection Law), without political content.
 - Respect privacy and child safety; never include real personal data.
@@ -76,6 +79,7 @@ export async function generateItems(spec: GenerationSpec): Promise<{ items: Gene
     `- Difficulty: ${spec.difficulty}`,
     spec.examples.length ? `\nApproved-style examples from the same framework (match tone and length, do not copy):\n${spec.examples.map((e, i) => `${i + 1}. ${e.stem} [key ${e.correct}]`).join("\n")}` : "",
     spec.avoidStems.length ? `\nAvoid: stems already in the bank for this cell:\n${spec.avoidStems.map((s) => `- ${s}`).join("\n")}` : "",
+    spec.template ? `\nItem template "${spec.template.name.en}" (follow it):\n${spec.template.instruction}` : "",
     spec.instruction ? `\nAdditional instruction from the item author: ${spec.instruction}` : "",
   ].filter(Boolean).join("\n");
 

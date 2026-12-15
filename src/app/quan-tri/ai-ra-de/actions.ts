@@ -5,6 +5,10 @@ import { requireRole, BANK_EDITORS } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { loadFramework } from "@/lib/framework";
 import { generateItems, AI_MODEL, PROMPT_VERSION, type GeneratedItem } from "@/lib/ai/generate-items";
+import { checkItem, type QualityFlag } from "@/lib/ai/quality";
+import { loadTemplates } from "@/lib/ai/template-store";
+import { templateTag } from "@/lib/ai/templates";
+import { getT } from "@/i18n/server";
 
 const SpecInput = z.object({
   population: z.enum(["F1", "F2", "F3", "F4", "F5", "F6"]),
@@ -13,13 +17,14 @@ const SpecInput = z.object({
   difficulty: z.enum(["EASY", "MEDIUM", "HARD"]),
   count: z.coerce.number().int().min(1).max(5),
   instruction: z.string().max(1000).optional(),
+  template: z.string().max(80).optional(),
 });
 export type SpecValues = z.infer<typeof SpecInput>;
 
 export type GenerateState = {
   error?: string;
   spec?: SpecValues;
-  items?: GeneratedItem[];
+  items?: (GeneratedItem & { quality: { flags: QualityFlag[]; maxSimilarity: number } })[];
   cell?: { formNeeds: number; bankHas: number };
   saved?: { codes: string[]; failed: string[] };
 };
@@ -49,9 +54,10 @@ async function cellContext(spec: SpecValues) {
 
 export async function generateAction(_prev: GenerateState | undefined, form: FormData): Promise<GenerateState> {
   await requireRole(BANK_EDITORS);
-  if (!process.env.ANTHROPIC_API_KEY) return { error: "Chưa cấu hình ANTHROPIC_API_KEY trên máy chủ." };
+  const { t } = await getT();
+  if (!process.env.ANTHROPIC_API_KEY) return { error: t("admin.aiNoKey") };
   const parsed = SpecInput.safeParse(Object.fromEntries(form));
-  if (!parsed.success) return { error: "Thông tin ô blueprint chưa hợp lệ." };
+  if (!parsed.success) return { error: t("admin.aiBadSpec") };
   const spec = parsed.data;
 
   const fw = await loadFramework();
@@ -59,7 +65,8 @@ export async function generateAction(_prev: GenerateState | undefined, form: For
   const competency = fw.competencies.find((c) => c.code === spec.competency);
   const domain = fw.domains.find((d) => d.code === spec.competency.slice(0, 2));
   const level = fw.levels.find((l) => l.order === spec.level);
-  if (!competency || !domain || !level) return { error: "Không tìm thấy năng lực/cấp trong khung." };
+  if (!competency || !domain || !level) return { error: t("admin.aiBadSpec") };
+  const template = spec.template ? (await loadTemplates()).find((x) => templateTag(x) === spec.template) : undefined;
 
   const ctx = await cellContext(spec);
   try {
@@ -73,10 +80,13 @@ export async function generateAction(_prev: GenerateState | undefined, form: For
       examples: ctx.stems.filter((s) => s.competency === spec.competency).slice(0, 3),
       avoidStems: ctx.stems.map((s) => s.stem).slice(0, 40),
       instruction: spec.instruction,
+      template,
     });
-    return { spec, items, cell: { formNeeds: ctx.formNeeds, bankHas: ctx.bankHas } };
+    const bankStems = ctx.stems.map((s) => s.stem);
+    const checked = items.map((it) => ({ ...it, quality: checkItem(it, bankStems) }));
+    return { spec, items: checked, cell: { formNeeds: ctx.formNeeds, bankHas: ctx.bankHas } };
   } catch (e) {
-    return { spec, error: e instanceof Error ? e.message : "Lỗi khi gọi AI." };
+    return { spec, error: e instanceof Error ? e.message : t("admin.aiFailed") };
   }
 }
 
@@ -138,7 +148,7 @@ export async function saveGeneratedAction(payload: string): Promise<GenerateStat
     codes.push(itemCode);
     await db.from("vthrive_ai_authoring_log").insert({
       item_id: row.id, item_code: itemCode, mode: "GENERATE", generated_by_user: user.id,
-      provider: "ANTHROPIC", model: AI_MODEL, prompt_template_version: PROMPT_VERSION,
+      provider: "ANTHROPIC", model: AI_MODEL, prompt_template_version: spec.template ? `${PROMPT_VERSION}+${spec.template}` : PROMPT_VERSION,
       population_code: spec.population, domain_code: spec.competency.slice(0, 2), competency_code: spec.competency,
       target_level: spec.level, item_type: "mcq", blueprint_code: `VT-THEORY-2026-${spec.population}`,
       user_instruction: spec.instruction ?? null, ai_output: it, disposition: "ACCEPTED_AS_DRAFT",
