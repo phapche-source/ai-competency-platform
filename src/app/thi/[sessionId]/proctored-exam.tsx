@@ -51,6 +51,7 @@ function CheckIn({ sessionId, stream, setStream, onDone }: {
   const [mic, setMic] = useState(0);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const tries = useRef(0);
 
   const enable = async () => {
     setCamErr(false);
@@ -110,7 +111,10 @@ function CheckIn({ sessionId, stream, setStream, onDone }: {
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
       fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, model, ua: navigator.userAgent.slice(0, 160) }));
       const r = await proctorSnapshotAction(fd);
-      if (r.ok) onDone(false);
+      if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
+        tries.current += 1;
+        setErr(t("proctor.mismatch", { pct: Math.round(r.score * 100), n: 3 - tries.current }));
+      } else if (r.ok) onDone(false);
       else if (r.notReady) onDone(true);
       else setErr(t("proctor.uploadError", { msg: r.error }));
     } catch (e) {

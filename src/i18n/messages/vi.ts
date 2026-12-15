@@ -58,6 +58,7 @@ const vi = {
     },
   },
   proctor: {
+    mismatch: "Khuôn mặt chưa khớp với ảnh chân dung đã đăng ký ({pct}%). Hãy nhìn thẳng, đủ sáng rồi chụp lại. Còn {n} lần thử; sau đó bài thi vẫn tiếp tục nhưng được đánh dấu để Hội đồng thi xem xét.",
     checkinTitle: "Check-in trước khi vào thi",
     checkinLead: "Bài thi được giám sát trực tuyến. Camera và micro bật trong suốt thời gian làm bài; hệ thống chụp ảnh ngẫu nhiên và ghi nhận các hành vi bất thường để Hội đồng thi xem xét.",
     rules: "Quy định trong phòng thi trực tuyến",

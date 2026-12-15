@@ -2,13 +2,14 @@
 import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
+import { matchAgainstReference } from "@/lib/proctor/face-match";
 import { isProctorEvent, PROCTOR_EVENTS, type SnapshotKind } from "@/lib/proctor/types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_JPEG = 1_500_000;
 const KINDS: SnapshotKind[] = ["checkin", "periodic", "event"];
 
-type Result = { ok: true; id?: string } | { ok: false; error: string; notReady?: boolean };
+type Result = { ok: true; id?: string; score?: number | null } | { ok: false; error: string; notReady?: boolean };
 
 function notReady(msg: string) {
   return /does not exist|could not find the function|Bucket not found|relation .* does not exist/i.test(msg);
@@ -34,19 +35,23 @@ export async function proctorSnapshotAction(form: FormData): Promise<Result> {
   if (!UUID.test(sessionId) || !KINDS.includes(kind) || !(file instanceof Blob) || file.size > MAX_JPEG || file.type !== "image/jpeg")
     return { ok: false, error: "BAD_INPUT" };
   try {
-    const path = await uploadJpeg(user.id, sessionId, kind, file);
+    const [path, match] = await Promise.all([
+      uploadJpeg(user.id, sessionId, kind, file),
+      kind === "event" ? Promise.resolve({ score: null, faces: null }) : matchAgainstReference(file),
+    ]);
     const supabase = await createUserClient();
+    const browserFaces = Number.isInteger(faces) && faces >= 0 ? faces : null;
     const { data, error } = await supabase.rpc("app_proctor_snapshot", {
       p_session_id: sessionId, p_kind: kind, p_storage_path: path,
-      p_face_count: Number.isInteger(faces) && faces >= 0 ? faces : null,
-      p_match_score: null, // set once the face-matching service is chosen
-      p_detail: detail,
+      p_face_count: match.faces ?? browserFaces,
+      p_match_score: match.score, // Amazon Rekognition similarity 0..1; NULL = not compared
+      p_detail: { ...(detail ?? {}), match: { provider: "rekognition", ...match }, browser_faces: browserFaces },
     });
     if (error) throw new Error(error.message);
     if (kind === "checkin") {
       (await cookies()).set(`ci_${sessionId}`, "1", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 6 });
     }
-    return { ok: true, id: String(data ?? "") };
+    return { ok: true, id: String(data ?? ""), score: match.score };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
     if (kind === "checkin" && notReady(msg)) {

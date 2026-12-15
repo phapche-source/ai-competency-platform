@@ -62,6 +62,7 @@ const en: Shape<typeof vi> = {
     },
   },
   proctor: {
+    mismatch: "Your face does not match your registration portrait yet ({pct}%). Look straight at the camera in good light and try again. {n} tries left; after that the exam continues but is flagged for the exam board.",
     checkinTitle: "Check in before the exam",
     checkinLead: "This exam is proctored online. Your camera and microphone stay on for the whole exam; the system takes random photos and records unusual behaviour for the exam board to review.",
     rules: "Online exam room rules",
