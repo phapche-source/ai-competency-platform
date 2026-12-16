@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { examErrorText, getT } from "@/i18n/server";
-import { practicalOptions, type PracticalOptions } from "@/lib/exam/practical";
+import { assignLevel, practicalOptions, type PracticalOptions } from "@/lib/exam/practical";
+import { checkinIdentity } from "@/lib/candidate/profile";
 import { PracticalStartForm } from "./start-form";
 
 export async function generateMetadata() {
@@ -8,7 +9,7 @@ export async function generateMetadata() {
 }
 
 export default async function PracticalHome() {
-  const { t, locale } = await getT();
+  const { t } = await getT();
   let opts: PracticalOptions;
   try {
     opts = await practicalOptions();
@@ -21,6 +22,9 @@ export default async function PracticalHome() {
     );
   }
   const eligible = opts.selectable_levels?.length > 0;
+  const level = eligible ? assignLevel(opts) : null;
+  const pool = opts.tasks.filter((x) => x.level_code === level);
+  const id = await checkinIdentity();
   return (
     <div className="space-y-6">
       <div>
@@ -30,8 +34,9 @@ export default async function PracticalHome() {
       {eligible ? (
         <>
           <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t("prac.yourM", { m: opts.M ?? "—", level: opts.max_level ?? "—" })}</p>
-          <PracticalStartForm levels={opts.selectable_levels}
-            tasks={opts.tasks.map((x) => ({ id: x.task_id, level: x.level_code, code: x.task_code, title: locale === "en" ? x.title_en || x.title_vi : x.title_vi || x.title_en, duration: x.duration_text }))} />
+          {!id.complete && <p className="card text-amber-800">{t("prac.needProfile")} <Link className="font-semibold underline" href="/ho-so">{t("profile.nav")}</Link></p>}
+          {level ? <PracticalStartForm level={level} taskCount={pool.length} duration={pool[0]?.duration_text ?? null} />
+            : <p className="card text-slate-600">{t("prac.noTasks")}</p>}
         </>
       ) : (
         <p className="card text-slate-600">{t("prac.noTheory")} <Link className="text-[var(--brand)] underline" href="/thi">{t("nav.theory")}</Link></p>

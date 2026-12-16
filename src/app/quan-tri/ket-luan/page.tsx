@@ -3,14 +3,14 @@ import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { SignButton } from "./sign-button";
 
+type Final = { state?: string | null; percent?: number | null; pass_threshold_pct?: number | null; critical_failure?: boolean | null; proposed_level?: string | null };
 type Row = {
-  session_id: string; candidate_name?: string | null; population?: string | null; level: string; test_only?: boolean;
-  final_score: number | null; max_score: number | null; percent: number | null; pass_threshold_pct: number | null;
-  critical_failure: boolean | null; proposed_level: string | null; signatures?: { name?: string | null; signed_at: string }[] | number | null;
+  session_id: string; session_code?: string | null; candidate_name?: string | null; population?: string | null; level: string; test_only?: boolean;
+  final: Final | null; decided?: boolean | null; signatures?: { signer?: string; name?: string | null; signed_at: string }[] | null;
 };
 
 export default async function Decisions() {
-  await requireRole(["EXAM_BOARD", "PRODUCT_OWNER", "EXAM_OPS"]);
+  await requireRole(["EXAM_BOARD", "PRODUCT_OWNER"]);
   const { t } = await getT();
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc("app_decision_queue");
@@ -28,19 +28,22 @@ export default async function Decisions() {
           </tr></thead>
           <tbody>
             {rows.map((r) => {
-              const signed = Array.isArray(r.signatures) ? r.signatures.length : Number(r.signatures ?? 0);
-              const pass = !r.critical_failure && r.percent != null && r.pass_threshold_pct != null && Number(r.percent) >= Number(r.pass_threshold_pct);
+              const f = r.final ?? {};
+              const signed = r.signatures?.length ?? 0;
+              const ready = f.state === "FINAL";
+              const pass = !f.critical_failure && f.percent != null && f.pass_threshold_pct != null && Number(f.percent) >= Number(f.pass_threshold_pct);
               return (
                 <tr key={r.session_id}>
-                  <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.population}{r.test_only ? " · test" : ""}</div></td>
+                  <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.session_code}{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>
                   <td>{r.level}</td>
-                  <td>{r.final_score ?? "—"}/{r.max_score ?? "—"} <span className="text-xs text-slate-500">({r.percent != null ? `${Math.round(Number(r.percent))}%` : "—"})</span></td>
-                  <td>{r.pass_threshold_pct != null ? `${r.pass_threshold_pct}%` : "—"}</td>
-                  <td className={pass ? "font-semibold text-emerald-700" : "text-red-700"}>
-                    {r.critical_failure ? t("adm.dcCriticalFail") : pass ? r.proposed_level ?? r.level : t("adm.dcFail")}
+                  <td>{f.percent != null ? `${Math.round(Number(f.percent))}%` : "—"}</td>
+                  <td>{f.pass_threshold_pct != null ? `${f.pass_threshold_pct}%` : "—"}</td>
+                  <td className={!ready ? "text-slate-500" : pass ? "font-semibold text-emerald-700" : "text-red-700"}>
+                    {!ready ? t(f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")
+                      : f.critical_failure ? t("adm.dcCriticalFail") : pass ? f.proposed_level ?? r.level : t("adm.dcFail")}
                   </td>
-                  <td>{signed}/2</td>
-                  <td>{signed < 2 && <SignButton sessionId={r.session_id} />}</td>
+                  <td title={r.signatures?.map((x) => x.name ?? x.signer).join(", ")}>{signed}/2</td>
+                  <td>{r.decided ? <span className="text-xs text-emerald-700">{t("adm.dcDecided")}</span> : ready && signed < 2 && <SignButton sessionId={r.session_id} />}</td>
                 </tr>
               );
             })}

@@ -4,6 +4,7 @@ import { examErrorText, getT } from "@/i18n/server";
 import { loadPractical } from "@/lib/exam/practical";
 import { Proctored } from "@/app/thi/[sessionId]/proctored-exam";
 import { PracticalRunner } from "./practical-runner";
+import { checkinIdentity } from "@/lib/candidate/profile";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("prac.title")}` };
@@ -29,7 +30,7 @@ export default async function PracticalSessionPage({ params }: { params: Promise
       </div>
     );
   return (
-    <Proctored sessionId={s.session_id} mode="practical">
+    <Proctored sessionId={s.session_id} mode="practical" identity={await checkinIdentity()}>
       <PracticalRunner session={s} serverNow={Date.now()} />
     </Proctored>
   );

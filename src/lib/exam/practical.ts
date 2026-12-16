@@ -43,3 +43,10 @@ export async function uploadSubmissionFile(userId: string, sessionId: string, fi
   if (error) throw new ExamError(/Bucket not found|row-level/i.test(error.message) ? "NOT_READY" : "OTHER", error.message);
   return path;
 }
+
+/** Level and task are assigned by the system from the theory result; the candidate only confirms. */
+export function assignLevel(opts: { max_level: string | null; selectable_levels: string[]; tasks: { level_code: string }[] }) {
+  const withTasks = (l: string) => opts.tasks.some((x) => x.level_code === l);
+  if (opts.max_level && opts.selectable_levels.includes(opts.max_level) && withTasks(opts.max_level)) return opts.max_level;
+  return [...opts.selectable_levels].reverse().find(withTasks) ?? null;
+}

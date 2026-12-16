@@ -7,7 +7,8 @@ import { signedImage } from "@/lib/candidate/profile";
 import { ScoreForm, type Criterion } from "./score-form";
 
 type Paper = {
-  task: { title_vi?: string; title_en?: string; scenario_vi?: string; scenario_en?: string; expected_outputs?: string; level_code?: string } | null;
+  task: { title_vi?: string; title_en?: string; scenario_vi?: string; scenario_en?: string; expected_outputs?: string } | null;
+  level?: string | null;
   submission: { text?: string; files?: string[]; ai_log?: string } | null;
   rubric: { criteria: Criterion[] } | null;
 };
@@ -32,7 +33,7 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4">
           <article className="card space-y-2 text-sm">
-            <h1 className="text-lg font-bold">{p.task?.level_code} · {en ? p.task?.title_en || p.task?.title_vi : p.task?.title_vi || p.task?.title_en}</h1>
+            <h1 className="text-lg font-bold">{p.level} · {en ? p.task?.title_en || p.task?.title_vi : p.task?.title_vi || p.task?.title_en}</h1>
             <p className="whitespace-pre-line text-slate-700">{en ? p.task?.scenario_en || p.task?.scenario_vi : p.task?.scenario_vi || p.task?.scenario_en}</p>
             {p.task?.expected_outputs && <p className="whitespace-pre-line"><b>{t("prac.expected")}:</b> {p.task.expected_outputs}</p>}
           </article>

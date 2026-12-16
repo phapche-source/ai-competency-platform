@@ -7,26 +7,27 @@ import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, 
 import type { ProctorEventType } from "@/lib/proctor/types";
 import { proctorEventAction, proctorSnapshotAction } from "../proctor-actions";
 import { ExamRunner } from "./exam-runner";
+import type { CheckinIdentity } from "@/lib/candidate/profile";
 
 type Stage = "checkin" | "exam";
 
-export function ProctoredExam({ session, serverNow }: { session: ExamSession; serverNow: number }) {
+export function ProctoredExam({ session, serverNow, identity }: { session: ExamSession; serverNow: number; identity: CheckinIdentity }) {
   return (
-    <Proctored sessionId={session.session_id} mode="theory">
+    <Proctored sessionId={session.session_id} mode="theory" identity={identity}>
       <ExamRunner session={session} serverNow={serverNow} />
     </Proctored>
   );
 }
 
 /** Check-in, then render children with the proctoring panel running. */
-export function Proctored({ sessionId, mode, children }: { sessionId: string; mode: ProctorMode; children: React.ReactNode }) {
+export function Proctored({ sessionId, mode, identity, children }: { sessionId: string; mode: ProctorMode; identity: CheckinIdentity; children: React.ReactNode }) {
   const [stage, setStage] = useState<Stage>("checkin");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [pendingServer, setPendingServer] = useState(false);
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
 
   if (stage === "checkin" || !stream)
-    return <CheckIn sessionId={sessionId} mode={mode} stream={stream} setStream={setStream}
+    return <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
   return (
     <>
@@ -47,12 +48,13 @@ function useVideo(stream: MediaStream | null) {
   return ref;
 }
 
-function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
-  sessionId: string; mode: ProctorMode; stream: MediaStream | null; setStream: (s: MediaStream) => void; onDone: (pendingServer: boolean) => void;
+function CheckIn({ sessionId, mode, identity, stream, setStream, onDone }: {
+  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; onDone: (pendingServer: boolean) => void;
 }) {
   const { t } = useT();
   const video = useVideo(stream);
   const [agree, setAgree] = useState(false);
+  const [isMe, setIsMe] = useState(false);
   const [camErr, setCamErr] = useState(false);
   const [model, setModel] = useState<"loading" | "ready" | "error">("loading");
   const [faces, setFaces] = useState(-1);
@@ -107,7 +109,7 @@ function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
   }, [stream]);
 
   const faceOk = faces === 1 && !away;
-  const canGo = agree && stream && (faceOk || model === "error") && !busy;
+  const canGo = identity.complete && isMe && agree && stream && (faceOk || model === "error") && !busy;
 
   const go = async () => {
     if (!video.current) return;
@@ -118,7 +120,7 @@ function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
       if (!jpeg) throw new Error("camera");
       const fd = new FormData();
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
-      fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, model, ua: navigator.userAgent.slice(0, 160) }));
+      fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, ua: navigator.userAgent.slice(0, 160) }));
       const r = await proctorSnapshotAction(fd);
       if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
         tries.current += 1;
@@ -148,11 +150,13 @@ function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
               : <><li>{t("proctor.rule3")}</li><li>{t("proctor.rulePractical")}</li></>}
           </ul>
         </div>
+        <IdentityCard identity={identity} isMe={isMe} setIsMe={setIsMe} />
         <label className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
           <input type="checkbox" className="mt-1" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>{t("proctor.consent")}</span>
         </label>
         <ol className="space-y-2 text-sm">
+          <Step ok={identity.complete && isMe} label={t("proctor.step0")} />
           <Step ok={!!stream} label={t("proctor.step1")} />
           <Step ok={faceOk} label={t("proctor.step2")} />
           <Step ok={false} label={t("proctor.step3")} />
@@ -181,6 +185,37 @@ function CheckIn({ sessionId, mode, stream, setStream, onDone }: {
           </button>
         )}
       </div>
+    </div>
+  );
+}
+
+function IdentityCard({ identity, isMe, setIsMe }: { identity: CheckinIdentity; isMe: boolean; setIsMe: (v: boolean) => void }) {
+  const { t, locale } = useT();
+  if (!identity.complete)
+    return (
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+        {t("proctor.idMissing")} <a className="font-semibold underline" href="/ho-so">{t("profile.nav")}</a>
+      </p>
+    );
+  const dob = identity.dob ? new Date(identity.dob).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : "—";
+  return (
+    <div className="rounded-lg border border-slate-200 p-3 text-sm">
+      <p className="mb-2 font-semibold">{t("proctor.idTitle")}</p>
+      <div className="flex gap-3">
+        {identity.photoUrl
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={identity.photoUrl} alt={t("proctor.idPhoto")} className="h-24 w-20 rounded object-cover" />
+          : <div className="flex h-24 w-20 items-center justify-center rounded bg-slate-100 text-xs text-slate-400">{t("proctor.idPhoto")}</div>}
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+          <dt className="text-slate-500">{t("proctor.idName")}</dt><dd className="font-medium">{identity.fullName}</dd>
+          <dt className="text-slate-500">{t("proctor.idDob")}</dt><dd>{dob}</dd>
+          <dt className="text-slate-500">{t("proctor.idCccd")}</dt><dd>•••• {identity.idLast4 ?? "—"}</dd>
+        </dl>
+      </div>
+      <label className="mt-3 flex items-start gap-2">
+        <input type="checkbox" className="mt-1" checked={isMe} onChange={(e) => setIsMe(e.target.checked)} />
+        <span>{t("proctor.idConfirm")}</span>
+      </label>
     </div>
   );
 }

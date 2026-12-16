@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { examErrorText, getT } from "@/i18n/server";
-import { savePractical, startPractical, submitPractical, uploadSubmissionFile, type Submission } from "@/lib/exam/practical";
+import { assignLevel, practicalOptions, savePractical, startPractical, submitPractical, uploadSubmissionFile, type Submission } from "@/lib/exam/practical";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_FILE = 20 * 1024 * 1024;
@@ -11,13 +11,15 @@ const TYPES = /^(application\/(pdf|zip|x-zip-compressed|msword|vnd\.openxmlforma
 export async function startPracticalAction(_prev: { error?: string } | undefined, form: FormData) {
   const { t } = await getT();
   if (!(await getSessionUser())) redirect("/dang-nhap?next=/thuc-hanh");
-  const level = String(form.get("level") ?? "");
-  const task = String(form.get("task") ?? "");
-  if (!/^L[1-5]$/.test(level) || !UUID.test(task)) return { error: t("prac.errLevel") };
   if (form.get("agree") !== "on") return { error: t("prac.errAgree") };
   let id: string;
   try {
-    id = (await startPractical(level, task)).session_id;
+    const opts = await practicalOptions();
+    const level = assignLevel(opts);
+    const pool = opts.tasks.filter((x) => x.level_code === level);
+    if (!level || !pool.length) return { error: t("prac.noTasks") };
+    const task = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];
+    id = (await startPractical(level, task.task_id)).session_id;
   } catch (e) {
     return { error: await examErrorText(e, "exam.errStart") };
   }
@@ -27,7 +29,7 @@ export async function startPracticalAction(_prev: { error?: string } | undefined
 function validSubmission(x: unknown): x is Submission {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
-  return typeof o.text === "string" && o.text.length <= 60_000 && typeof o.ai_log === "string" && o.ai_log.length <= 20_000
+  return typeof o.text === "string" && o.text.length <= 60_000 && typeof o.ai_log === "string" && o.ai_log.length <= 60_000
     && typeof o.declaration === "boolean" && Array.isArray(o.files) && o.files.length <= 20 && o.files.every((f) => typeof f === "string" && f.length < 300);
 }
 

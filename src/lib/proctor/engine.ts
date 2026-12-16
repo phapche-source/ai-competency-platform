@@ -16,6 +16,9 @@ export type ProctorEvent = { type: ProctorEventType; at: number; detail?: Record
 export type FaceReading = { faces: number; lookingAway: boolean; speaking: boolean };
 
 /** theory = closed-book lockdown; practical = AI tools allowed, so leaving the tab and copy/paste are logged, not blocked. */
+/** Periodic identity snapshot, compared with the registration photo (exam regulation: every 5 minutes). */
+export const SNAPSHOT_EVERY_MS = 5 * 60_000;
+
 export type ProctorMode = "theory" | "practical";
 
 export type ProctorHooks = {
@@ -260,7 +263,7 @@ export class Proctor {
         if (jpeg) this.hooks.onSnapshot("periodic", jpeg, -1);
         else this.emit("SNAPSHOT_FAILED");
         next();
-      }, 40_000 + Math.random() * 40_000); // random 40–80 s so candidates cannot predict it
+      }, SNAPSHOT_EVERY_MS - 30_000 + Math.random() * 60_000); // every ~5 min (±30 s) for the face match against the registration photo
     };
     next();
     this.stopFns.push(() => clearTimeout(t));

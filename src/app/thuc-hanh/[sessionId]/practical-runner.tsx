@@ -4,6 +4,7 @@ import { useT } from "@/i18n/client";
 import type { PracticalSession, Submission } from "@/lib/exam/practical";
 import type { ExamAnswer } from "@/lib/exam/theory";
 import { saveAction } from "@/app/thi/actions";
+import { AiSandbox } from "./ai-sandbox";
 import { savePracticalAction, submitPracticalAction, uploadPracticalFileAction } from "../actions";
 
 function fmt(ms: number) {
@@ -108,6 +109,29 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
       </div>
       {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
 
+      {session.mcq.length > 0 && (
+        <section className="card space-y-4">
+          <h2 className="font-semibold">{t("prac.partA")}</h2>
+          <p className="text-xs text-slate-500">{t("prac.partALead")}</p>
+          {session.mcq.map((it, n) => (
+            <div key={it.item_id} className="space-y-2">
+              <p className="text-sm font-medium">{n + 1}. {pick(it.stem, lang)}</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {it.options.map((o) => {
+                  const on = mcq[it.item_id]?.includes(o.key);
+                  return (
+                    <button key={o.key} type="button" onClick={() => void choose(it.item_id, o.key)}
+                      className={`rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200"}`}>
+                      <b>{o.key}.</b> {pick(o.text, lang)}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </section>
+      )}
+      <h2 className="pt-2 text-lg font-bold">{t("prac.partB")}</h2>
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <article className="card space-y-3 text-sm">
           <h1 className="text-lg font-bold">{lang === "en" ? task.title_en || task.title_vi : task.title_vi || task.title_en}</h1>
@@ -139,6 +163,11 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
             </label>
             <p className="text-xs text-slate-500">{t("prac.fileHint")}</p>
           </div>
+          <AiSandbox sessionId={session.session_id} onExchange={(q, a) => {
+            const stamp = new Date().toLocaleTimeString(lang === "en" ? "en-GB" : "vi-VN", { hour: "2-digit", minute: "2-digit" });
+            const entry = `[${stamp} · ${t("prac.sbAi")}]\n> ${q.replace(/\n/g, "\n> ")}\n${a.length > 600 ? `${a.slice(0, 600)}…` : a}\n`;
+            update({ ai_log: (latest.current.ai_log ? `${latest.current.ai_log}\n` : "") + entry });
+          }} />
           <div className="card space-y-2">
             <label className="block text-sm font-semibold" htmlFor="ailog">{t("prac.aiLog")}</label>
             <textarea id="ailog" className="input min-h-32 text-sm" placeholder={t("prac.aiLogPh")} value={sub.ai_log}
@@ -151,27 +180,6 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
         </div>
       </div>
 
-      {session.mcq.length > 0 && (
-        <section className="card space-y-4">
-          <h2 className="font-semibold">{t("prac.mcqPart")}</h2>
-          {session.mcq.map((it, n) => (
-            <div key={it.item_id} className="space-y-2">
-              <p className="text-sm font-medium">{n + 1}. {pick(it.stem, lang)}</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {it.options.map((o) => {
-                  const on = mcq[it.item_id]?.includes(o.key);
-                  return (
-                    <button key={o.key} type="button" onClick={() => void choose(it.item_id, o.key)}
-                      className={`rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200"}`}>
-                      <b>{o.key}.</b> {pick(o.text, lang)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
     </div>
   );
 }

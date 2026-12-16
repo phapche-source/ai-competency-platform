@@ -27,3 +27,16 @@ export async function signedImage(ref: string | null, seconds = 300): Promise<st
   const { data } = await supabase.storage.from(bucket).createSignedUrl(rest.join("/"), seconds);
   return data?.signedUrl ?? null;
 }
+
+export type CheckinIdentity = { fullName: string | null; dob: string | null; idLast4: string | null; photoUrl: string | null; complete: boolean };
+
+/** What the candidate registered, shown at check-in so they confirm it before the face match. */
+export async function checkinIdentity(): Promise<CheckinIdentity> {
+  const p = await myCandidateProfile();
+  if (!p || p === "not_ready") return { fullName: null, dob: null, idLast4: null, photoUrl: null, complete: false };
+  return {
+    fullName: p.full_name, dob: p.dob, idLast4: p.national_id_last4,
+    photoUrl: await signedImage(p.reference_photo_ref, 900),
+    complete: !!(p.full_name && p.has_portrait && p.has_cccd),
+  };
+}
