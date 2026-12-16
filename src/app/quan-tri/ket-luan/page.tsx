@@ -3,7 +3,13 @@ import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { SignButton } from "./sign-button";
 
-type Final = { state?: string | null; percent?: number | null; pass_threshold_pct?: number | null; critical_failure?: boolean | null; proposed_level?: string | null };
+type Final = {
+  state?: string | null; percent?: number | null; pass_threshold_pct?: number | null; critical_failure?: boolean | null; proposed_level?: string | null;
+  points?: number | null; total_marks?: number | null; marks_status?: string | null; missing_task_slots?: number | null;
+  part1?: { points?: number | null; marks?: number | null } | null;
+  tasks?: { seq: number; marks?: number | null; points?: number | null; state?: string | null }[] | null;
+};
+const r1 = (n: unknown) => Math.round(Number(n) * 10) / 10;
 type Row = {
   session_id: string; session_code?: string | null; candidate_name?: string | null; population?: string | null; level: string; test_only?: boolean;
   final: Final | null; decided?: boolean | null; signatures?: { signer?: string; name?: string | null; signed_at: string }[] | null;
@@ -36,7 +42,14 @@ export default async function Decisions() {
                 <tr key={r.session_id}>
                   <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.session_code}{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>
                   <td>{r.level}</td>
-                  <td>{f.percent != null ? `${Math.round(Number(f.percent))}%` : "—"}</td>
+                  <td>
+                    {f.percent != null ? `${Math.round(Number(f.percent))}%` : "—"}
+                    {f.total_marks ? <div className="text-xs text-slate-500">{t("adm.dcPoints", { p: f.points != null ? r1(f.points) : "—", m: r1(f.total_marks) })}</div> : null}
+                    {f.part1?.marks ? <div className="text-xs text-slate-500">{t("adm.dcPart1", { p: f.part1.points != null ? r1(f.part1.points) : "—", m: r1(f.part1.marks) })}</div> : null}
+                    {f.tasks?.length ? <div className="text-xs text-slate-500">{f.tasks.map((x) => `${t("prac.taskN", { n: x.seq })}: ${x.points != null ? r1(x.points) : "…"}/${x.marks ?? "?"}`).join(" · ")}</div> : null}
+                    {f.marks_status === "PENDING_USAII" && <div className="text-xs text-amber-700">{t("adm.dcMarksPending")}</div>}
+                    {f.missing_task_slots ? <div className="text-xs text-red-700">{t("adm.dcMissing", { n: f.missing_task_slots })}</div> : null}
+                  </td>
                   <td>{f.pass_threshold_pct != null ? `${f.pass_threshold_pct}%` : "—"}</td>
                   <td className={!ready ? "text-slate-500" : pass ? "font-semibold text-emerald-700" : "text-red-700"}>
                     {!ready ? t(f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")

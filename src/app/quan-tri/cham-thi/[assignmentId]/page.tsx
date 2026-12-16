@@ -5,8 +5,12 @@ import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { signedImage } from "@/lib/candidate/profile";
 import { ScoreForm, type Criterion } from "./score-form";
+import { FreeScoreForm, type FreeItem } from "./free-score-form";
 
 type Paper = {
+  kind?: "TASK" | "FREE_RESPONSE"; status?: string; seq?: number | null; component_type?: string | null; marks?: number | null;
+  items?: FreeItem[];
+  defense?: { scheduled_at: string | null; status: string; recording_path: string | null } | null;
   task: { title_vi?: string; title_en?: string; scenario_vi?: string; scenario_en?: string; expected_outputs?: string } | null;
   level?: string | null;
   submission: { text?: string; files?: string[]; ai_log?: string } | null;
@@ -24,6 +28,18 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
   const { data, error } = await supabase.rpc("app_rater_paper", { p_assignment_id: assignmentId });
   if (error) return <p className="card text-red-700">{error.message}</p>;
   const p = data as Paper;
+  if (p.kind === "FREE_RESPONSE")
+    return (
+      <div className="mx-auto max-w-3xl space-y-4">
+        <Link href="/quan-tri/cham-thi" className="text-sm text-[var(--brand)] underline">← {t("adm.rtTitle")}</Link>
+        <h1 className="text-xl font-bold">{p.level} · {t("adm.rtFree")}</h1>
+        <p className="text-sm text-slate-600">{t("adm.rtFreeLead")}</p>
+        <FreeScoreForm assignmentId={assignmentId} items={p.items ?? []} done={p.status === "COMPLETED"} />
+      </div>
+    );
+  const recording = p.defense?.recording_path
+    ? await signedImage(p.defense.recording_path.startsWith("practical-submissions/") ? p.defense.recording_path : `practical-submissions/${p.defense.recording_path}`, 1800)
+    : null;
   const files = await Promise.all((p.submission?.files ?? []).map(async (f) => ({
     name: f.split("/").pop()?.replace(/^\d+-/, "") ?? f,
     url: await signedImage(f.startsWith("practical-submissions/") ? f : `practical-submissions/${f}`, 1800),
@@ -35,7 +51,8 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4">
           <article className="card space-y-2 text-sm">
-            <h1 className="text-lg font-bold">{p.level} · {en ? p.task?.title_en || p.task?.title_vi : p.task?.title_vi || p.task?.title_en}</h1>
+            <h1 className="text-lg font-bold">{p.level}{p.seq ? ` · ${t("prac.taskN", { n: p.seq })}` : ""} · {en ? p.task?.title_en || p.task?.title_vi : p.task?.title_vi || p.task?.title_en}</h1>
+            {p.marks ? <p className="text-xs text-slate-500">{p.component_type} · {t("prac.marks", { n: p.marks })}</p> : null}
             <p className="whitespace-pre-line text-slate-700">{en ? p.task?.scenario_en || p.task?.scenario_vi : p.task?.scenario_vi || p.task?.scenario_en}</p>
             {p.task?.expected_outputs && <p className="whitespace-pre-line"><b>{t("prac.expected")}:</b> {p.task.expected_outputs}</p>}
           </article>
@@ -49,6 +66,13 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
             )}
             {p.submission?.ai_log && <div className="text-sm"><p className="font-semibold">{t("adm.rtAiLog")}</p><p className="whitespace-pre-line text-slate-700">{p.submission.ai_log}</p></div>}
           </article>
+          {p.defense && (
+            <article className="card space-y-1 text-sm">
+              <h2 className="font-semibold">{t("prac.dfTitle")}</h2>
+              <p>{t("adm.rtDefenseStatus", { status: p.defense.status })}{p.defense.scheduled_at ? ` · ${new Date(p.defense.scheduled_at).toLocaleString(en ? "en-GB" : "vi-VN")}` : ""}</p>
+              {recording && <a className="text-[var(--brand)] underline" href={recording} target="_blank" rel="noreferrer">{t("adm.rtRecording")}</a>}
+            </article>
+          )}
           {p.part1 && (
             <article className="card space-y-1 text-sm">
               <h2 className="font-semibold">{t("adm.rtPart1")}</h2>

@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 
-type Row = { assignment_id: string; pass_number: number; level: string; task_code: string; submitted_at: string | null; status: string };
+type Row = { assignment_id: string; pass_number: number; level: string; task_code: string | null; kind?: "TASK" | "FREE_RESPONSE"; seq?: number | null; component_type?: string | null; submitted_at: string | null; status: string; test_only?: boolean };
 
 export default async function RaterQueue() {
   await requireRole(["RATER", "CHIEF_RATER", "MODERATOR"]);
@@ -22,7 +22,11 @@ export default async function RaterQueue() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.assignment_id}>
-                <td className="font-mono text-xs">{r.task_code}</td><td>{r.level}</td><td>{r.pass_number}</td>
+                <td>
+                  {r.kind === "FREE_RESPONSE" ? <span className="badge">{t("adm.rtFree")}</span>
+                    : <><span className="font-mono text-xs">{r.task_code ?? "—"}</span>{r.seq ? <span className="ml-1 text-xs text-slate-500">· {t("prac.taskN", { n: r.seq })}</span> : null}</>}
+                  {r.test_only && <span className="ml-1 text-xs text-amber-700">· test</span>}
+                </td><td>{r.level}</td><td>{r.pass_number}</td>
                 <td>{r.submitted_at ? new Date(r.submitted_at).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—"}</td>
                 <td><span className="badge">{r.status}</span></td>
                 <td><Link className="btn !px-3 !py-1 text-xs" href={`/quan-tri/cham-thi/${r.assignment_id}`}>{t("adm.rtOpen")}</Link></td>
