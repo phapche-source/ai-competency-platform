@@ -11,6 +11,8 @@ type Paper = {
   level?: string | null;
   submission: { text?: string; files?: string[]; ai_log?: string } | null;
   rubric: { criteria: Criterion[] } | null;
+  part1?: { correct: number; total: number; percent: number | null; by_component?: Record<string, { correct: number; total: number }> } | null;
+  ai_sandbox?: { at: string; n?: number; prompt: string; reply: string; model?: string }[] | null;
 };
 
 export default async function MarkPaper({ params }: { params: Promise<{ assignmentId: string }> }) {
@@ -47,6 +49,28 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
             )}
             {p.submission?.ai_log && <div className="text-sm"><p className="font-semibold">{t("adm.rtAiLog")}</p><p className="whitespace-pre-line text-slate-700">{p.submission.ai_log}</p></div>}
           </article>
+          {p.part1 && (
+            <article className="card space-y-1 text-sm">
+              <h2 className="font-semibold">{t("adm.rtPart1")}</h2>
+              <p>{t("adm.rtPart1Score", { c: p.part1.correct, n: p.part1.total, pct: p.part1.percent != null ? Math.round(Number(p.part1.percent)) : "—" })}</p>
+              {p.part1.by_component && <ul className="text-xs text-slate-600">{Object.entries(p.part1.by_component).map(([k, v]) => <li key={k}>{k}: {v.correct}/{v.total}</li>)}</ul>}
+              <p className="text-xs text-slate-500">{t("adm.rtPart1Note")}</p>
+            </article>
+          )}
+          {!!p.ai_sandbox?.length && (
+            <article className="card space-y-2 text-sm">
+              <h2 className="font-semibold">{t("adm.rtSandbox")}</h2>
+              <ol className="max-h-[480px] space-y-3 overflow-auto">
+                {p.ai_sandbox.map((x, i) => (
+                  <li key={i} className="rounded bg-slate-50 p-2">
+                    <p className="text-xs text-slate-500">#{x.n ?? i + 1} · {new Date(x.at).toLocaleTimeString(en ? "en-GB" : "vi-VN")}</p>
+                    <p className="whitespace-pre-line font-medium">{x.prompt}</p>
+                    <p className="mt-1 whitespace-pre-line text-slate-700">{x.reply}</p>
+                  </li>
+                ))}
+              </ol>
+            </article>
+          )}
         </div>
         <ScoreForm assignmentId={assignmentId} criteria={p.rubric?.criteria ?? []} />
       </div>

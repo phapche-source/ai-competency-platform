@@ -28,7 +28,7 @@ function tfOf(a: ExamAnswer | null | undefined): Map<string, boolean> {
   return new Map(a && "statements" in a ? a.statements.map((s) => [String(s.id), s.value]) : []);
 }
 function isAnswered(a: ExamAnswer | null | undefined) {
-  return Boolean(a && ("selected" in a ? a.selected.length : a.statements.length));
+  return Boolean(a && ("selected" in a ? a.selected.length : "statements" in a ? a.statements.length : a.text.trim()));
 }
 
 function fmt(ms: number) {
@@ -150,7 +150,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
     const onKey = (e: KeyboardEvent) => {
       if (confirm || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
       const k = e.key.toUpperCase();
-      const keys = item.options.map((o) => o.key);
+      const keys = (item.options ?? []).map((o) => o.key);
       if (mode !== "tf" && keys.includes(k)) choose(k);
       else if (mode !== "tf" && /^[1-9]$/.test(k) && keys[Number(k) - 1]) choose(keys[Number(k) - 1]);
       else if (e.key === "ArrowRight") setIdx((i) => Math.min(items.length - 1, i + 1));
@@ -198,7 +198,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
           {mode === "multi" && <p className="text-xs font-medium text-slate-500">{t("exam.chooseAll")}</p>}
           {mode === "tf" ? (
             <div className="space-y-2">
-              {item.options.map((o) => {
+              {(item.options ?? []).map((o) => {
                 const v = tfOf(answers[item.item_id]).get(String(o.key));
                 return (
                   <div key={o.key} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm">
@@ -215,7 +215,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
             </div>
           ) : (
           <div className="space-y-2" role={mode === "multi" ? "group" : "radiogroup"}>
-            {item.options.map((o) => {
+            {(item.options ?? []).map((o) => {
               const on = selectedOf(answers[item.item_id]).includes(o.key);
               return (
                 <button key={o.key} type="button" role={mode === "multi" ? "checkbox" : "radio"} aria-checked={on} onClick={() => choose(o.key)}

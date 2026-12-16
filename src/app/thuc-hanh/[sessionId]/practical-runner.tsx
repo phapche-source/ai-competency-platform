@@ -33,6 +33,8 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
   const [submitting, startSubmit] = useTransition();
   const [mcq, setMcq] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(session.mcq.map((i) => [i.item_id, i.answer && "selected" in i.answer ? i.answer.selected : []])));
+  const [texts, setTexts] = useState<Record<string, string>>(() =>
+    Object.fromEntries(session.mcq.map((i) => [i.item_id, i.answer && "text" in i.answer ? i.answer.text : ""])));
   const dirty = useRef(false);
   const latest = useRef(sub);
   latest.current = sub;
@@ -82,11 +84,18 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
     void save();
   };
 
-  const choose = async (itemId: string, key: string) => {
-    const next = mcq[itemId]?.[0] === key ? [] : [key];
+  const choose = async (itemId: string, key: string, multi: boolean) => {
+    const cur = mcq[itemId] ?? [];
+    const next = multi ? (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()) : cur[0] === key ? [] : [key];
     setMcq((m) => ({ ...m, [itemId]: next }));
     const answer: ExamAnswer | null = next.length ? { selected: next } : null;
     const r = await saveAction(session.session_id, itemId, answer, false);
+    if (!r.ok) setErr(r.error ?? null);
+  };
+
+  const saveText = async (itemId: string) => {
+    const v = (texts[itemId] ?? "").trim();
+    const r = await saveAction(session.session_id, itemId, v ? { text: v.slice(0, 500) } : null, false);
     if (!r.ok) setErr(r.error ?? null);
   };
 
@@ -113,22 +122,36 @@ export function PracticalRunner({ session, serverNow }: { session: PracticalSess
         <section className="card space-y-4">
           <h2 className="font-semibold">{t("prac.partA")}</h2>
           <p className="text-xs text-slate-500">{t("prac.partALead")}</p>
-          {session.mcq.map((it, n) => (
-            <div key={it.item_id} className="space-y-2">
-              <p className="text-sm font-medium">{n + 1}. {pick(it.stem, lang)}</p>
+          {session.mcq.map((it, n) => {
+            const stem = typeof it.stem === "string" ? null : it.stem;
+            const exhibit = stem ? (lang === "en" ? stem.exhibit_en || stem.exhibit_vi : stem.exhibit_vi || stem.exhibit_en) : null;
+            const multi = it.item_type === "multi_select";
+            const comp = it.component_title ? pick(it.component_title, lang) : it.component;
+            return (
+            <div key={it.item_id} className="space-y-2 border-t border-slate-100 pt-3 first:border-0 first:pt-0">
+              {comp && <span className="badge text-xs">{comp}</span>}
+              <p className="whitespace-pre-line text-sm font-medium">{n + 1}. {pick(it.stem, lang)}</p>
+              {exhibit && <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs">{exhibit}</pre>}
+              {multi && <p className="text-xs text-slate-500">{t("prac.multiHint")}</p>}
+              {it.item_type === "fill_blank" || !it.options?.length ? (
+                <input className="input max-w-md text-sm" placeholder={t("prac.fillPh")} value={texts[it.item_id] ?? ""} maxLength={500}
+                  onChange={(e) => setTexts((x) => ({ ...x, [it.item_id]: e.target.value }))} onBlur={() => void saveText(it.item_id)} />
+              ) : (
               <div className="grid gap-2 sm:grid-cols-2">
                 {it.options.map((o) => {
                   const on = mcq[it.item_id]?.includes(o.key);
                   return (
-                    <button key={o.key} type="button" onClick={() => void choose(it.item_id, o.key)}
+                    <button key={o.key} type="button" onClick={() => void choose(it.item_id, o.key, multi)}
                       className={`rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200"}`}>
                       <b>{o.key}.</b> {pick(o.text, lang)}
                     </button>
                   );
                 })}
               </div>
+              )}
             </div>
-          ))}
+            );
+          })}
         </section>
       )}
       <h2 className="pt-2 text-lg font-bold">{t("prac.partB")}</h2>

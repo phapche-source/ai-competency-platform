@@ -27,6 +27,7 @@ function validAnswer(a: unknown): a is ExamAnswer | null {
   if (typeof a !== "object") return false;
   const o = a as Record<string, unknown>;
   if (Array.isArray(o.selected)) return o.selected.length <= 10 && o.selected.every((k) => typeof k === "string" && /^[A-Z0-9]{1,3}$/.test(k));
+  if (typeof o.text === "string") return o.text.length <= 500;
   if (Array.isArray(o.statements))
     return o.statements.length <= 20 && o.statements.every((s) => s && typeof s === "object" && typeof (s as { value: unknown }).value === "boolean");
   return false;

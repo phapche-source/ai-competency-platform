@@ -11,13 +11,16 @@ export type LocalText = { en?: string; vi?: string } | string;
 export type ExamOption = { key: string; text: LocalText };
 export type ExamAnswer =
   | { selected: string[] }
-  | { statements: { id: string | number; value: boolean }[] };
+  | { statements: { id: string | number; value: boolean }[] }
+  | { text: string };
 export type ExamItem = {
   position: number;
   item_id: string;
   item_type?: string | null;
   stem: { en?: string; vi?: string; exhibit_en?: string; exhibit_vi?: string } | string;
-  options: ExamOption[];
+  options: ExamOption[] | null;
+  component?: string | null;
+  component_title?: { vi?: string; en?: string } | null;
   answer: ExamAnswer | null;
   is_flagged: boolean;
 };

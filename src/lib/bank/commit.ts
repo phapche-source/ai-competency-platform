@@ -2,6 +2,15 @@ import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import type { ParsedItem } from "@/lib/import/vthrive-xlsx";
 
+/** practical_level_components.component_type for each sheet kind (DB app_08). */
+const COMPONENT: Record<ParsedItem["kind"], string> = {
+  THEORY_MCQ: "THEORY_MCQ",
+  PRACTICAL_TOOL_MCQ: "TOOL_PRACTICAL_MCQ",
+  PRACTICAL_SCENARIO_MCQ: "SCENARIO_MCQ",
+  PRACTICAL_OUTPUT_MCQ: "OUTPUT_BASED_MCQ",
+  PRACTICAL_FILL_UP: "FIXED_RESPONSE",
+};
+
 export type CommitResult = { inserted: number; skippedExisting: string[]; failed: { itemCode: string; message: string }[] };
 
 /** Latest framework version of the track that belongs to a population (F1..F6). */
@@ -40,10 +49,11 @@ export async function commitItems(items: ParsedItem[], population: string, userI
     target_level: i.level,
     difficulty_class: i.difficulty,
     item_type: i.itemType,
-    item_kind: i.kind,
+    item_kind: COMPONENT[i.kind],
+    stage_code: i.kind === "THEORY_MCQ" ? "THEORY" : "PRACTICAL",
     stem: i.exhibit ? { en: i.stem, exhibit_en: i.exhibit } : { en: i.stem },
     options: i.options.map((o) => ({ key: o.key, text: { en: o.text } })),
-    answer_key: i.itemType === "fill_blank" ? { correct: i.correct, accepted: i.accepted } : { correct: i.correct },
+    answer_key: i.itemType === "fill_blank" ? { correct: i.correct, accepted: i.accepted.length ? i.accepted : i.correct } : { correct: i.correct },
     scoring_method: i.itemType === "fill_blank" ? "hybrid" : "auto",
     usage_scope: "assessment",
     source_type: "EXCEL_IMPORT",
