@@ -1,8 +1,10 @@
 import type vi from "./vi";
+import bookingEn from "./booking.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const en: Shape<typeof vi> = {
+  ...bookingEn,
   meta: { title: "V-THRIVE · AI Competency Assessment", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
@@ -29,7 +31,7 @@ const en: Shape<typeof vi> = {
   auth: {
     login: "Sign in", email: "Email", password: "Password", loggingIn: "Signing in…", badLogin: "Wrong email or password.",
     noAccount: "No account yet?", signup: "Sign up", haveAccount: "Already have an account?",
-    signupTitle: "Create an account", signupNote: "During the pilot, only email addresses invited by AIVAC can sign up.",
+    signupTitle: "Create an account", signupNote: "Create an account to register for an exam. After signing up, check your inbox to confirm your email.",
     fullName: "Full name", passwordHint: "Password (at least 8 characters)", signingUp: "Signing up…",
     checkEmail: "Check your email", checkEmailText: "We sent you a confirmation email. Click the link in it, then sign in.", toLogin: "Go to sign in",
     errEmail: "Invalid email address.", errPassword: "Password must be at least 8 characters.", errNotInvited: "This email has not been invited. Please contact AIVAC to request an invitation.", errExists: "This email already has an account. Please sign in.", errOther: "Sign-up failed: {msg}",

@@ -12,7 +12,10 @@ export default async function Home() {
         <p className="text-sm uppercase tracking-wider opacity-80">{t("home.kicker")}</p>
         <h1 className="mt-2 text-3xl font-bold">{t("home.title")}</h1>
         <p className="mt-3 max-w-2xl opacity-90">{t("home.lead")}</p>
-        <Link href="/khung" className="mt-6 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[var(--brand)]">{t("home.cta")}</Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/dang-ky-thi" className="inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[var(--brand)]">{t("book.cta")}</Link>
+          <Link href="/khung" className="inline-block rounded-lg border border-white/60 px-4 py-2 text-sm font-semibold text-white">{t("home.cta")}</Link>
+        </div>
       </section>
 
       <section>

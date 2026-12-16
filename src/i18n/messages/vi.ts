@@ -1,4 +1,7 @@
+import bookingVi from "./booking.vi";
+
 const vi = {
+  ...bookingVi,
   meta: { title: "V-THRIVE · Đánh giá năng lực AI", description: "Hệ thống đánh giá và chứng nhận năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
@@ -25,7 +28,7 @@ const vi = {
   auth: {
     login: "Đăng nhập", email: "Email", password: "Mật khẩu", loggingIn: "Đang đăng nhập…", badLogin: "Email hoặc mật khẩu không đúng.",
     noAccount: "Chưa có tài khoản?", signup: "Đăng ký", haveAccount: "Đã có tài khoản?",
-    signupTitle: "Đăng ký tài khoản", signupNote: "Trong giai đoạn thử nghiệm, chỉ email đã được AIVAC mời mới đăng ký được.",
+    signupTitle: "Đăng ký tài khoản", signupNote: "Tạo tài khoản để đăng ký dự thi. Sau khi đăng ký, kiểm tra hộp thư để xác nhận email.",
     fullName: "Họ và tên", passwordHint: "Mật khẩu (ít nhất 8 ký tự)", signingUp: "Đang đăng ký…",
     checkEmail: "Kiểm tra email của bạn", checkEmailText: "Hệ thống đã gửi thư xác nhận. Bấm vào liên kết trong thư rồi đăng nhập.", toLogin: "Đến trang đăng nhập",
     errEmail: "Email không hợp lệ.", errPassword: "Mật khẩu cần ít nhất 8 ký tự.", errNotInvited: "Email này chưa được mời tham gia. Vui lòng liên hệ quản trị AIVAC để được gửi lời mời.", errExists: "Email này đã có tài khoản. Vui lòng đăng nhập.", errOther: "Không đăng ký được: {msg}",

@@ -1,5 +1,5 @@
 import "server-only";
-import { CompareFacesCommand, RekognitionClient } from "@aws-sdk/client-rekognition";
+import { CompareFacesCommand, DetectFacesCommand, RekognitionClient } from "@aws-sdk/client-rekognition";
 import { createUserClient } from "@/lib/supabase/server";
 
 /**
@@ -36,12 +36,18 @@ export type FaceMatch = { score: number | null; faces: number | null; reason?: s
 /** Similarity 0..1 between the registration portrait and this photo; null when it cannot be compared. */
 export async function matchAgainstReference(photo: Blob): Promise<FaceMatch> {
   if (!faceMatchEnabled()) return { score: null, faces: null, reason: "disabled" };
+  const ref = await referencePhoto().catch(() => null);
+  if (!ref) return { score: null, faces: null, reason: "no_reference" };
+  return compareFaces(ref, new Uint8Array(await photo.arrayBuffer()));
+}
+
+/** Similarity 0..1 of the best face in `target` against the face in `source` (both JPEG/PNG bytes). */
+export async function compareFaces(source: Uint8Array, target: Uint8Array): Promise<FaceMatch> {
+  if (!faceMatchEnabled()) return { score: null, faces: null, reason: "disabled" };
   try {
-    const ref = await referencePhoto();
-    if (!ref) return { score: null, faces: null, reason: "no_reference" };
     const out = await rekognition().send(new CompareFacesCommand({
-      SourceImage: { Bytes: ref },
-      TargetImage: { Bytes: new Uint8Array(await photo.arrayBuffer()) },
+      SourceImage: { Bytes: source },
+      TargetImage: { Bytes: target },
       SimilarityThreshold: 0,
       QualityFilter: "AUTO",
     }));
@@ -52,5 +58,25 @@ export async function matchAgainstReference(photo: Blob): Promise<FaceMatch> {
     const name = e instanceof Error ? e.name : "error";
     // InvalidParameterException = no face found in one of the images.
     return name === "InvalidParameterException" ? { score: 0, faces: 0, reason: "no_face" } : { score: null, faces: null, reason: name };
+  }
+}
+
+export type PhotoQuality = { faces: number; sharpness: number | null; brightness: number | null; sunglasses: boolean; eyesOpen: boolean | null } | null;
+
+/** Face count and image quality of a portrait (null when Rekognition is not configured or fails). */
+export async function photoQuality(bytes: Uint8Array): Promise<PhotoQuality> {
+  if (!faceMatchEnabled()) return null;
+  try {
+    const out = await rekognition().send(new DetectFacesCommand({ Image: { Bytes: bytes }, Attributes: ["ALL"] }));
+    const f = out.FaceDetails?.[0];
+    return {
+      faces: out.FaceDetails?.length ?? 0,
+      sharpness: f?.Quality?.Sharpness ?? null,
+      brightness: f?.Quality?.Brightness ?? null,
+      sunglasses: Boolean(f?.Sunglasses?.Value),
+      eyesOpen: f?.EyesOpen?.Value ?? null,
+    };
+  } catch {
+    return null;
   }
 }

@@ -28,6 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
               <nav className="flex gap-4 text-sm text-slate-600">
                 <Link href="/khung" className="hover:text-slate-900">{t("nav.framework")}</Link>
+                <Link href="/dang-ky-thi" className="font-medium text-[var(--brand)] hover:text-slate-900">{t("book.nav")}</Link>
                 <Link href="/thi" className="hover:text-slate-900">{t("nav.theory")}</Link>
                 {user && <Link href="/thuc-hanh" className="hover:text-slate-900">{t("prac.nav")}</Link>}
                 {user && <Link href="/ho-so" className="hover:text-slate-900">{t("profile.nav")}</Link>}
