@@ -162,6 +162,10 @@ const vi = {
     loadError: "Không tải được kết quả.",
   },
   adm: {
+    dfNav: "Lịch bảo vệ dự án", dfTitle: "Lịch bảo vệ dự án (cấp 4–5)", dfLead: "Thí sinh cấp 4–5 làm dự án trong 2 ngày rồi bảo vệ trực tiếp qua video trước hội đồng. Xác nhận thời gian, gửi đường dẫn phòng họp, và đánh dấu đã bảo vệ hoặc vắng mặt. Điểm bảo vệ được chấm trong rubric của nhiệm vụ dự án.",
+    dfEmpty: "Chưa có bài dự án cấp 4–5 nào.", dfNone: "Chưa đăng ký", dfProject: "Hạn nộp dự án {due} · {state}", dfProjOpen: "đang làm", dfProjDone: "đã nộp {at}", dfPreferred: "thí sinh đề xuất {at}",
+    dfWait: "Chờ thí sinh đề xuất lịch hoặc nộp dự án.", dfTime: "Thời gian", dfUrl: "Đường dẫn phòng họp (https)", dfSave: "Lưu", dfSaved: "Đã lưu.",
+    dfNeed: "Lịch “đã xếp” cần có thời gian và đường dẫn https hợp lệ.", dfSt: { requested: "Chờ xếp lịch", scheduled: "Đã xếp lịch", held: "Đã bảo vệ", no_show: "Vắng mặt" },
     dcPoints: "{p}/{m} điểm", dcPart1: "Phần 1: {p}/{m}", dcMarksPending: "Thang điểm Phần 1 của cấp này đang chờ USAII xác nhận (tạm tính).", dcMissing: "Thiếu {n} nhiệm vụ so với cấu trúc đề của cấp",
     rtFree: "Tự luận Phần 1", rtFreeLead: "Chấm từng câu trả lời tự luận của Phần 1 theo thang điểm của câu. Bài được chấm mù; khi 2 giám khảo lệch quá ngưỡng, hệ thống giao giám khảo phân xử.",
     rtPoints: "Điểm", rtNoAnswer: "(Thí sinh không trả lời)", rtAlready: "Bạn đã chấm bài này.", rtDefenseStatus: "Trạng thái: {status}", rtRecording: "Xem bản ghi buổi bảo vệ",

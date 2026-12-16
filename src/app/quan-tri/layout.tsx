@@ -18,6 +18,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/giam-sat">{t("admin.proctoring")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/cham-thi">{t("adm.rtNav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/ket-luan">{t("adm.dcNav")}</Link>
+        <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/bao-ve">{t("adm.dfNav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/nguoi-dung">{t("admin.users")}</Link>
       </aside>
       <div>{children}</div>

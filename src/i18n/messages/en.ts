@@ -166,6 +166,10 @@ const en: Shape<typeof vi> = {
     loadError: "Could not load results.",
   },
   adm: {
+    dfNav: "Project defenses", dfTitle: "Project defenses (levels 4–5)", dfLead: "Level 4–5 candidates work on a project for 2 days, then defend it live over video before a panel. Confirm the time, send the meeting link, and mark the defense as held or no-show. The defense is scored inside the project task's rubric.",
+    dfEmpty: "No level 4–5 projects yet.", dfNone: "Not requested", dfProject: "Project due {due} · {state}", dfProjOpen: "in progress", dfProjDone: "submitted {at}", dfPreferred: "candidate proposed {at}",
+    dfWait: "Waiting for the candidate to propose a time or submit the project.", dfTime: "Time", dfUrl: "Meeting link (https)", dfSave: "Save", dfSaved: "Saved.",
+    dfNeed: "A scheduled defense needs a time and a valid https link.", dfSt: { requested: "Awaiting schedule", scheduled: "Scheduled", held: "Held", no_show: "No-show" },
     dcPoints: "{p}/{m} marks", dcPart1: "Part 1: {p}/{m}", dcMarksPending: "Part 1 marks for this level await USAII confirmation (provisional).", dcMissing: "{n} task slot(s) missing for this level",
     rtFree: "Part 1 free response", rtFreeLead: "Score each Part 1 free-response answer on its own scale. Marking is blind; if the two raters differ beyond the threshold a third rater is assigned.",
     rtPoints: "Points", rtNoAnswer: "(No answer)", rtAlready: "You have already scored this paper.", rtDefenseStatus: "Status: {status}", rtRecording: "Open the defense recording",
