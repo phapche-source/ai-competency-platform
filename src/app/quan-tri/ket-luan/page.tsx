@@ -31,7 +31,7 @@ export default async function Decisions() {
               const f = r.final ?? {};
               const signed = r.signatures?.length ?? 0;
               const ready = f.state === "FINAL";
-              const pass = !f.critical_failure && f.percent != null && f.pass_threshold_pct != null && Number(f.percent) >= Number(f.pass_threshold_pct);
+              const pass = !f.critical_failure && f.percent != null && f.pass_threshold_pct != null && Number(f.percent) > Number(f.pass_threshold_pct);
               return (
                 <tr key={r.session_id}>
                   <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.session_code}{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>

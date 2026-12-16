@@ -123,8 +123,9 @@ const en: Shape<typeof vi> = {
   },
   prac: {
     nav: "Practical exam", title: "V-THRIVE practical exam",
-    lead: "The theory exam is marked automatically; from your theory score M the system assigns the matching practical form. The practical has 2 parts: scenario questions and a hands-on AI task. Your work and files are uploaded to the server and two raters mark them independently with a rubric; the result decides your certification level.",
-    assignedText: "Based on your theory score, you are assigned the level {level} practical.", taskDraw: "The task is drawn at random from {n} approved tasks when you start",
+    lead: "The theory exam is marked automatically; from your theory score M the system proposes the matching practical form (you may choose a lower level). The practical has 2 parts: scenario questions and a hands-on AI task. Your work and files are uploaded to the server and two raters mark them independently with a rubric; the result decides your certification level.",
+    assignedText: "Based on your theory score, the system proposes the level {level} practical (the highest you may take).", chooseLower: "Level to take (you may choose a lower one)", proposed: "proposed",
+    noAutoLower: "Under the V-THRIVE Blueprint, failing the chosen level never grants a lower level automatically; a lower level is considered only when your evidence meets that level's standard.", taskDraw: "The task is drawn at random from {n} approved tasks when you start",
     flow1: "Check-in: confirm your registration details and face match with your portrait.", flow2: "Part 1: answer the scenario questions.",
     flow3: "Part 2: complete the hands-on task, with an AI practice area inside the exam; AI use is logged automatically.", flow4: "Submit and upload your product files to the server; your work goes to the raters.",
     needProfile: "Complete your candidate profile (portrait and ID card) before the exam:",

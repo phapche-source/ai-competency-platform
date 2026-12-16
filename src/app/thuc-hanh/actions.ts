@@ -15,7 +15,8 @@ export async function startPracticalAction(_prev: { error?: string } | undefined
   let id: string;
   try {
     const opts = await practicalOptions();
-    const level = assignLevel(opts);
+    const wanted = String(form.get("level") ?? "");
+    const level = opts.selectable_levels.includes(wanted) && opts.tasks.some((x) => x.level_code === wanted) ? wanted : assignLevel(opts);
     const pool = opts.tasks.filter((x) => x.level_code === level);
     if (!level || !pool.length) return { error: t("prac.noTasks") };
     const task = pool[crypto.getRandomValues(new Uint32Array(1))[0] % pool.length];

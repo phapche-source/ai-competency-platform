@@ -23,7 +23,6 @@ export default async function PracticalHome() {
   }
   const eligible = opts.selectable_levels?.length > 0;
   const level = eligible ? assignLevel(opts) : null;
-  const pool = opts.tasks.filter((x) => x.level_code === level);
   const id = await checkinIdentity();
   return (
     <div className="space-y-6">
@@ -35,7 +34,10 @@ export default async function PracticalHome() {
         <>
           <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t("prac.yourM", { m: opts.M ?? "—", level: opts.max_level ?? "—" })}</p>
           {!id.complete && <p className="card text-amber-800">{t("prac.needProfile")} <Link className="font-semibold underline" href="/ho-so">{t("profile.nav")}</Link></p>}
-          {level ? <PracticalStartForm level={level} taskCount={pool.length} duration={pool[0]?.duration_text ?? null} />
+          {level ? <PracticalStartForm proposed={level} levels={opts.selectable_levels.map((code) => {
+              const pool = opts.tasks.filter((x) => x.level_code === code);
+              return { code, tasks: pool.length, duration: pool[0]?.duration_text ?? null };
+            })} />
             : <p className="card text-slate-600">{t("prac.noTasks")}</p>}
         </>
       ) : (

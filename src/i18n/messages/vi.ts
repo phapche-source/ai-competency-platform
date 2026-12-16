@@ -119,8 +119,9 @@ const vi = {
   },
   prac: {
     nav: "Thi thực hành", title: "Thi thực hành V-THRIVE",
-    lead: "Bài lý thuyết được chấm tự động; dựa vào điểm lý thuyết M, hệ thống tự xếp bạn vào dạng bài thực hành phù hợp. Bài thực hành gồm 2 phần: trả lời câu hỏi tình huống và làm nhiệm vụ thực hành với AI. Bài làm và tệp được tải lên máy chủ, 2 giám khảo chấm độc lập theo rubric; kết quả quyết định cấp chứng nhận.",
-    assignedText: "Theo điểm lý thuyết, hệ thống xếp bạn thi thực hành cấp {level}.", taskDraw: "Đề cụ thể được bốc ngẫu nhiên từ {n} đề đã duyệt khi bạn bắt đầu",
+    lead: "Bài lý thuyết được chấm tự động; dựa vào điểm lý thuyết M, hệ thống đề xuất dạng bài thực hành phù hợp (bạn có thể chọn cấp thấp hơn). Bài thực hành gồm 2 phần: trả lời câu hỏi tình huống và làm nhiệm vụ thực hành với AI. Bài làm và tệp được tải lên máy chủ, 2 giám khảo chấm độc lập theo rubric; kết quả quyết định cấp chứng nhận.",
+    assignedText: "Theo điểm lý thuyết, hệ thống đề xuất bạn thi thực hành cấp {level} (cấp cao nhất được dự thi).", chooseLower: "Cấp dự thi (có thể chọn cấp thấp hơn)", proposed: "đề xuất",
+    noAutoLower: "Theo Đề cương V-THRIVE: nếu không đạt cấp đã chọn, bạn không tự động được cấp cấp thấp hơn; cấp thấp hơn chỉ được xem xét khi minh chứng đáp ứng đúng tiêu chuẩn của cấp đó.", taskDraw: "Đề cụ thể được bốc ngẫu nhiên từ {n} đề đã duyệt khi bạn bắt đầu",
     flow1: "Check-in: đối chiếu thông tin đăng ký và khuôn mặt với ảnh chân dung.", flow2: "Phần 1: trả lời các câu hỏi tình huống.",
     flow3: "Phần 2: làm nhiệm vụ thực hành, có khu thực hành AI ngay trong bài thi; nhật ký dùng AI được ghi tự động.", flow4: "Nộp bài và tải tệp sản phẩm lên máy chủ; bài được chuyển cho giám khảo chấm.",
     needProfile: "Bạn cần hoàn tất hồ sơ dự thi (ảnh chân dung và CCCD) trước khi vào thi:",
