@@ -50,10 +50,10 @@ export function loadFaceLandmarker(): Promise<FL> {
   return landmarkerPromise;
 }
 
-export async function openMedia(): Promise<MediaStream> {
+export async function openMedia(pick: { videoId?: string; audioId?: string } = {}): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
-    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user" },
-    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+    video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user", ...(pick.videoId ? { deviceId: { exact: pick.videoId } } : {}) },
+    audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(pick.audioId ? { deviceId: { exact: pick.audioId } } : {}) },
   });
 }
 

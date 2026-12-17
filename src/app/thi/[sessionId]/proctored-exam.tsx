@@ -7,9 +7,10 @@ import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, 
 import type { ProctorEventType } from "@/lib/proctor/types";
 import { proctorEventAction, proctorSnapshotAction } from "../proctor-actions";
 import { ExamRunner } from "./exam-runner";
+import { DeviceTest, type DeviceReport } from "./device-test";
 import type { CheckinIdentity } from "@/lib/candidate/profile";
 
-type Stage = "checkin" | "exam";
+type Stage = "devices" | "checkin" | "exam";
 
 export function ProctoredExam({ session, serverNow, identity }: { session: ExamSession; serverNow: number; identity: CheckinIdentity }) {
   return (
@@ -19,15 +20,18 @@ export function ProctoredExam({ session, serverNow, identity }: { session: ExamS
   );
 }
 
-/** Check-in, then render children with the proctoring panel running. */
+/** Device test, then check-in, then render children with the proctoring panel running. */
 export function Proctored({ sessionId, mode, identity, children }: { sessionId: string; mode: ProctorMode; identity: CheckinIdentity; children: React.ReactNode }) {
-  const [stage, setStage] = useState<Stage>("checkin");
+  const [stage, setStage] = useState<Stage>("devices");
   const [stream, setStream] = useState<MediaStream | null>(null);
+  const [devices, setDevices] = useState<DeviceReport | null>(null);
   const [pendingServer, setPendingServer] = useState(false);
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
 
+  if (stage === "devices")
+    return <DeviceTest mode={mode} onDone={(s, report) => { setStream(s); setDevices(report); setStage("checkin"); }} />;
   if (stage === "checkin" || !stream)
-    return <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream}
+    return <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
   return (
     <>
@@ -48,8 +52,8 @@ function useVideo(stream: MediaStream | null) {
   return ref;
 }
 
-function CheckIn({ sessionId, mode, identity, stream, setStream, onDone }: {
-  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; onDone: (pendingServer: boolean) => void;
+function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone }: {
+  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; devices: DeviceReport | null; onDone: (pendingServer: boolean) => void;
 }) {
   const { t } = useT();
   const video = useVideo(stream);
@@ -120,7 +124,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, onDone }: {
       if (!jpeg) throw new Error("camera");
       const fd = new FormData();
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
-      fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, ua: navigator.userAgent.slice(0, 160) }));
+      fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, ua: navigator.userAgent.slice(0, 160), devices }));
       const r = await proctorSnapshotAction(fd);
       if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
         tries.current += 1;
@@ -157,6 +161,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, onDone }: {
         </label>
         <ol className="space-y-2 text-sm">
           <Step ok={identity.complete && isMe} label={t("proctor.step0")} />
+          <Step ok={!!devices} label={t("dev.stepDone")} />
           <Step ok={!!stream} label={t("proctor.step1")} />
           <Step ok={faceOk} label={t("proctor.step2")} />
           <Step ok={false} label={t("proctor.step3")} />
