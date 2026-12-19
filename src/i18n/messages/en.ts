@@ -246,6 +246,7 @@ const en: Shape<typeof vi> = {
     pickRater: "Choose rater", assign: "Assign", assigned: "Assigned.", noRaters: "No suitable rater",
     st_UNASSIGNED: "Unassigned", st_PARTIAL: "Missing rater", st_IN_RATING: "Being marked", st_AWAITING_THIRD: "Awaiting adjudication", st_DONE: "Fully marked",
     errUser: "No account with this email. Invite the person under Users first.", errRole: "Your account is not allowed to do this.",
+    errSelf: "A candidate cannot mark their own work.", errOtherPass: "This rater already holds another pass of the same work.", errCompleted: "This pass is already completed and cannot be reassigned.", errInactive: "This rater is paused.", errRubric: "The task has no rubric.",
     errConflict: "This rater has a conflict of interest with the exam.", errInput: "Invalid email or rater type.",
   },
   sum: {

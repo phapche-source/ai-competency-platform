@@ -19,7 +19,12 @@ async function rpc(fn: string, args: Record<string, unknown>) {
       error: /does not exist|could not find/i.test(m) ? t("rp.notReady")
         : m.includes("USER_NOT_FOUND") ? t("rp.errUser")
         : /NO_ROLE|42501|permission/i.test(m) ? t("rp.errRole")
-        : m.includes("CONFLICT") ? t("rp.errConflict") : m,
+        : m.includes("CONFLICT_OF_INTEREST") ? t("rp.errConflict")
+        : m.includes("RATER_IS_CANDIDATE") ? t("rp.errSelf")
+        : m.includes("ALREADY_ASSIGNED_OTHER_PASS") ? t("rp.errOtherPass")
+        : m.includes("PASS_ALREADY_COMPLETED") ? t("rp.errCompleted")
+        : m.includes("RATER_NOT_ACTIVE") ? t("rp.errInactive")
+        : m.includes("NO_RUBRIC") ? t("rp.errRubric") : m,
     };
   }
   revalidatePath("/quan-tri/phan-cong");
@@ -48,5 +53,5 @@ export async function assignPendingAction() {
 export async function assignOneAction(evidenceId: string, raterId: string, pass: number) {
   await requireRole(ASSIGNERS);
   if (!UUID.test(evidenceId) || !UUID.test(raterId) || ![1, 2, 3].includes(pass)) return { error: "bad input" };
-  return rpc("vthrive_assign_rater", { p_evidence_record_id: evidenceId, p_rater_id: raterId, p_pass_number: pass, p_rubric_id: null });
+  return rpc("app_assign_rater", { p_evidence_record_id: evidenceId, p_rater_id: raterId, p_pass_number: pass });
 }

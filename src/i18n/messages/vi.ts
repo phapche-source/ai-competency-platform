@@ -243,6 +243,7 @@ const vi = {
     pickRater: "Chọn giám khảo", assign: "Giao", assigned: "Đã giao.", noRaters: "Chưa có giám khảo phù hợp",
     st_UNASSIGNED: "Chưa giao", st_PARTIAL: "Thiếu giám khảo", st_IN_RATING: "Đang chấm", st_AWAITING_THIRD: "Chờ phân xử", st_DONE: "Đã chấm xong",
     errUser: "Không tìm thấy tài khoản với email này. Hãy mời người đó tại mục Người dùng trước.", errRole: "Tài khoản của bạn không có quyền thực hiện thao tác này.",
+    errSelf: "Không thể giao thí sinh chấm bài của chính mình.", errOtherPass: "Giám khảo này đã chấm lượt khác của cùng bài.", errCompleted: "Lượt chấm này đã hoàn thành, không giao lại được.", errInactive: "Giám khảo đang tạm ngưng.", errRubric: "Nhiệm vụ chưa có rubric chấm.",
     errConflict: "Giám khảo này có xung đột lợi ích với bài thi.", errInput: "Email hoặc loại giám khảo không hợp lệ.",
   },
   sum: {

@@ -22,7 +22,8 @@ export default async function RatingAdmin({ searchParams }: { searchParams: Prom
     ratingBoard(!all).then((d) => ({ d: d ?? [], e: null as string | null })).catch((e) => ({ d: [] as BoardRow[], e: String(e?.code ?? e) })),
   ]);
   const notReady = pool.e === "NOT_READY" || board.e === "NOT_READY";
-  const active = pool.d.filter((r) => r.is_active && r.user_id);
+  pool.d = pool.d.filter((r) => r.email); // old placeholder rows have no account and cannot mark
+  const active = pool.d.filter((r) => r.is_active);
   const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—");
   const counts = board.d.reduce<Record<string, number>>((a, r) => ((a[r.state] = (a[r.state] ?? 0) + 1), a), {});
 
