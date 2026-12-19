@@ -3,6 +3,8 @@ import { examErrorText, getT } from "@/i18n/server";
 import { assignLevel, practicalOptions, type PracticalOptions } from "@/lib/exam/practical";
 import { checkinIdentity } from "@/lib/candidate/profile";
 import { PracticalStartForm } from "./start-form";
+import { myPracticalResults } from "@/lib/exam/results";
+import { PracticalResult } from "./practical-result";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("prac.title")}` };
@@ -24,12 +26,14 @@ export default async function PracticalHome() {
   const eligible = opts.selectable_levels?.length > 0;
   const level = eligible ? assignLevel(opts) : null;
   const id = await checkinIdentity();
+  const past = await myPracticalResults().catch(() => []);
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t("prac.title")}</h1>
         <p className="mt-2 max-w-3xl text-slate-600">{t("prac.lead")}</p>
       </div>
+      {past?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
       {eligible ? (
         <>
           <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t("prac.yourM", { m: opts.M ?? "—", level: opts.max_level ?? "—" })}</p>
