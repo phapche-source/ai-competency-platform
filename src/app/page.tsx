@@ -174,13 +174,14 @@ export default async function Home() {
               <img src="/site/exam-room.webp" alt="" className="h-full min-h-64 w-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-t from-[#001a4d]/90 via-transparent" />
               <div className="absolute bottom-0 p-6 text-white">
-                <h3 className="text-xl font-bold">{t("home.stage1")}</h3>
-                <p className="mt-1 max-w-md text-sm text-white/80">{t("home.stage1Text")}</p>
+                <h3 className="text-xl font-bold">{t("site.why3T")}</h3>
+                <p className="mt-1 max-w-md text-sm text-white/80">{t("site.why3")}</p>
               </div>
             </div>
             <div className="space-y-4">
               <div className="rounded-3xl border border-slate-100 bg-[var(--sky)] p-6">
                 <h3 className="font-bold text-[var(--navy)]">{t("home.stage1")}</h3>
+                <p className="mt-1 text-sm text-slate-600">{t("home.stage1Text")}</p>
                 <table className="tbl mt-3">
                   <thead><tr><th>{t("home.scoreM")}</th><th>{t("home.practicalAllowed")}</th></tr></thead>
                   <tbody>
