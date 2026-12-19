@@ -1,10 +1,12 @@
 import type vi from "./vi";
 import bookingEn from "./booking.en";
+import siteEn from "./site.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const en: Shape<typeof vi> = {
   ...bookingEn,
+  ...siteEn,
   meta: { title: "V-THRIVE · AI Competency Assessment", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",

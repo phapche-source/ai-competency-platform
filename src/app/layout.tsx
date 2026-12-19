@@ -25,9 +25,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <I18nProvider locale={locale} messages={messages}>
           <header className="border-b border-slate-200 bg-white">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-              <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
-              <nav className="flex gap-4 text-sm text-slate-600">
+              <Link href="/" className="text-lg font-bold text-[var(--brand)]">AIVAC</Link>
+              <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
                 <Link href="/khung" className="hover:text-slate-900">{t("nav.framework")}</Link>
+                <Link href="/khung-quoc-te" className="hover:text-slate-900">{t("site.navIntl")}</Link>
+                <Link href="/tin-tuc" className="hover:text-slate-900">{t("site.navNews")}</Link>
                 <Link href="/dang-ky-thi" className="font-medium text-[var(--brand)] hover:text-slate-900">{t("book.nav")}</Link>
                 <Link href="/thi" className="hover:text-slate-900">{t("nav.theory")}</Link>
                 {user && <Link href="/thuc-hanh" className="hover:text-slate-900">{t("prac.nav")}</Link>}
