@@ -7,7 +7,7 @@ export const NEWS_SOURCES: NewsSource[] = [
   { name: "Nature", url: "https://www.nature.com/subjects/machine-learning.rss", topic: "AI_RESEARCH" },
   { name: "Google DeepMind", url: "https://deepmind.google/blog/rss.xml", topic: "AI_RESEARCH" },
   { name: "Harvard Gazette", url: "https://news.harvard.edu/gazette/section/science-technology/feed/", topic: "SCIENCE" },
-  { name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/science_society/education_and_learning.xml", topic: "AI_EDUCATION" },
+  { name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/computers_math/educational_technology.xml", topic: "AI_EDUCATION" },
 ];
 
 /** Most international items added per daily run, so the page stays readable. */

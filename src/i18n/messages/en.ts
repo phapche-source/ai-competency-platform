@@ -7,7 +7,7 @@ type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 const en: Shape<typeof vi> = {
   ...bookingEn,
   ...siteEn,
-  meta: { title: "V-THRIVE · AI Competency Assessment", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
+  meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
   common: { back: "Back", prev: "← Previous", next: "Next →", save: "Save", cancel: "Cancel", error: "Something went wrong.", notAllowed: "You do not have access to this page.", home: "Go to home page" },

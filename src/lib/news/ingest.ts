@@ -8,6 +8,16 @@ import { parseFeed, type FeedItem } from "./rss";
 export const NEWS_MODEL = "claude-sonnet-5-5";
 export const TOPICS = ["AI_EDUCATION", "AI_RESEARCH", "AI_POLICY", "AI_SOCIETY", "SCIENCE"] as const;
 
+/** Shortens text at a sentence (or word) boundary instead of mid-word. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const dot = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  if (dot > max * 0.5) return cut.slice(0, dot + 1);
+  const sp = cut.lastIndexOf(" ");
+  return `${cut.slice(0, sp > 0 ? sp : max)}…`;
+}
+
 type Candidate = FeedItem & { source: string; topic: string };
 type Prepared = {
   source_url: string; source_name: string; topic: string; image_url: string | null; published_at: string | null;
@@ -30,7 +40,7 @@ const AI_WORDS = /\b(ai|artificial intelligence|machine learning|deep learning|n
 function pickWithoutAi(c: Candidate[]): Prepared[] {
   return c.filter((x) => AI_WORDS.test(`${x.title} ${x.description}`)).slice(0, DAILY_LIMIT).map((x) => ({
     source_url: x.link, source_name: x.source, topic: x.topic, image_url: x.image, published_at: x.published,
-    title: { en: x.title }, summary: { en: x.description.slice(0, 420) },
+    title: { en: x.title }, summary: { en: clip(x.description, 420) },
   }));
 }
 
@@ -62,7 +72,7 @@ async function pickWithAi(c: Candidate[]): Promise<Prepared[]> {
       source_url: x.link, source_name: x.source, image_url: x.image, published_at: x.published,
       topic: (TOPICS as readonly string[]).includes(String(it.topic)) ? String(it.topic) : x.topic,
       title: { vi: s(it.title_vi, 300) || x.title, en: s(it.title_en, 300) || x.title },
-      summary: { vi: s(it.summary_vi, 1200), en: s(it.summary_en, 1200) || x.description.slice(0, 420) },
+      summary: { vi: s(it.summary_vi, 1200), en: s(it.summary_en, 1200) || clip(x.description, 420) },
     });
     if (out.length >= DAILY_LIMIT) break;
   }
