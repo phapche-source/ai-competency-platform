@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --brand: #0b3d91;
-  --brand-soft: #e8eefb;
+  --brand: #0052cc;
+  --brand-soft: #eef5ff;
 }
 
 body {
@@ -17,3 +17,16 @@ body {
 .tbl th { @apply border-b border-slate-200 px-3 py-2 font-semibold text-slate-600; }
 .tbl td { @apply border-b border-slate-100 px-3 py-2 align-top; }
 .badge { @apply inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700; }
+
+/* Public site (AIVAC look: aivac.vn) */
+:root { --navy: #001a4d; --ink: #000d1a; --sky: #eef5ff; --blue: #0052cc; }
+html, body { overflow-x: clip; }
+.bleed { width: 100vw; margin-left: calc(50% - 50vw); }
+.wrap { @apply mx-auto max-w-6xl px-4; }
+.label-pill { @apply inline-block rounded-full bg-[#dbe8ff] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--blue)]; }
+.h-display { @apply text-3xl font-black leading-tight tracking-tight text-[var(--navy)] md:text-5xl; }
+.text-grad { @apply bg-gradient-to-r from-[#3d8bff] via-[#2f7bff] to-[#00c2ff] bg-clip-text text-transparent; }
+.pill-blue { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition bg-[var(--blue)] text-white shadow-lg shadow-blue-900/30 hover:bg-[#0047b3]; }
+.pill-white { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition border border-white/40 bg-white/5 text-white backdrop-blur hover:bg-white/15; }
+.pill-light { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition border border-[var(--blue)]/30 bg-white text-[var(--blue)] hover:bg-[var(--sky)]; }
+.lift { @apply transition duration-200 hover:-translate-y-1 hover:shadow-xl; }

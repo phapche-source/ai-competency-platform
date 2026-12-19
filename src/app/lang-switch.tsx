@@ -6,7 +6,7 @@ export function LangSwitch({ locale, label }: { locale: Locale; label: string })
     <form action={setLocaleAction} className="flex items-center gap-1" aria-label={label}>
       {LOCALES.map((l) => (
         <button key={l} name="lang" value={l} aria-pressed={l === locale} title={LOCALE_LABEL[l]}
-          className={`rounded px-2 py-1 text-xs font-semibold uppercase ${l === locale ? "bg-[var(--brand)] text-white" : "text-slate-500 hover:bg-slate-100"}`}>
+          className={`rounded px-2 py-1 text-xs font-semibold uppercase ${l === locale ? "bg-white text-[var(--blue)]" : "text-white/80 hover:bg-white/15"}`}>
           {l}
         </button>
       ))}

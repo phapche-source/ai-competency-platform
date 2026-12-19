@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pickLang } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import { loadFramework } from "@/lib/framework";
+import { PageBanner } from "@/components/page-banner";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const [fw, { locale, t }] = await Promise.all([loadFramework(), getT()]);
@@ -13,12 +14,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold">{t("framework.title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {t("framework.counts", { p: fw.populations.length, d: fw.domains.length, c: fw.competencies.length, l: fw.levels.length })}
-        </p>
-      </div>
+      <PageBanner label={t("site.aboutLabel")} title={t("framework.title")} image="/site/students.webp"
+        lead={t("framework.counts", { p: fw.populations.length, d: fw.domains.length, c: fw.competencies.length, l: fw.levels.length })} />
 
       <div className="flex flex-wrap gap-2">
         {fw.populations.map((p) => (

@@ -7,8 +7,9 @@ import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
+import { SiteHeader } from "./site-header";
 
-const font = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["400", "500", "600", "700"] });
+const font = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "500", "600", "700", "800", "900"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -23,34 +24,63 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <body className={font.className}>
         <I18nProvider locale={locale} messages={messages}>
-          <header className="border-b border-slate-200 bg-white">
-            <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-              <Link href="/" className="text-lg font-bold text-[var(--brand)]">V-THRIVE</Link>
-              <nav className="flex gap-4 text-sm text-slate-600">
-                <Link href="/khung" className="hover:text-slate-900">{t("nav.framework")}</Link>
-                <Link href="/dang-ky-thi" className="font-medium text-[var(--brand)] hover:text-slate-900">{t("book.nav")}</Link>
-                <Link href="/thi" className="hover:text-slate-900">{t("nav.theory")}</Link>
-                {user && <Link href="/thuc-hanh" className="hover:text-slate-900">{t("prac.nav")}</Link>}
-                {user && <Link href="/ho-so" className="hover:text-slate-900">{t("profile.nav")}</Link>}
-                {user && <Link href="/ket-qua" className="hover:text-slate-900">{t("nav.results")}</Link>}
-                {user && <Link href="/chung-chi" className="hover:text-slate-900">{t("cred.nav")}</Link>}
-                {hasAnyRole(user, STAFF_ROLES) && <Link href="/quan-tri" className="hover:text-slate-900">{t("nav.admin")}</Link>}
-              </nav>
-              <div className="ml-auto flex items-center gap-3 text-sm">
-                <LangSwitch locale={locale} label={t("nav.language")} />
-                {user ? (
-                  <form action={signOut} className="flex items-center gap-3">
-                    <span className="hidden text-slate-500 sm:inline">{user.email}</span>
-                    <button className="btn-ghost">{t("nav.logout")}</button>
-                  </form>
-                ) : (
-                  <Link href="/dang-nhap" className="btn">{t("nav.login")}</Link>
-                )}
+          <SiteHeader
+            items={[
+              { href: "/khung", label: t("nav.framework") },
+              { href: "/khung-quoc-te", label: t("site.navIntl") },
+              { href: "/tin-tuc", label: t("site.navNews") },
+              { href: "/thi", label: t("nav.theory") },
+              ...(user ? [
+                { href: "/thuc-hanh", label: t("prac.nav") },
+                { href: "/ho-so", label: t("profile.nav") },
+                { href: "/ket-qua", label: t("nav.results") },
+                { href: "/chung-chi", label: t("cred.nav") },
+              ] : []),
+              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
+            ]}
+            right={<>
+              <LangSwitch locale={locale} label={t("nav.language")} />
+              {user ? (
+                <form action={signOut} className="flex items-center gap-3">
+                  <span className="hidden text-white/70 lg:inline">{user.email}</span>
+                  <button className="rounded-full border border-white/40 px-4 py-1.5 text-sm font-medium hover:bg-white/15">{t("nav.logout")}</button>
+                </form>
+              ) : (
+                <Link href="/dang-nhap" className="rounded-full border border-white/40 px-4 py-1.5 font-medium hover:bg-white/15">{t("nav.login")}</Link>
+              )}
+              <Link href="/dang-ky-thi" className="rounded-full bg-white px-4 py-1.5 font-semibold text-[var(--blue)] hover:bg-[var(--sky)]">{t("book.nav")}</Link>
+            </>}
+          />
+          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <footer className="mt-16 bg-[var(--ink)] text-white/70">
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="space-y-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/site/logo-white.png" alt="AIVAC" className="h-10 w-auto" />
+                <p className="text-sm">{t("site.footTagline")}</p>
+              </div>
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold text-white">{t("site.footExplore")}</p>
+                <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
+                <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
+                <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
+              </div>
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold text-white">{t("site.footCandidates")}</p>
+                <Link href="/dang-ky-thi" className="block hover:text-white">{t("book.nav")}</Link>
+                <Link href="/thi" className="block hover:text-white">{t("nav.theory")}</Link>
+                <Link href="/xac-minh" className="block hover:text-white">{t("cred.verifyNav")}</Link>
+              </div>
+              <div className="space-y-2 text-sm">
+                <p className="font-semibold text-white">{t("site.footContact")}</p>
+                <p>{t("site.footCompany")}</p>
+                <a href="mailto:admin@aivac.vn" className="block hover:text-white">admin@aivac.vn</a>
+                <a href="tel:0786751313" className="block hover:text-white">0786 751 313</a>
+                <a href="https://aivac.vn" target="_blank" rel="noopener noreferrer" className="block hover:text-white">{t("site.footMain")} ↗</a>
               </div>
             </div>
-          </header>
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
-          <footer className="border-t border-slate-200 py-6 text-center text-xs text-slate-500">{t("footer")} · <Link href="/xac-minh" className="underline">{t("cred.verifyNav")}</Link></footer>
+            <div className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 · {t("footer")}</div>
+          </footer>
         </I18nProvider>
       </body>
     </html>
