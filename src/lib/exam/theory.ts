@@ -1,5 +1,6 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
+import type { ItemTranslation } from "./translations";
 
 /**
  * Candidate theory-exam API. Every call runs under the candidate's own session;
@@ -33,6 +34,10 @@ export type ExamSession = {
   submitted_at: string | null;
   test_only?: boolean;
   items: ExamItem[];
+  /** Approved translations into the candidate's language (not vi/en), by item_id. Added by the page. */
+  translations?: Record<string, ItemTranslation>;
+  /** Native name of that language, for the language switch. */
+  translationLabel?: string;
 };
 export type TheoryResult = {
   session_id: string;

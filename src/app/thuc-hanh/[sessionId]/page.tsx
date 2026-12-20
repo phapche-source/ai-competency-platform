@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { examErrorText, getT } from "@/i18n/server";
+import { examErrorText, getT, getLocale } from "@/i18n/server";
+import { overlayPractical, sessionTranslations } from "@/lib/exam/translations";
 import { loadPractical, taskSlots } from "@/lib/exam/practical";
 import { Proctored } from "@/app/thi/[sessionId]/proctored-exam";
 import { PracticalRunner } from "./practical-runner";
@@ -52,6 +53,7 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
       </div>
     );
   }
+  overlayPractical(s, await sessionTranslations(sessionId, await getLocale()));
   return (
     <Proctored sessionId={s.session_id} mode="practical" identity={await checkinIdentity()}>
       {partial && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t("prac.partialDone")}</p>}

@@ -25,9 +25,9 @@ async function clientHint() {
   return createHash("sha256").update(`vthrive:${ip}`).digest("hex").slice(0, 24);
 }
 
-export async function verifyCredential(code: string, locale: "vi" | "en"): Promise<PublicCredential> {
+export async function verifyCredential(code: string, locale: string): Promise<PublicCredential> {
   const { data, error } = await publicClient().rpc("vthrive_verify_credential_public", {
-    p_code: code, p_client_hint: await clientHint(), p_locale: locale === "en" ? "en-US" : "vi-VN",
+    p_code: code, p_client_hint: await clientHint(), p_locale: locale === "vi" ? "vi-VN" : "en-US",
   });
   if (error) return { found: false, message: error.message };
   return data as PublicCredential;

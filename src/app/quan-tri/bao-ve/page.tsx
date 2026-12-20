@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
@@ -11,7 +12,7 @@ type Sess = { id: string; session_code: string | null; level_code: string | null
 export default async function Defenses() {
   await requireRole(["EXAM_OPS", "EXAM_BOARD", "PRODUCT_OWNER"]);
   const { t, locale } = await getT();
-  const fmt = (s: string | null) => (s ? new Date(s).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—");
+  const fmt = (s: string | null) => (s ? new Date(s).toLocaleString(dateLocale(locale)) : "—");
   const supabase = await createUserClient();
   const { data: slots, error } = await supabase.from("session_tasks").select("session_id, seq, component_type, due_at, status, submitted_at")
     .like("component_type", "%PROJECT_DEFENSE").order("due_at", { ascending: true }).limit(200);

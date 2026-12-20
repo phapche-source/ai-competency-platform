@@ -1,10 +1,12 @@
 "use client";
+import { contentLang } from "@/i18n/config";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ExamAnswer, ExamItem, ExamSession } from "@/lib/exam/theory";
 import { useT } from "@/i18n/client";
 import { saveAction, submitAction } from "../actions";
 
-type Lang = "vi" | "en";
+/** "tr" = the candidate's own language (approved translation), falling back to English. */
+type Lang = "vi" | "en" | "tr";
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 function pick(t: unknown, lang: Lang): string {
@@ -41,7 +43,10 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
   const items = useMemo(() => [...session.items].sort((a, b) => a.position - b.position), [session.items]);
   const [idx, setIdx] = useState(0);
   const { t, locale } = useT();
-  const [lang, setLang] = useState<Lang>(locale === "en" ? "en" : "vi");
+  const tr = session.translations;
+  const hasTr = Boolean(tr && Object.keys(tr).length);
+  const [lang, setLang] = useState<Lang>(hasTr ? "tr" : contentLang(locale));
+  const base: "vi" | "en" = lang === "vi" ? "vi" : "en";
   const [answers, setAnswers] = useState<Record<string, ExamAnswer | null>>(
     () => Object.fromEntries(items.map((i) => [i.item_id, i.answer ?? null])));
   const [flags, setFlags] = useState<Record<string, boolean>>(
@@ -148,7 +153,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
   // Keyboard: A–D or 1–4 to answer, ←/→ to move, F to flag.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirm || e.target instanceof HTMLInputElement || e.metaKey || e.ctrlKey) return;
+      if (confirm || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
       const k = e.key.toUpperCase();
       const keys = (item.options ?? []).map((o) => o.key);
       if (mode !== "tf" && keys.includes(k)) choose(k);
@@ -165,7 +170,10 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
   const flagged = items.filter((i) => flags[i.item_id]).length;
   const low = left < 5 * 60 * 1000;
   const stem = item.stem as Record<string, string | undefined> | string;
-  const exhibit = typeof stem === "string" ? "" : (lang === "vi" ? stem.exhibit_vi || stem.exhibit_en : stem.exhibit_en || stem.exhibit_vi) ?? "";
+  const itemTr = lang === "tr" ? tr?.[item.item_id] : undefined;
+  const stemText = itemTr?.stem || pick(item.stem, base);
+  const exhibit = itemTr?.exhibit || (typeof stem === "string" ? "" : (base === "vi" ? stem.exhibit_vi || stem.exhibit_en : stem.exhibit_en || stem.exhibit_vi) ?? "");
+  const optText = (o: { text: unknown }, i: number) => itemTr?.options?.[i] || pick(o.text, base);
 
   return (
     <div className="space-y-4">
@@ -177,9 +185,14 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
           {save === "saving" ? t("exam.saving") : save === "saved" ? t("exam.saved") : save === "error" ? <span className="text-red-600">{t("exam.saveRetry")}{saveErr ? `: ${saveErr}` : ""}</span> : ""}
         </span>
         <div className="ml-auto flex items-center gap-3">
-          <button type="button" className="btn-ghost !px-2 !py-1 text-xs" title={t("exam.contentLang")} onClick={() => setLang(lang === "vi" ? "en" : "vi")}>
-            {lang === "vi" ? "English" : "Tiếng Việt"}
-          </button>
+          <label className="flex items-center gap-1 text-xs text-slate-500">
+            <span className="hidden sm:inline">{t("exam.contentLang")}</span>
+            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} className="rounded border border-slate-300 px-1.5 py-1 text-xs">
+              {hasTr && <option value="tr">{session.translationLabel}</option>}
+              <option value="en">English</option>
+              <option value="vi">Tiếng Việt</option>
+            </select>
+          </label>
           <span className={`font-mono text-lg font-semibold ${low ? "text-red-600" : ""}`} role="timer" aria-label={t("exam.timeLeft")}>{fmt(left)}</span>
           <button type="button" className="btn" onClick={() => setConfirm(true)} disabled={submitting}>{t("exam.submit")}</button>
         </div>
@@ -193,16 +206,16 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
               {flags[item.item_id] ? t("exam.flagged") : t("exam.flag")}
             </button>
           </div>
-          <p className="whitespace-pre-line text-base leading-relaxed">{pick(item.stem, lang)}</p>
+          <p className="whitespace-pre-line text-base leading-relaxed">{stemText}</p>
           {exhibit && <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{exhibit}</pre>}
           {mode === "multi" && <p className="text-xs font-medium text-slate-500">{t("exam.chooseAll")}</p>}
           {mode === "tf" ? (
             <div className="space-y-2">
-              {(item.options ?? []).map((o) => {
+              {(item.options ?? []).map((o, oi) => {
                 const v = tfOf(answers[item.item_id]).get(String(o.key));
                 return (
                   <div key={o.key} className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm">
-                    <span className="flex-1">{pick(o.text, lang)}</span>
+                    <span className="flex-1">{optText(o, oi)}</span>
                     {([true, false] as const).map((b) => (
                       <button key={String(b)} type="button" aria-pressed={v === b} onClick={() => judge(String(o.key), b)}
                         className={`rounded-lg border px-3 py-1 ${v === b ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-slate-300"}`}>
@@ -215,13 +228,13 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
             </div>
           ) : (
           <div className="space-y-2" role={mode === "multi" ? "group" : "radiogroup"}>
-            {(item.options ?? []).map((o) => {
+            {(item.options ?? []).map((o, oi) => {
               const on = selectedOf(answers[item.item_id]).includes(o.key);
               return (
                 <button key={o.key} type="button" role={mode === "multi" ? "checkbox" : "radio"} aria-checked={on} onClick={() => choose(o.key)}
                   className={`flex w-full items-start gap-3 rounded-lg border px-4 py-3 text-left text-sm transition ${on ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200 hover:border-slate-400"}`}>
                   <span className={`flex h-6 w-6 shrink-0 items-center justify-center ${mode === "multi" ? "rounded" : "rounded-full"} border text-xs font-semibold ${on ? "border-[var(--brand)] bg-[var(--brand)] text-white" : "border-slate-300"}`}>{o.key}</span>
-                  <span>{pick(o.text, lang)}</span>
+                  <span>{optText(o, oi)}</span>
                 </button>
               );
             })}

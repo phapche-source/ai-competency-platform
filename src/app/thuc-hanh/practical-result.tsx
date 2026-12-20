@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { outcome, type MyPracticalResult } from "@/lib/exam/results";
@@ -27,7 +28,7 @@ export async function PracticalResult({ r }: { r: MyPracticalResult }) {
   const partsDone = tasks.filter((x) => x.state === "FINAL").length + (f.part1?.fr_max && f.part1.fr_state === "FINAL" ? 1 : 0);
   const signed = r.signatures ?? 0;
   const cred = r.credential;
-  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "");
+  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale)) : "");
   const ratingDone = f.state === "FINAL";
   const boardDone = !!r.decided || signed >= 2;
 

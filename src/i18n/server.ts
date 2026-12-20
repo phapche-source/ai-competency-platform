@@ -3,8 +3,15 @@ import { cookies, headers } from "next/headers";
 import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE, translate, type Locale, type MessageKey, type Vars } from "./config";
 import en from "./messages/en";
 import vi from "./messages/vi";
+import { mergedMessages } from "./ui-bundle";
 
 export const MESSAGES = { vi, en } as const;
+
+/** Messages for a language: built-in files for vi/en, English + DB translations for the rest. */
+export async function messagesFor(locale: Locale): Promise<object> {
+  if (locale === "vi" || locale === "en") return MESSAGES[locale];
+  return mergedMessages(locale);
+}
 
 export async function getLocale(): Promise<Locale> {
   const c = (await cookies()).get(LOCALE_COOKIE)?.value;
@@ -16,7 +23,7 @@ export async function getLocale(): Promise<Locale> {
 
 export async function getT() {
   const locale = await getLocale();
-  const messages = MESSAGES[locale];
+  const messages = await messagesFor(locale);
   return { locale, messages, t: (key: MessageKey, vars?: Vars) => translate(messages, key, vars) };
 }
 

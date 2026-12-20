@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import "server-only";
 import QRCode from "qrcode";
 import { formatExamDate, formatVnd, mapsUrl, vietQrUrl, type BookingCard } from "@/lib/booking/types";
@@ -60,7 +61,7 @@ const L = {
   },
 } as const;
 
-const lang = (b: BookingCard) => (b.locale === "en" ? L.en : L.vi);
+const lang = (b: BookingCard) => (b.locale === "vi" ? L.vi : L.en);
 const timeRange = (b: BookingCard) => [b.start_time, b.end_time].filter(Boolean).join(" – ") + (b.shift_name ? ` (${b.shift_name})` : "");
 
 function row(label: string, value: string, strong = false) {
@@ -146,7 +147,7 @@ export async function sendBookingReceipt(b: BookingCard): Promise<SendResult> {
   const l = lang(b);
   const qr = vietQrUrl(b);
   const ticket = `${portalUrl()}/dang-ky-thi/${encodeURIComponent(b.booking_code)}`;
-  const hold = b.hold_expires_at ? new Date(b.hold_expires_at).toLocaleString(b.locale === "en" ? "en-GB" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "";
+  const hold = b.hold_expires_at ? new Date(b.hold_expires_at).toLocaleString(dateLocale(b.locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "";
   const html = shell(`
 <p>${esc(l.hello(b.full_name))}</p><p>${esc(l.receiptLead)}</p>
 <table style="border-collapse:collapse">

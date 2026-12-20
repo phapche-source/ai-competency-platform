@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
@@ -27,7 +28,7 @@ export default async function RaterQueue() {
                     : <><span className="font-mono text-xs">{r.task_code ?? "—"}</span>{r.seq ? <span className="ml-1 text-xs text-slate-500">· {t("prac.taskN", { n: r.seq })}</span> : null}</>}
                   {r.test_only && <span className="ml-1 text-xs text-amber-700">· test</span>}
                 </td><td>{r.level}</td><td>{r.pass_number}</td>
-                <td>{r.submitted_at ? new Date(r.submitted_at).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—"}</td>
+                <td>{r.submitted_at ? new Date(r.submitted_at).toLocaleString(dateLocale(locale)) : "—"}</td>
                 <td><span className="badge">{r.status}</span></td>
                 <td><Link className="btn !px-3 !py-1 text-xs" href={`/quan-tri/cham-thi/${r.assignment_id}`}>{t("adm.rtOpen")}</Link></td>
               </tr>

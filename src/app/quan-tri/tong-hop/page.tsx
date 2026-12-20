@@ -1,6 +1,6 @@
 import { requireRole } from "@/lib/auth";
 import { examErrorText, getT } from "@/i18n/server";
-import type { MessageKey } from "@/i18n/config";
+import { dateLocale, type MessageKey } from "@/i18n/config";
 import { filterSummary, loadSummary, summaryState, type SummaryRow } from "@/lib/exam/results";
 import { cleanQuery, LEVELS, POPULATIONS, STATES, SUMMARY_ROLES, type SummaryQuery } from "./shared";
 
@@ -32,7 +32,7 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
     ["sum.kpiPassRate", decided ? `${Math.round((100 * passed) / decided)}%` : "—"],
   ];
   const csvHref = `/quan-tri/tong-hop/csv?${new URLSearchParams(Object.entries(q).filter(([, v]) => v) as [string, string][]).toString()}`;
-  const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : "");
+  const fmtDate = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale)) : "");
 
   return (
     <div className="space-y-5">

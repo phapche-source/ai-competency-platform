@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { hasAnyRole, requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
-import type { MessageKey } from "@/i18n/config";
+import { dateLocale, type MessageKey } from "@/i18n/config";
 import { raterPool, ratingBoard, type BoardRow, type RaterRow } from "@/lib/exam/results";
 import { ActiveToggle, AssignOne, AutoAssign, RegisterRater } from "./controls";
 
@@ -24,7 +24,7 @@ export default async function RatingAdmin({ searchParams }: { searchParams: Prom
   const notReady = pool.e === "NOT_READY" || board.e === "NOT_READY";
   pool.d = pool.d.filter((r) => r.email); // old placeholder rows have no account and cannot mark
   const active = pool.d.filter((r) => r.is_active);
-  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—");
+  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale)) : "—");
   const counts = board.d.reduce<Record<string, number>>((a, r) => ((a[r.state] = (a[r.state] ?? 0) + 1), a), {});
 
   return (

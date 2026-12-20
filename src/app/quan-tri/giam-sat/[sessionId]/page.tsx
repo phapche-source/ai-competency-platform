@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
-import type { MessageKey } from "@/i18n/config";
+import { dateLocale, type MessageKey } from "@/i18n/config";
 import { signedImage } from "@/lib/candidate/profile";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -25,7 +25,7 @@ export default async function ProctorSession({ params }: { params: Promise<{ ses
   const { data, error } = await supabase.rpc("app_proctor_session_events", { p_session_id: sessionId });
   if (error) return <p className="card text-red-700">{error.message}</p>;
   const d = data as Detail;
-  const time = (s: string) => new Date(s).toLocaleTimeString(locale === "en" ? "en-GB" : "vi-VN");
+  const time = (s: string) => new Date(s).toLocaleTimeString(dateLocale(locale));
   const [ref, ...snaps] = await Promise.all([
     signedImage(d.reference_photo_ref),
     ...d.snapshots.map((s) => signedImage(s.storage_path.startsWith("proctoring/") ? s.storage_path : `proctoring/${s.storage_path}`)),

@@ -4,7 +4,7 @@ import { getSessionUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { CHECKLIST, recommendedNext, STAGE_REVIEW } from "@/lib/review/stages";
 import { getT } from "@/i18n/server";
-import type { MessageKey } from "@/i18n/config";
+import { dateLocale, type MessageKey } from "@/i18n/config";
 import { ReviewForm } from "./review-form";
 
 type L = { en?: string; vi?: string } | string | null | undefined;
@@ -95,7 +95,7 @@ export default async function ReviewItem({ params }: { params: Promise<{ code: s
                   <td>{stageName(e.review_type)}</td><td>{e.reviewer_name ?? "—"}</td>
                   <td>{e.decision}{e.is_stale && <span className="ml-1 badge !bg-amber-100">{t("adm.rvStale")}</span>}</td>
                   <td>v{e.entity_version}.{e.reviewed_revision}</td><td>{e.comments}</td>
-                  <td className="whitespace-nowrap">{new Date(e.review_date).toLocaleString(locale === "en" ? "en-GB" : "vi-VN")}</td>
+                  <td className="whitespace-nowrap">{new Date(e.review_date).toLocaleString(dateLocale(locale))}</td>
                 </tr>
               ))}
             </tbody>

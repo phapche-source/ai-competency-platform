@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 /** Shapes returned by the app_14 booking RPCs (aivac_core.booking_card). Safe to import on client and server. */
 export type BookingCard = {
   id: string;
@@ -78,7 +79,7 @@ export const formatVnd = (n: number | null | undefined) => (n == null ? "—" : 
 export function formatExamDate(d: string, locale: string) {
   const [y, m, day] = d.split("-").map(Number);
   const date = new Date(Date.UTC(y, m - 1, day));
-  return date.toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN", { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString(dateLocale(locale), { weekday: "long", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 }
 
 /** VietQR image (napas 247) for this booking: amount + transfer content prefilled. */

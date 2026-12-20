@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -15,7 +16,7 @@ function center(page: PDFPage, text: string, y: number, font: PDFFont, size: num
 }
 
 const fmtDate = (d: string | null | undefined, locale: "vi" | "en") =>
-  d ? new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
+  d ? new Date(d).toLocaleDateString(dateLocale(locale), { day: "2-digit", month: "2-digit", year: "numeric" }) : "—";
 
 /** Bilingual A4-landscape certificate with a QR code that opens the public verification page. */
 export async function certificatePdf(c: MyCredential, verifyUrl: string): Promise<Uint8Array> {
