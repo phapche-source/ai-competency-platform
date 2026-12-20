@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireRole, STAFF_ROLES, hasAnyRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { LOCALE_LABEL, LOCALE_ENGLISH } from "@/i18n/config";
-import { candidateMessages } from "@/i18n/ui-bundle";
+import { candidateMessages, shipped } from "@/i18n/ui-bundle";
 import { createUserClient } from "@/lib/supabase/server";
 import { ADDED_LOCALES, countTr, TRANSLATORS, uiKeysDone } from "@/lib/translation/store";
 import { TranslateAllUi, TranslateButton } from "./client";
@@ -27,10 +27,11 @@ export default async function LanguagesPage() {
   const taskCodes = (tasks.data ?? []).map((r: { task_code: string }) => r.task_code);
 
   const rows = ready ? await Promise.all(ADDED_LOCALES.map(async (l) => {
-    const [done, itTotal, itOk, tkTotal, tkOk] = await Promise.all([
-      uiKeysDone(l), countTr("item", "stem", l), countTr("item", "stem", l, "APPROVED"),
+    const [dbDone, ship, itTotal, itOk, tkTotal, tkOk] = await Promise.all([
+      uiKeysDone(l), shipped(l), countTr("item", "stem", l), countTr("item", "stem", l, "APPROVED"),
       countTr("task", "title", l), countTr("task", "title", l, "APPROVED"),
     ]);
+    const done = new Set([...dbDone, ...Object.keys(ship)]);
     return { l, missingUi: allKeys.filter((k) => !done.has(k)), uiDone: allKeys.filter((k) => done.has(k)).length, itTotal, itOk, tkTotal, tkOk };
   })) : [];
 
