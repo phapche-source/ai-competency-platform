@@ -1,4 +1,5 @@
 "use client";
+import { dateLocale } from "@/i18n/config";
 import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import { captureJpeg } from "@/lib/proctor/engine";
@@ -305,7 +306,7 @@ export function BookingWizard(p: Props) {
             <div className="space-y-1 text-sm">
               <h2 className="mb-2 font-semibold">{t("book.summary")}</h2>
               <Line k={t("book.fullName")} v={fullName} />
-              <Line k={t("book.dob")} v={dob ? new Date(dob).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : ""} />
+              <Line k={t("book.dob")} v={dob ? new Date(dob).toLocaleDateString(dateLocale(locale)) : ""} />
               <Line k={t("book.idNumber")} v={`••••••••${idNumber.slice(-4)}`} />
               <Line k={t("book.phone")} v={phone} />
               <Line k={t("book.email")} v={p.email} />

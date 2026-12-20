@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { pickLang } from "@/i18n/config";
+import { pickLang, dateLocale } from "@/i18n/config";
 import type { MessageKey } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
@@ -60,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           <tbody>
             {d.runs.map((r) => (
               <tr key={r.id}>
-                <td className="whitespace-nowrap text-xs">{new Date(r.started_at).toLocaleString(locale === "vi" ? "vi-VN" : "en-GB", { timeZone: "Asia/Ho_Chi_Minh" })}</td>
+                <td className="whitespace-nowrap text-xs">{new Date(r.started_at).toLocaleString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" })}</td>
                 <td className="text-xs">{r.trigger}</td><td>{r.fetched ?? "—"}</td><td>{r.added ?? "—"}</td>
                 <td className="text-xs text-slate-500">{r.note}</td>
               </tr>

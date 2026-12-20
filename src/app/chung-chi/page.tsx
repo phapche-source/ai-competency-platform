@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { myCredentials } from "@/lib/credential/verify";
@@ -9,7 +10,7 @@ export async function generateMetadata() {
 export default async function MyCredentialsPage() {
   const { t, locale } = await getT();
   const list = await myCredentials();
-  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : "—");
+  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale)) : "—");
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("cred.mine")}</h1>

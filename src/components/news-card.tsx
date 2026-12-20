@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { pickLang, type Locale } from "@/i18n/config";
+import { pickLang, type Locale, dateLocale } from "@/i18n/config";
 import type { NewsItem } from "@/lib/news/store";
 
 export function fmtDate(iso: string, locale: Locale) {
-  return new Date(iso).toLocaleDateString(locale === "vi" ? "vi-VN" : "en-GB", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+  return new Date(iso).toLocaleDateString(dateLocale(locale), { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
 }
 
 const FALLBACK = ["/site/circuit-dark.webp", "/site/meeting.webp", "/site/hero.webp", "/site/auditorium.webp", "/site/exam-room.webp", "/site/office.webp"];

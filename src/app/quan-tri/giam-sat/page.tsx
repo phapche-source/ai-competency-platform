@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
@@ -17,7 +18,7 @@ export default async function ProctorQueue() {
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc("app_proctor_review_queue");
   const rows = ((data as Row[] | null) ?? []).sort((a, b) => b.critical - a.critical || b.warning - a.warning);
-  const fmt = (d: string | null) => (d ? new Date(d).toLocaleString(locale === "en" ? "en-GB" : "vi-VN") : "—");
+  const fmt = (d: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale)) : "—");
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("admin.pqTitle")}</h1>

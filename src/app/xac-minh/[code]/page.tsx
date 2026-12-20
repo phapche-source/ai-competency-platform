@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { verifyCredential } from "@/lib/credential/verify";
@@ -10,7 +11,7 @@ export default async function VerifyCode({ params }: { params: Promise<{ code: s
   const code = decodeURIComponent((await params).code).slice(0, 80);
   const { t, locale } = await getT();
   const r = await verifyCredential(code, locale);
-  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : "—");
+  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale)) : "—");
   const active = r.found && /^active$/i.test(r.status ?? "");
   return (
     <div className="mx-auto max-w-xl space-y-4">

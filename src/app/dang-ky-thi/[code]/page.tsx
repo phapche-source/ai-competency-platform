@@ -1,3 +1,4 @@
+import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -25,7 +26,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     confirmed ? QRCode.toDataURL(checkinQrText(b), { width: 320, margin: 1 }) : Promise.resolve(null),
   ]);
   const vqr = vietQrUrl(b);
-  const holdUntil = b.hold_expires_at ? new Date(b.hold_expires_at).toLocaleString(locale === "en" ? "en-GB" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }) : "";
+  const holdUntil = b.hold_expires_at ? new Date(b.hold_expires_at).toLocaleString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "";
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">

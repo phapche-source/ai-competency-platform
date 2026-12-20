@@ -1,4 +1,5 @@
 "use client";
+import { dateLocale, contentLang } from "@/i18n/config";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useT } from "@/i18n/client";
 import type { PracticalSession, TaskContent, TaskSlot, TaskWork } from "@/lib/exam/practical";
@@ -23,8 +24,8 @@ const FREE = new Set(["short_response", "extended_response"]);
 
 export function PracticalRunner({ session, slots, serverNow }: { session: PracticalSession; slots: TaskSlot[]; serverNow: number }) {
   const { t, locale } = useT();
-  const lang = locale === "en" ? "en" : "vi";
-  const dateLocale = lang === "en" ? "en-GB" : "vi-VN";
+  const lang = contentLang(locale);
+  const dl = dateLocale(locale);
 
   const [work, setWork] = useState<Record<number, TaskWork>>(() => Object.fromEntries(slots.map((s) => [s.seq, {
     text: s.submission?.text ?? "", files: s.submission?.files ?? [], ai_log: s.submission?.ai_log ?? "",
@@ -154,7 +155,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <span className="badge">{session.level}</span>
         {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
-        <span className="text-xs text-slate-500">{saving ? t("prac.saving") : savedAt ? t("prac.saved", { time: new Date(savedAt).toLocaleTimeString(dateLocale) }) : ""}</span>
+        <span className="text-xs text-slate-500">{saving ? t("prac.saving") : savedAt ? t("prac.saved", { time: new Date(savedAt).toLocaleTimeString(dl) }) : ""}</span>
         <div className="ml-auto flex items-center gap-3">
           <span className="text-xs text-slate-500">{nextDue < deadline ? t("prac.nextDue") : t("prac.timeLeft")}</span>
           <span className={`font-mono text-lg font-semibold ${nextDue - now < 10 * 60_000 ? "text-red-600" : ""}`} role="timer" aria-label={t("prac.timeLeft")}>{fmt(nextDue - now)}</span>
@@ -249,7 +250,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
             {slot.marks ? <span className="badge">{t("prac.marks", { n: slot.marks })}</span> : null}
-            <span>{t("prac.dueAt", { time: new Date(slot.due_at).toLocaleString(dateLocale) })}</span>
+            <span>{t("prac.dueAt", { time: new Date(slot.due_at).toLocaleString(dl) })}</span>
             {slotOpen && <span className="font-mono">({fmt(due[slot.seq] - now)})</span>}
           </div>
           {!slotOpen && (
@@ -283,7 +284,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
             <AiSandbox sessionId={session.session_id} onExchange={(q, a) => {
               const target = slotOpen ? slot.seq : slots.find((s) => isOpen(s.seq))?.seq;
               if (target == null) return;
-              const stamp = new Date().toLocaleTimeString(dateLocale, { hour: "2-digit", minute: "2-digit" });
+              const stamp = new Date().toLocaleTimeString(dl, { hour: "2-digit", minute: "2-digit" });
               const entry = `[${stamp} · ${t("prac.sbAi")}]\n> ${q.replace(/\n/g, "\n> ")}\n${a.length > 600 ? `${a.slice(0, 600)}…` : a}\n`;
               const cur = latest.current[target].ai_log;
               update(target, { ai_log: (cur ? `${cur}\n` : "") + entry });
@@ -335,14 +336,14 @@ function DefensePanel({ sessionId, slot, onError }: { sessionId: string; slot: T
   const [when, setWhen] = useState("");
   const [busy, setBusy] = useState(false);
   const d = slot.defense;
-  const dateLocale = locale === "en" ? "en-GB" : "vi-VN";
+  const dl = dateLocale(locale);
   return (
     <section className="card space-y-2 text-sm">
       <h2 className="font-semibold">{t("prac.dfTitle")}</h2>
       <p className="text-slate-600">{t("prac.dfLead")}</p>
       {d?.scheduled_at && (status === "scheduled" || status === "held") ? (
         <p>
-          {t("prac.dfScheduled", { time: new Date(d.scheduled_at).toLocaleString(dateLocale) })}
+          {t("prac.dfScheduled", { time: new Date(d.scheduled_at).toLocaleString(dl) })}
           {d.meeting_url && /^https:\/\//.test(d.meeting_url) && <> · <a className="text-[var(--brand)] underline" href={d.meeting_url} target="_blank" rel="noreferrer">{t("prac.dfJoin")}</a></>}
         </p>
       ) : (

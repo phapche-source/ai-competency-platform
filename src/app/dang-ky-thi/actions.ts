@@ -110,7 +110,7 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
     p_session_id: String(form.get("slot_id") ?? ""),
     p_framework_code: String(form.get("framework") ?? ""),
     p_phone: String(form.get("phone") ?? ""),
-    p_locale: locale,
+    p_locale: locale === "vi" ? "vi" : "en", // emails exist in vi and en; other languages get English
     p_privacy_consent: form.get("c_privacy") === "on",
     p_accuracy_consent: form.get("c_accuracy") === "on",
     p_guardian: {

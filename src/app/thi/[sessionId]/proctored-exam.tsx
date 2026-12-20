@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
-import type { MessageKey } from "@/i18n/config";
+import { dateLocale, type MessageKey } from "@/i18n/config";
 import type { ExamSession } from "@/lib/exam/theory";
 import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, Proctor, type FaceReading, type ProctorMode } from "@/lib/proctor/engine";
 import type { ProctorEventType } from "@/lib/proctor/types";
@@ -202,7 +202,7 @@ function IdentityCard({ identity, isMe, setIsMe }: { identity: CheckinIdentity; 
         {t("proctor.idMissing")} <a className="font-semibold underline" href="/ho-so">{t("profile.nav")}</a>
       </p>
     );
-  const dob = identity.dob ? new Date(identity.dob).toLocaleDateString(locale === "en" ? "en-GB" : "vi-VN") : "—";
+  const dob = identity.dob ? new Date(identity.dob).toLocaleDateString(dateLocale(locale)) : "—";
   return (
     <div className="rounded-lg border border-slate-200 p-3 text-sm">
       <p className="mb-2 font-semibold">{t("proctor.idTitle")}</p>
