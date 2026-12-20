@@ -51,9 +51,19 @@ export function uiTranslations(locale: Locale): Promise<Record<string, string>> 
   }, ["ui-bundle", locale], { tags: [UI_TAG(locale)], revalidate: 600 })();
 }
 
-/** English messages with the language's approved translations laid over them. */
+/** Translations shipped with the code (src/i18n/messages/added/<lang>.json, flat keys). */
+export async function shipped(locale: Locale): Promise<Record<string, string>> {
+  try {
+    return (await import(`./messages/added/${locale}.json`)).default as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+/** English, then the translations shipped with the code, then approved DB translations (staff edits win). */
 export async function mergedMessages(locale: Locale): Promise<object> {
-  const tr = await uiTranslations(locale).catch(() => ({}) as Record<string, string>);
+  const db = await uiTranslations(locale).catch(() => ({}) as Record<string, string>);
+  const tr = { ...(await shipped(locale)), ...db };
   const out = structuredClone(en) as unknown as Tree;
   for (const [key, text] of Object.entries(tr)) {
     const parts = key.split(".");
