@@ -11,6 +11,9 @@ export async function runLifecycleEmails(limit = 40): Promise<{ claimed: number;
   const secret = process.env.EMAIL_WORKER_SECRET ?? "";
   if (secret.length < 24 || !emailEnabled()) return { claimed: 0, sent: 0, failed: 0 };
   const db = publicClient();
+  // Listing the open slots also expires unpaid holds that ran out, which HOLD_EXPIRED depends on.
+  const slots = await db.rpc("aivac_public_slots");
+  if (slots.error) console.error("[email] could not release expired holds:", slots.error.message);
   const { data, error } = await db.rpc("app_email_due", { p_secret: secret, p_limit: limit });
   if (error) throw new Error(error.message);
   const due = (data as DueEmail[] | null) ?? [];
