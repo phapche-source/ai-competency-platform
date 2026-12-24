@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { pickLang } from "@/i18n/config";
+import { examErrorText, getT } from "@/i18n/server";
+import { myTheoryResults } from "@/lib/exam/theory";
+import { loadFramework } from "@/lib/framework";
+import { ResultCard } from "./result-card";
+import { myPracticalResults } from "@/lib/exam/results";
+import { PracticalResult } from "@/app/thuc-hanh/practical-result";
+
+export async function generateMetadata() {
+  return { title: `${(await getT()).t("result.mine")} · V-THRIVE` };
+}
+
+export default async function MyResults() {
+  const [fw, { locale, t }] = await Promise.all([loadFramework(), getT()]);
+  const domains = fw.domains.map((d) => ({ code: d.code, name: pickLang(d.name, locale) }));
+  let results;
+  try {
+    results = await myTheoryResults();
+  } catch (e) {
+    return <p className="card text-red-700">{await examErrorText(e, "result.loadError")}</p>;
+  }
+  const practical = await myPracticalResults().catch(() => []);
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">{t("result.mine")}</h1>
+      {practical?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
+      {!results?.length ? (
+        <p className="card text-slate-600">{t("result.none")} <Link href="/thi" className="text-[var(--brand)] underline">{t("result.startNow")}</Link></p>
+      ) : results.map((r) => <ResultCard key={r.session_id} r={r} domains={domains} />)}
+    </div>
+  );
+}

@@ -1,0 +1,107 @@
+import "server-only";
+import { createUserClient } from "@/lib/supabase/server";
+import type { ItemTranslation } from "./translations";
+
+/**
+ * Candidate theory-exam API. Every call runs under the candidate's own session;
+ * the RPCs (owned by the DB workstream) check that the caller owns the session
+ * and never return answer keys or rationales.
+ */
+
+export type LocalText = { en?: string; vi?: string } | string;
+export type ExamOption = { key: string; text: LocalText };
+export type ExamAnswer =
+  | { selected: string[] }
+  | { statements: { id: string | number; value: boolean }[] }
+  | { text: string };
+export type ExamItem = {
+  position: number;
+  item_id: string;
+  item_type?: string | null;
+  stem: { en?: string; vi?: string; exhibit_en?: string; exhibit_vi?: string } | string;
+  options: ExamOption[] | null;
+  component?: string | null;
+  component_title?: { vi?: string; en?: string } | null;
+  answer: ExamAnswer | null;
+  is_flagged: boolean;
+};
+export type ExamSession = {
+  session_id: string;
+  status: string;
+  population: string;
+  started_at: string;
+  deadline: string;
+  submitted_at: string | null;
+  test_only?: boolean;
+  items: ExamItem[];
+  /** Approved translations into the candidate's language (not vi/en), by item_id. Added by the page. */
+  translations?: Record<string, ItemTranslation>;
+  /** Native name of that language, for the language switch. */
+  translationLabel?: string;
+};
+export type TheoryResult = {
+  session_id: string;
+  population: string;
+  submitted_at: string | null;
+  raw_score: number;
+  max_score: number;
+  scaled_score?: number | null;
+  eligible?: boolean;
+  selectable_levels?: string[] | null;
+  test_only?: boolean;
+  by_domain: Record<string, { correct: number; total: number }> | null;
+  max_practical_level: string | null;
+  band_code: string | null;
+};
+
+export function textOf(t: LocalText | undefined | null, lang: "vi" | "en" = "vi"): string {
+  if (!t) return "";
+  if (typeof t === "string") return t;
+  return (lang === "vi" ? t.vi || t.en : t.en || t.vi) ?? "";
+}
+
+/** Error codes from the exam RPCs; the UI translates them (messages exam.errors.*). */
+export const EXAM_ERROR_CODES = [
+  "NOT_AUTHENTICATED", "UNKNOWN_POPULATION", "NO_THEORY_BLUEPRINT", "NO_APPROVED_FORM", "NOT_FOUND",
+  "SESSION_CLOSED", "TIME_UP", "ITEM_NOT_IN_SESSION", "BAD_ANSWER_FORMAT", "UNKNOWN_OPTION",
+  "ALREADY_SUBMITTED", "FORBIDDEN", "NOT_READY", "OTHER",
+] as const;
+export type ExamErrorCode = (typeof EXAM_ERROR_CODES)[number];
+
+export function classify(message: string): ExamErrorCode {
+  for (const code of EXAM_ERROR_CODES) if (message.includes(code)) return code;
+  if (/does not exist|could not find the function/i.test(message)) return "NOT_READY";
+  if (/no (approved|sealed) form|NO_FORM/i.test(message)) return "NO_APPROVED_FORM";
+  if (/deadline|time.?up|expired/i.test(message)) return "TIME_UP";
+  if (/submitted/i.test(message)) return "ALREADY_SUBMITTED";
+  if (/not.*own|forbidden|permission/i.test(message)) return "FORBIDDEN";
+  return "OTHER";
+}
+
+export class ExamError extends Error {
+  constructor(public code: ExamErrorCode, public detail: string) {
+    super(`${code}: ${detail}`);
+  }
+}
+
+async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw new ExamError(classify(error.message), error.message);
+  return data as T;
+}
+
+export const startTheory = (population: string) =>
+  call<{ session_id: string; duration_minutes: number; started_at: string; deadline: string; item_count: number }>(
+    "app_theory_start", { p_population: population });
+
+export const loadSession = (sessionId: string) =>
+  call<ExamSession>("app_theory_session", { p_session_id: sessionId });
+
+export const saveAnswer = (sessionId: string, itemId: string, answer: ExamAnswer | null, flagged: boolean) =>
+  call<null>("app_theory_save", { p_session_id: sessionId, p_item_id: itemId, p_answer: answer, p_flagged: flagged });
+
+export const submitTheory = (sessionId: string) =>
+  call<TheoryResult>("app_theory_submit", { p_session_id: sessionId });
+
+export const myTheoryResults = () => call<TheoryResult[]>("app_my_theory_results", {});

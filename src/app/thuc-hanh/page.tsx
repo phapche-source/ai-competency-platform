@@ -1,0 +1,52 @@
+import Link from "next/link";
+import { examErrorText, getT } from "@/i18n/server";
+import { assignLevel, practicalOptions, type PracticalOptions } from "@/lib/exam/practical";
+import { checkinIdentity } from "@/lib/candidate/profile";
+import { PracticalStartForm } from "./start-form";
+import { myPracticalResults } from "@/lib/exam/results";
+import { PracticalResult } from "./practical-result";
+
+export async function generateMetadata() {
+  return { title: `${(await getT()).t("prac.title")}` };
+}
+
+export default async function PracticalHome() {
+  const { t } = await getT();
+  let opts: PracticalOptions;
+  try {
+    opts = await practicalOptions();
+  } catch (e) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">{t("prac.title")}</h1>
+        <p className="card text-amber-800">{await examErrorText(e, "exam.errOpen")}</p>
+      </div>
+    );
+  }
+  const eligible = opts.selectable_levels?.length > 0;
+  const level = eligible ? assignLevel(opts) : null;
+  const id = await checkinIdentity();
+  const past = await myPracticalResults().catch(() => []);
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">{t("prac.title")}</h1>
+        <p className="mt-2 max-w-3xl text-slate-600">{t("prac.lead")}</p>
+      </div>
+      {past?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
+      {eligible ? (
+        <>
+          <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t("prac.yourM", { m: opts.M ?? "—", level: opts.max_level ?? "—" })}</p>
+          {!id.complete && <p className="card text-amber-800">{t("prac.needProfile")} <Link className="font-semibold underline" href="/ho-so">{t("profile.nav")}</Link></p>}
+          {level ? <PracticalStartForm proposed={level} levels={opts.selectable_levels.map((code) => {
+              const pool = opts.tasks.filter((x) => x.level_code === code);
+              return { code, tasks: pool.length, duration: pool[0]?.duration_text ?? null };
+            })} />
+            : <p className="card text-slate-600">{t("prac.noTasks")}</p>}
+        </>
+      ) : (
+        <p className="card text-slate-600">{t("prac.noTheory")} <Link className="text-[var(--brand)] underline" href="/thi">{t("nav.theory")}</Link></p>
+      )}
+    </div>
+  );
+}
