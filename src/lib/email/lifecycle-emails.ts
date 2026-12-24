@@ -23,6 +23,8 @@ export type PartnerBatch = {
 export type DueEmail = {
   id: string; kind: LifecycleKind; to: string; name: string; locale: "vi" | "en";
   booking: BookingCard | null; batch: PartnerBatch | null; credential_code?: string | null;
+  /** Result of a trial exam (thi thử): no certificate follows. */
+  trial?: boolean;
 };
 export type Rendered = { subject: string; html: string; text: string };
 
@@ -31,6 +33,9 @@ type Copy = { subject: string; lead: string; notes?: string[]; button: string; p
 const copyFor = (m: DueEmail): Copy => {
   const vi = m.locale === "vi";
   const code = m.booking?.candidate_code ?? "";
+  // Trial candidates may have no booking, and then no candidate code to show in the subject.
+  const tag = code ? (vi ? `, mã ${code}` : `, ${code}`) : "";
+  const trialNote = m.trial ? [vi ? "Đây là bài thi thử, kết quả không dùng để cấp chứng chỉ." : "This was a trial exam; the result is not used to issue a certificate."] : undefined;
   const batch = m.batch?.batch_code ?? "";
   const ticket = m.booking ? `/dang-ky-thi/${encodeURIComponent(m.booking.booking_code)}` : "/";
   const bring = vi
@@ -55,12 +60,12 @@ const copyFor = (m: DueEmail): Copy => {
         : { subject: `Your exam is tomorrow, ${code}`, lead: "Your V-THRIVE exam is tomorrow. AIVAC wishes you every success!", notes: bring, button: "Open your admission ticket", path: ticket };
     case "THEORY_RESULT":
       return vi
-        ? { subject: `Đã có kết quả phần lý thuyết, mã ${code}`, lead: "Phần thi lý thuyết của bạn đã được chấm. Đăng nhập để xem kết quả và cấp độ bạn được dự thi thực hành.", button: "Xem kết quả lý thuyết", path: "/ket-qua" }
-        : { subject: `Your theory result is ready, ${code}`, lead: "Your theory exam has been scored. Sign in to see your result and the practical level you may attempt.", button: "View theory result", path: "/ket-qua" };
+        ? { subject: `${m.trial ? "Đã có kết quả thi thử lý thuyết" : "Đã có kết quả phần lý thuyết"}${tag}`, lead: `${m.trial ? "Bài thi thử lý thuyết" : "Phần thi lý thuyết"} của bạn đã được chấm. Đăng nhập để xem kết quả và cấp độ bạn được dự thi thực hành.`, notes: trialNote, button: "Xem kết quả lý thuyết", path: "/ket-qua" }
+        : { subject: `Your ${m.trial ? "trial " : ""}theory result is ready${tag}`, lead: `Your ${m.trial ? "trial theory exam" : "theory exam"} has been scored. Sign in to see your result and the practical level you may attempt.`, notes: trialNote, button: "View theory result", path: "/ket-qua" };
     case "RESULT_AVAILABLE":
       return vi
-        ? { subject: `Đã có kết quả kỳ thi V-THRIVE, mã ${code}`, lead: "Hội đồng thi đã phê duyệt kết quả của bạn. Để bảo vệ thông tin cá nhân, kết quả chỉ hiển thị sau khi đăng nhập.", button: "Đăng nhập xem kết quả", path: "/ket-qua" }
-        : { subject: `Your V-THRIVE result is available, ${code}`, lead: "The Exam Board has approved your result. To protect your privacy it is shown only after you sign in.", button: "Sign in to view your result", path: "/ket-qua" };
+        ? { subject: `${m.trial ? "Đã có kết quả thi thử V-THRIVE" : "Đã có kết quả kỳ thi V-THRIVE"}${tag}`, lead: "Hội đồng thi đã phê duyệt kết quả của bạn. Để bảo vệ thông tin cá nhân, kết quả chỉ hiển thị sau khi đăng nhập.", notes: trialNote, button: "Đăng nhập xem kết quả", path: "/ket-qua" }
+        : { subject: `Your V-THRIVE ${m.trial ? "trial " : ""}result is available${tag}`, lead: "The Exam Board has approved your result. To protect your privacy it is shown only after you sign in.", notes: trialNote, button: "Sign in to view your result", path: "/ket-qua" };
     case "CREDENTIAL_ISSUED": {
       const verify = `/xac-minh/${encodeURIComponent(m.credential_code ?? "")}`;
       return vi
