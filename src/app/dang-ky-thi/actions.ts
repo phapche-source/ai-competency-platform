@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { getLocale, getT } from "@/i18n/server";
@@ -7,7 +8,7 @@ import { createUserClient } from "@/lib/supabase/server";
 import { readCccdFront, type CccdFields } from "@/lib/ai/cccd-ocr";
 import { compareFaces, faceMatchEnabled, photoQuality } from "@/lib/proctor/face-match";
 import { bookableDate, docFolder, type BookingCard } from "@/lib/booking/types";
-import { loadSchedule, notReady } from "@/lib/booking/server";
+import { loadSchedule, myBookings, notReady } from "@/lib/booking/server";
 import { sendBookingReceipt } from "@/lib/email/booking-emails";
 
 const TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -126,8 +127,20 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
       consent: form.get("guardian_consent") === "on",
     },
   });
-  if (book.error) return notReady(book.error.message) ? err("NOT_READY") : err(codeOf(book.error.message), book.error.message);
   let card = book.data as BookingCard;
+  if (book.error) {
+    // A seat held by an earlier attempt whose photos failed to upload: carry on with that same seat.
+    const mine = codeOf(book.error.message) === "ACTIVE_HOLD_EXISTS" ? await myBookings() : [];
+    const held = mine === "not_ready" ? undefined : mine.find((b) => b.hold_status === "HELD");
+    const same = held && !held.portrait_ref && held.exam_date === open.exam_date && held.start_time === open.start_time
+      && held.center_code === open.center_code && held.framework_code === String(form.get("framework") ?? "");
+    if (!same) {
+      revalidatePath("/dang-ky-thi"); // so the held seat shows at the top of the page
+      if (held) return { error: t(held.portrait_ref ? "ops.holdExists" : "ops.holdNoPhotos", { code: held.booking_code, date: held.exam_date.split("-").reverse().join("/"), time: held.start_time ?? "" }) };
+      return notReady(book.error.message) ? err("NOT_READY") : err(codeOf(book.error.message), book.error.message);
+    }
+    card = held;
+  }
 
   // 3. Photos go to a folder named after the candidate code: TS-2026-000014-NGUYEN-VAN-A/.
   const folder = docFolder(card.candidate_code, card.full_name);
@@ -135,7 +148,10 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
   for (const [key, file, name] of [["portrait", portrait, "chan-dung"], ["front", front, "cccd-mat-truoc"], ["back", back, "cccd-mat-sau"]] as const) {
     const path = `${folder}/${card.candidate_code}_${name}.jpg`;
     const up = await supabase.storage.from("candidate-documents").upload(path, file, { contentType: file.type, upsert: true });
-    if (up.error) return err("UPLOAD_FAILED", up.error.message);
+    if (up.error) {
+      revalidatePath("/dang-ky-thi");
+      return err("UPLOAD_FAILED", up.error.message);
+    }
     paths[key] = path;
   }
   const att = await supabase.rpc("app_attach_booking_documents", {

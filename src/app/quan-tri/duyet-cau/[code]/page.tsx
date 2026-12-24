@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getSessionUser } from "@/lib/auth";
+import { BANK_EDITORS, getSessionUser, hasAnyRole } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { CHECKLIST, recommendedNext, STAGE_REVIEW } from "@/lib/review/stages";
 import { getT } from "@/i18n/server";
@@ -50,6 +50,7 @@ export default async function ReviewItem({ params }: { params: Promise<{ code: s
         <span className="badge">{stageName(item.status)}</span>
         <span className="badge">v{item.version}.{item.revision}</span>
         {item.source_type === "AI_ASSISTED_AUTHORING" && <span className="badge !bg-violet-100 !text-violet-800">{t("adm.rvAi")}</span>}
+        {hasAnyRole(user, BANK_EDITORS) && <Link className="btn-ghost ml-auto !px-3 !py-1 text-sm" href={`/quan-tri/duyet-cau/${encodeURIComponent(item.item_code)}/sua`}>{t("ops.itEdit")}</Link>}
         {isAuthor && <span className="badge !bg-amber-100 !text-amber-800">{t("adm.rvYouAuthor")}</span>}
       </div>
       <div className="flex flex-wrap gap-4 text-sm text-slate-600">

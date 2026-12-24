@@ -5,6 +5,7 @@ import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
+import { structureErrors } from "@/lib/review/structure-errors";
 
 const Review = z.object({
   code: z.string().min(3).max(80),
@@ -32,7 +33,7 @@ const ERR: [RegExp, string, (m: RegExpMatchArray) => Record<string, string>][] =
 ];
 function explain(t: Translate, msg: string) {
   for (const [re, code, vars] of ERR) { const m = msg.match(re); if (m) return t(`adm.err.${code}` as MessageKey, vars(m)); }
-  return msg;
+  return structureErrors(t, msg) ?? msg;
 }
 
 export async function reviewAction(input: z.infer<typeof Review>) {

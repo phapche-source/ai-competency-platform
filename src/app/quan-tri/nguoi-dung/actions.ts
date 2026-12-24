@@ -57,3 +57,15 @@ export async function cancelInviteAction(id: string) {
   revalidatePath("/quan-tri/nguoi-dung");
   return { ok: true };
 }
+
+/** Locked accounts are signed out and cannot sign in again until unlocked. */
+export async function setLockedAction(userId: string, locked: boolean, reason: string | null) {
+  await requireRole(ROLE_ADMINS);
+  const { t } = await getT();
+  if (!z.string().uuid().safeParse(userId).success) return { error: t("adm.err.BAD_PARAM") };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("app_user_set_locked", { p_user_id: userId, p_locked: locked, p_reason: reason?.trim().slice(0, 500) || null });
+  if (error) return { error: error.message };
+  revalidatePath("/quan-tri/nguoi-dung");
+  return { ok: true as const };
+}

@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
+import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { compareFaces } from "@/lib/proctor/face-match";
 
@@ -30,7 +31,10 @@ export async function decideAction(form: FormData): Promise<{ error?: string; ok
     p_note: String(form.get("note") ?? "") || null,
     p_face_score: score ? Number(score) : null,
   });
-  if (error) return { error: error.message };
+  if (error) {
+    const day = error.message.match(/NOT_EXAM_DAY: (\S+)/)?.[1];
+    return { error: day ? (await getT()).t("ops.ciNotToday", { date: day }) : error.message };
+  }
   revalidatePath("/quan-tri/check-in");
   return { ok: true };
 }

@@ -8,9 +8,9 @@ function useRoleName() {
   const { t } = useT();
   return { t, role: (c: string) => { const k = `adm.role.${c}` as MessageKey; const v = t(k); return v === k ? c : v; } };
 }
-import { cancelInviteAction, inviteAction, setRoleAction } from "./actions";
+import { cancelInviteAction, inviteAction, setLockedAction, setRoleAction } from "./actions";
 
-type U = { id: string; email: string; name: string | null; roles: string[]; self: boolean };
+type U = { id: string; email: string; name: string | null; roles: string[]; locked: boolean; self: boolean };
 type Inv = { id: string; email: string; roles: string[]; label: string | null; status: string; created_at: string };
 
 export function RoleMatrix({ users, canEdit }: { users: U[]; canEdit: boolean }) {
@@ -27,6 +27,14 @@ export function RoleMatrix({ users, canEdit }: { users: U[]; canEdit: boolean })
       setState((s) => { const n = new Set(s[u.id]); if (on) n.add(code); else n.delete(code); return { ...s, [u.id]: n }; });
     });
   };
+  const lock = (u: U) => {
+    const reason = u.locked ? null : window.prompt(t("ops.lockReason", { email: u.email }));
+    if (!u.locked && !reason?.trim()) return;
+    start(async () => {
+      const r = await setLockedAction(u.id, !u.locked, reason);
+      setErr(r.error ? `${u.email}: ${r.error}` : null);
+    });
+  };
   return (
     <div className="space-y-2">
       {err && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
@@ -41,7 +49,9 @@ export function RoleMatrix({ users, canEdit }: { users: U[]; canEdit: boolean })
           <tbody>
             {users.map((u) => (
               <tr key={u.id}>
-                <td className="sticky left-0 bg-white whitespace-nowrap"><b>{u.name ?? u.email}</b>{u.name && <div className="text-slate-500">{u.email}</div>}{u.self && <span className="badge">{t("adm.usYou")}</span>}</td>
+                <td className="sticky left-0 bg-white whitespace-nowrap"><b>{u.name ?? u.email}</b>{u.name && <div className="text-slate-500">{u.email}</div>}{u.self && <span className="badge">{t("adm.usYou")}</span>}
+                  {u.locked && <span className="badge !bg-red-100 !text-red-800">{t("ops.locked")}</span>}
+                  {canEdit && !u.self && <button type="button" className="ml-2 text-xs text-[var(--brand)] underline" disabled={pending} onClick={() => lock(u)}>{t(u.locked ? "ops.unlock" : "ops.lock")}</button>}</td>
                 {ROLE_GROUPS.flatMap((g) => g.codes).map((c) => (
                   <td key={c} className="text-center">
                     <input type="checkbox" aria-label={t("adm.usFor", { role: role(c), email: u.email })} checked={state[u.id].has(c)} disabled={!canEdit || pending} onChange={() => toggle(u, c)} />

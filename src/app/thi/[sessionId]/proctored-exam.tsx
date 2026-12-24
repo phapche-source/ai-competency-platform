@@ -1,11 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
 import { dateLocale, type MessageKey } from "@/i18n/config";
 import type { ExamSession } from "@/lib/exam/theory";
 import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, Proctor, type FaceReading, type ProctorMode } from "@/lib/proctor/engine";
 import type { ProctorEventType } from "@/lib/proctor/types";
 import { proctorEventAction, proctorSnapshotAction } from "../proctor-actions";
+import { beginAction } from "../actions";
 import { ExamRunner } from "./exam-runner";
 import { DeviceTest, type DeviceReport } from "./device-test";
 import type { CheckinIdentity } from "@/lib/candidate/profile";
@@ -15,8 +17,28 @@ type Stage = "devices" | "checkin" | "exam";
 export function ProctoredExam({ session, serverNow, identity }: { session: ExamSession; serverNow: number; identity: CheckinIdentity }) {
   return (
     <Proctored sessionId={session.session_id} mode="theory" identity={identity}>
-      <ExamRunner session={session} serverNow={serverNow} />
+      {session.started_at ? <ExamRunner session={session} serverNow={serverNow} /> : <StartClock sessionId={session.session_id} />}
     </Proctored>
+  );
+}
+
+/** Shown once check-in is done: starts the clock, then reloads the page data so the questions arrive. */
+function StartClock({ sessionId }: { sessionId: string }) {
+  const { t } = useT();
+  const router = useRouter();
+  const [err, setErr] = useState<string | null>(null);
+  const begin = useCallback(async () => {
+    setErr(null);
+    const r = await beginAction(sessionId).catch((e) => ({ error: String(e) }));
+    if ("error" in r && r.error) setErr(r.error);
+    else router.refresh();
+  }, [sessionId, router]);
+  useEffect(() => { void begin(); }, [begin]);
+  return (
+    <div className="card space-y-3 text-center">
+      <p>{err ?? t("ops.startingClock")}</p>
+      {err && <button type="button" className="btn mx-auto" onClick={() => void begin()}>{t("ops.retry")}</button>}
+    </div>
   );
 }
 

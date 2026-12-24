@@ -42,12 +42,18 @@ export async function scoreFreeAction(assignmentId: string, points: Record<strin
   return { ok: true, message: t("adm.rtSaved", { mod: modText }) };
 }
 
-export async function signDecisionAction(sessionId: string) {
+export async function signDecisionAction(sessionId: string, fingerprint: string | null) {
   await requireRole(["EXAM_BOARD"]);
-  if (!UUID.test(sessionId)) return { error: "BAD_PARAM" };
+  const { t } = await getT();
+  if (!UUID.test(sessionId)) return { error: t("adm.err.BAD_PARAM") };
   const supabase = await createUserClient();
-  const { data, error } = await supabase.rpc("app_decision_sign", { p_session_id: sessionId });
-  if (error) return { error: error.message };
+  // The fingerprint names the score version shown on screen; the database refuses if the score moved since.
+  const { data, error } = await supabase.rpc("app_decision_sign", { p_session_id: sessionId, p_fingerprint: fingerprint });
+  if (error) {
+    if (error.message.includes("SCORE_CHANGED")) { revalidatePath("/quan-tri/ket-luan"); return { error: t("ops.dcScoreChanged") }; }
+    if (error.message.includes("MISSING_TASKS")) return { error: t("ops.dcIncomplete") };
+    return { error: error.message };
+  }
   revalidatePath("/quan-tri/ket-luan");
   const r = data as { status?: string; credential_status?: string } | null;
   return { ok: true, status: r?.status ?? null, credential: r?.credential_status ?? null };

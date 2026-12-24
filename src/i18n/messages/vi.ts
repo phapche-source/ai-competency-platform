@@ -2,12 +2,14 @@ import accountVi from "./account.vi";
 import bookingVi from "./booking.vi";
 import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
+import opsVi from "./ops.vi";
 
 const vi = {
   ...accountVi,
   ...bookingVi,
   ...siteVi,
   ...tlVi,
+  ...opsVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",

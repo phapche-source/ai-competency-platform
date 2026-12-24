@@ -92,6 +92,7 @@ export function DeskCard({ b, portrait, front, expanded }: { b: BookingCard; por
     });
   };
 
+  const today = b.exam_date === new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
   const done = b.identity_status === "MANUAL_VERIFIED";
   const pct = score != null ? Math.round(score * 100) : null;
   const scoreCls = pct == null ? "" : pct >= 90 ? "bg-emerald-100 text-emerald-800" : pct >= 60 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800";
@@ -123,10 +124,11 @@ export function DeskCard({ b, portrait, front, expanded }: { b: BookingCard; por
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <input className="input max-w-md" placeholder={t("ci.notePh")} value={note} onChange={(e) => setNote(e.target.value)} />
-            <button type="button" className="btn" disabled={pending} onClick={() => decide("VERIFIED")}>{t("ci.verify")}</button>
+            <button type="button" className="btn" disabled={pending || !today} onClick={() => decide("VERIFIED")}>{t("ci.verify")}</button>
             <button type="button" className="btn-ghost" disabled={pending} onClick={() => decide("ESCALATED")}>{t("ci.escalate")}</button>
             <button type="button" className="btn-ghost !text-red-700" disabled={pending} onClick={() => decide("REJECTED")}>{t("ci.reject")}</button>
           </div>
+          {!today && <p className="text-sm text-amber-800">{t("ops.ciNotToday", { date: b.exam_date.split("-").reverse().join("/") })}</p>}
           <p className="text-xs text-slate-500">{t("ci.rule")}</p>
           {msg && <p className="text-sm">{msg}</p>}
         </>

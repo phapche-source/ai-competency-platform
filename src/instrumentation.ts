@@ -7,6 +7,7 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  await startExpiredExamSweep();
   await startLifecycleEmails();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;
   const { runNewsIngest } = await import("@/lib/news/ingest");
@@ -22,6 +23,22 @@ export async function register() {
   };
   setTimeout(tick, 2 * 60_000);
   setInterval(tick, 60 * 60_000);
+}
+
+/** Closes abandoned exams every 5 minutes, whether or not automatic emails are on. */
+async function startExpiredExamSweep() {
+  if ((process.env.EMAIL_WORKER_SECRET ?? "").length < 24) return;
+  const { closeExpiredSessions } = await import("@/lib/exam/close-expired");
+  const tick = async () => {
+    try {
+      const r = await closeExpiredSessions();
+      if (r.theory || r.practical || r.failed) console.log(`[exam] closed ${r.theory} theory, ${r.practical} practical, failed ${r.failed}`);
+    } catch (e) {
+      console.error("[exam] closing expired exams failed:", e);
+    }
+  };
+  setTimeout(tick, 30_000);
+  setInterval(tick, 5 * 60_000);
 }
 
 /** Reminders and result notices: every 5 minutes, only when LIFECYCLE_EMAILS=on. */
