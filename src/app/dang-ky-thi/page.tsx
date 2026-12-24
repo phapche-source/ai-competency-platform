@@ -5,7 +5,7 @@ import { pickLang } from "@/i18n/config";
 import { loadFramework } from "@/lib/framework";
 import { myCandidateProfile } from "@/lib/candidate/profile";
 import { loadSchedule, myBookings } from "@/lib/booking/server";
-import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd } from "@/lib/booking/types";
+import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, REFUND_POLICY_URL } from "@/lib/booking/types";
 import { BookingWizard } from "./wizard";
 
 export async function generateMetadata() {
@@ -25,7 +25,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <div>
         <h1 className="text-2xl font-bold">{t("book.title")}</h1>
         <p className="mt-1 text-slate-600">{t("book.lead", { fee: formatVnd(EXAM_FEE_VND) })}</p>
-        <p className="mt-1 text-sm text-slate-600">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.venueOnly")}</p>
+        <p className="mt-1 text-sm text-slate-600">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.venueOnly")}{" "}
+          {t("book.refundPre")} <a className="text-[var(--brand)] underline" href={REFUND_POLICY_URL} target="_blank">{t("book.refundLink")}</a>.</p>
       </div>
 
       {(sp.welcome || sp.pw) && (

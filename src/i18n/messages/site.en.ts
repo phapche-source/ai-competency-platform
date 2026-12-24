@@ -30,7 +30,7 @@ const siteEn: Shape<typeof siteVi> = {
     statPop: "learner groups", statDom: "competency domains", statComp: "competencies", statLvl: "proficiency levels",
     whyTitle: "Why the AIVAC framework",
     why1T: "International standard", why1: "Built on the V-THRIVE 1.2 framework of the United States Artificial Intelligence Institute (USAII) and mapped against UNESCO's AI competency frameworks, the European Commission–OECD AI Literacy Framework and DigComp 3.0.",
-    why2T: "Made for Vietnam", why2: "Bilingual Vietnamese–English content, question contexts close to Vietnamese learners and workers, and alignment with the “Applying artificial intelligence” domain of the Ministry of Education and Training's Digital Competence Framework (Circular 02/2025/TT-BGDĐT).",
+    why2T: "Made for Vietnam", why2: "Bilingual Vietnamese–English content, question contexts close to Vietnamese learners, teachers and education managers, and alignment with the “Applying artificial intelligence” domain of the Ministry of Education and Training's Digital Competence Framework (Circular 02/2025/TT-BGDĐT).",
     why3T: "Real assessment", why3: "Two stages: a theory exam sets the highest level you may attempt, and a practical exam with real AI tasks decides your certified level. Exams are taken in person at AIVAC test centres; certificates carry a verification QR code.",
     domainsTitle: "Eight competency domains",
     domainsMore: "See all 24 competencies →",

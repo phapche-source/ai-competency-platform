@@ -103,7 +103,7 @@ export const terms: Record<"vi" | "en", LegalDoc> = {
         "Đăng ký đóng trước ngày thi 3 ngày. AIVAC có thể đổi phòng, ca hoặc điểm thi vì lý do bất khả kháng và sẽ báo trước qua email.",
       ] },
       { h: "3. Lệ phí, hủy và hoàn phí", p: [
-        "Mức lệ phí hiển thị trên trang đăng ký. Điều kiện thi lại, hủy và hoàn phí theo Chính sách hủy & hoàn tiền của AIVAC công bố trên aivac.vn.",
+        "Mức lệ phí hiển thị trên trang đăng ký. Điều kiện thi lại, hủy và hoàn phí theo Chính sách hủy & hoàn tiền của AIVAC công bố tại aivac.vn/chinh-sach-huy-doi-hoan-tien.",
       ] },
       { h: "4. Quy chế thi", p: [
         "Thí sinh xuất trình CCCD gốc, đồng ý chụp ảnh khuôn mặt để đối chiếu khi check-in và trong lúc làm bài.",
@@ -130,7 +130,7 @@ export const terms: Record<"vi" | "en", LegalDoc> = {
         "Registration closes 3 days before the exam. AIVAC may change room, session or venue for reasons beyond its control and will notify by email.",
       ] },
       { h: "3. Fees, cancellation and refunds", p: [
-        "The fee is shown on the registration page. Retakes, cancellations and refunds follow AIVAC's Cancellation & Refund Policy published on aivac.vn.",
+        "The fee is shown on the registration page. Retakes, cancellations and refunds follow AIVAC's Cancellation & Refund Policy published at aivac.vn/chinh-sach-huy-doi-hoan-tien.",
       ] },
       { h: "4. Exam rules", p: [
         "Candidates show their original ID card and agree to face photos for matching at check-in and during the exam.",

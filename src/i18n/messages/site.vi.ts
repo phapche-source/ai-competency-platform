@@ -27,7 +27,7 @@ const siteVi = {
     statPop: "nhóm đối tượng", statDom: "miền năng lực", statComp: "năng lực thành phần", statLvl: "cấp độ thành thạo",
     whyTitle: "Vì sao chọn Khung AIVAC",
     why1T: "Chuẩn quốc tế", why1: "Xây dựng trên khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII), đối chiếu với khung năng lực AI của UNESCO, khung AI Literacy của Ủy ban châu Âu và OECD, và DigComp 3.0.",
-    why2T: "Phù hợp Việt Nam", why2: "Nội dung song ngữ Việt – Anh, bối cảnh câu hỏi gần với người học và người lao động Việt Nam, bám theo miền năng lực “Ứng dụng trí tuệ nhân tạo” trong Khung năng lực số của Bộ GD&ĐT (Thông tư 02/2025/TT-BGDĐT).",
+    why2T: "Phù hợp Việt Nam", why2: "Nội dung song ngữ Việt – Anh, bối cảnh câu hỏi gần với người học, nhà giáo và cán bộ quản lý giáo dục Việt Nam, bám theo miền năng lực “Ứng dụng trí tuệ nhân tạo” trong Khung năng lực số của Bộ GD&ĐT (Thông tư 02/2025/TT-BGDĐT).",
     why3T: "Đánh giá thực chất", why3: "Hai vòng thi: lý thuyết để xác định cấp được dự thi, thực hành với nhiệm vụ AI thật để quyết định cấp chứng chỉ. Thi trực tiếp tại điểm thi của AIVAC, chứng chỉ kèm mã QR xác minh.",
     domainsTitle: "Tám miền năng lực",
     domainsMore: "Xem 24 năng lực thành phần →",
