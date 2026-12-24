@@ -1,27 +1,29 @@
+import accountVi from "./account.vi";
 import bookingVi from "./booking.vi";
 import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 
 const vi = {
+  ...accountVi,
   ...bookingVi,
   ...siteVi,
   ...tlVi,
-  meta: { title: "AIVAC · Khung năng lực AI và chứng nhận", description: "Hệ thống đánh giá và chứng nhận năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
-  nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ" },
+  meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
+  nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
   common: { back: "Quay lại", prev: "← Trước", next: "Sau →", save: "Lưu", cancel: "Hủy", error: "Có lỗi xảy ra.", notAllowed: "Bạn không có quyền truy cập trang này.", home: "Về trang chủ" },
   home: {
     kicker: "AIVAC Việt Nam × USAII",
-    title: "Đánh giá và chứng nhận năng lực AI theo khung V-THRIVE 1.2",
-    lead: "6 nhóm đối tượng · 8 miền năng lực · 24 năng lực thành phần · 5 cấp độ. Thi lý thuyết để xác định cấp cao nhất được dự thi, sau đó thi thực hành để quyết định cấp chứng nhận.",
+    title: "Đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2",
+    lead: "6 nhóm đối tượng · 8 miền năng lực · 24 năng lực thành phần · 5 cấp độ. Thi lý thuyết để xác định cấp cao nhất được dự thi, sau đó thi thực hành để quyết định cấp chứng chỉ.",
     cta: "Xem khung năng lực",
     populations: "Sáu nhóm đối tượng",
     stage1: "Giai đoạn 1 · Thi lý thuyết",
     stage1Text: "130 câu trắc nghiệm theo khung đối tượng, phủ 8 miền và 24 năng lực. Điểm M quyết định cấp thực hành cao nhất được dự thi.",
     scoreM: "Điểm M", practicalAllowed: "Được thi thực hành", upTo: "Đến {level}", notEligible: "Chưa đủ điều kiện",
     stage2: "Giai đoạn 2 · Thi thực hành",
-    stage2Text: "Thí sinh chọn cấp trong giới hạn được phép. Kết quả thực hành quyết định cấp chứng nhận.",
-    level: "Cấp", certificate: "Chứng nhận", pass: "Đạt",
+    stage2Text: "Thí sinh chọn cấp trong giới hạn được phép. Kết quả thực hành quyết định cấp chứng chỉ.",
+    level: "Cấp", certificate: "Chứng chỉ", pass: "Đạt",
   },
   framework: {
     title: "Khung năng lực V-THRIVE 1.2",
@@ -148,7 +150,7 @@ const vi = {
     },
   },
   profile: {
-    title: "Hồ sơ dự thi", lead: "Để thi tại nhà, bạn cần đăng ký ảnh chân dung và Căn cước công dân. Khi vào thi, hệ thống đối chiếu khuôn mặt của bạn với ảnh này.",
+    title: "Hồ sơ dự thi", lead: "Để dự thi, bạn cần đăng ký ảnh chân dung và Căn cước công dân. Khi vào thi, hệ thống đối chiếu khuôn mặt của bạn với ảnh này.",
     nav: "Hồ sơ dự thi", fullName: "Họ và tên (như trên CCCD)", dob: "Ngày sinh", idNumber: "Số CCCD (12 số)",
     portrait: "Ảnh chân dung", portraitHint: "Chụp bằng camera hoặc tải ảnh lên: nhìn thẳng, đủ sáng, không đeo kính râm hay khẩu trang.",
     takePhoto: "Chụp bằng camera", retake: "Chụp lại", upload: "Tải ảnh lên", cccdFront: "CCCD mặt trước", cccdBack: "CCCD mặt sau",
@@ -185,7 +187,7 @@ const vi = {
     dfScheduled: "Lịch bảo vệ: {time}", dfJoin: "Vào phòng bảo vệ", dfRequested: "Đã gửi đề xuất, đang chờ cán bộ khảo thí xác nhận.", dfPreferred: "Thời gian bạn đề xuất",
     dfRequest: "Gửi đề xuất lịch", dfChange: "Đổi thời gian đề xuất", dfBadTime: "Chọn một thời điểm trong tương lai.",
     nav: "Thi thực hành", title: "Thi thực hành V-THRIVE",
-    lead: "Bài lý thuyết được chấm tự động; dựa vào điểm lý thuyết M, hệ thống đề xuất dạng bài thực hành phù hợp (bạn có thể chọn cấp thấp hơn). Bài thực hành gồm 2 phần: trả lời câu hỏi tình huống và làm nhiệm vụ thực hành với AI. Bài làm và tệp được tải lên máy chủ, 2 giám khảo chấm độc lập theo rubric; kết quả quyết định cấp chứng nhận.",
+    lead: "Bài lý thuyết được chấm tự động; dựa vào điểm lý thuyết M, hệ thống đề xuất dạng bài thực hành phù hợp (bạn có thể chọn cấp thấp hơn). Bài thực hành gồm 2 phần: trả lời câu hỏi tình huống và làm nhiệm vụ thực hành với AI. Bài làm và tệp được tải lên máy chủ, 2 giám khảo chấm độc lập theo rubric; kết quả quyết định cấp chứng chỉ.",
     assignedText: "Theo điểm lý thuyết, hệ thống đề xuất bạn thi thực hành cấp {level} (cấp cao nhất được dự thi).", chooseLower: "Cấp dự thi (có thể chọn cấp thấp hơn)", proposed: "đề xuất",
     noAutoLower: "Theo Đề cương V-THRIVE: nếu không đạt cấp đã chọn, bạn không tự động được cấp cấp thấp hơn; cấp thấp hơn chỉ được xem xét khi minh chứng đáp ứng đúng tiêu chuẩn của cấp đó.", taskDraw: "Đề cụ thể được bốc ngẫu nhiên từ {n} đề đã duyệt khi bạn bắt đầu",
     flow1: "Check-in: đối chiếu thông tin đăng ký và khuôn mặt với ảnh chân dung.", flow2: "Phần 1: trả lời các câu hỏi tình huống.",

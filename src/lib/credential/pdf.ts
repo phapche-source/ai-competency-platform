@@ -39,9 +39,9 @@ export async function certificatePdf(c: MyCredential, verifyUrl: string): Promis
   }
 
   center(page, "AIVAC VIỆT NAM", H - 80, bold, 14, BRAND);
-  center(page, "CHỨNG NHẬN NĂNG LỰC TRÍ TUỆ NHÂN TẠO", H - 125, bold, 24, BRAND);
+  center(page, "CHỨNG CHỈ NĂNG LỰC TRÍ TUỆ NHÂN TẠO", H - 125, bold, 24, BRAND);
   center(page, "AI COMPETENCY CERTIFICATE", H - 150, reg, 14, GREY);
-  center(page, "Chứng nhận / This certifies that", H - 195, reg, 12, GREY);
+  center(page, "Chứng chỉ / This certifies that", H - 195, reg, 12, GREY);
   center(page, c.holder_name.toUpperCase(), H - 235, bold, 28);
   center(page, "đã đạt cấp độ / has achieved the level", H - 268, reg, 12, GREY);
   center(page, `${c.level} · ${c.awarded_title}`, H - 302, bold, 20, BRAND);

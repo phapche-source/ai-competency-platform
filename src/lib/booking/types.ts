@@ -98,3 +98,46 @@ export function docFolder(candidateCode: string, fullName: string) {
     .toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   return slug ? `${candidateCode}-${slug}` : candidateCode;
 }
+
+/** Registration closes this many days before the exam (rule chosen 24/12/2026; easy to change). */
+export const MIN_LEAD_DAYS = 3;
+
+/** No exams on Vietnamese public holidays (2027, Bộ Nội vụ schedule; mirrors DB exam_center_closures from app_16). */
+export const HOLIDAYS = new Set([
+  "2027-01-01", "2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10",
+  "2027-04-16", "2027-04-30", "2027-05-01", "2027-09-01", "2027-09-02", "2027-09-03", "2027-09-04", "2027-09-05",
+  "2027-11-24",
+]);
+
+/** Today's date in Vietnam as YYYY-MM-DD. */
+export const vnToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+
+export function addDays(ymd: string, n: number) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** Can a candidate still book an exam on this date? */
+export const bookableDate = (ymd: string) => ymd >= addDays(vnToday(), MIN_LEAD_DAYS) && !HOLIDAYS.has(ymd);
+
+/** Session name from its start time, so labels stay consistent whatever the DB calls it. */
+export function shiftLabel(start: string | null | undefined, locale: string) {
+  const h = Number((start ?? "").slice(0, 2));
+  const vi = locale === "vi";
+  if (Number.isNaN(h)) return "";
+  if (h < 12) return vi ? "Ca sáng" : "Morning";
+  if (h < 17) return vi ? "Ca chiều" : "Afternoon";
+  return vi ? "Ca tối" : "Evening";
+}
+
+/** English names of the venues (DB holds Vietnamese only). */
+const CENTER_EN: Record<string, { name: string; address?: string }> = {
+  HN: { name: "AIVAC Head Office — Hanoi", address: "Lot E52, Zone 3HA, Duc Dien Street, Phu Dien Ward, Hanoi" },
+  DN: { name: "AIVAC Da Nang Branch", address: "4th floor, 223 Truong Chinh, An Khe Ward, Da Nang" },
+  HCM: { name: "AIVAC Ho Chi Minh City Branch", address: "17 Bui Huy Bich, Phu Dinh Ward, Ho Chi Minh City" },
+  HY: { name: "AIVAC Hung Yen Branch", address: "Faculty of IT, Hung Yen University of Technology and Education, Pho Noi, Hung Yen" },
+};
+export function centerText(code: string | null | undefined, name: string, address: string | null, locale: string) {
+  const en = locale !== "vi" && code ? CENTER_EN[code] : undefined;
+  return { name: en?.name ?? name, address: en?.address ?? address };
+}

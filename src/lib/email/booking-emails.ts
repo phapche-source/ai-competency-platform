@@ -1,7 +1,7 @@
 import { dateLocale } from "@/i18n/config";
 import "server-only";
 import QRCode from "qrcode";
-import { formatExamDate, formatVnd, mapsUrl, vietQrUrl, type BookingCard } from "@/lib/booking/types";
+import { centerText, formatExamDate, formatVnd, mapsUrl, shiftLabel, vietQrUrl, type BookingCard } from "@/lib/booking/types";
 import { esc, sendEmail, type Attachment, type SendResult } from "./resend";
 
 const BRAND = "#1d4ed8";
@@ -62,7 +62,13 @@ const L = {
 } as const;
 
 const lang = (b: BookingCard) => (b.locale === "vi" ? L.vi : L.en);
-const timeRange = (b: BookingCard) => [b.start_time, b.end_time].filter(Boolean).join(" – ") + (b.shift_name ? ` (${b.shift_name})` : "");
+const timeRange = (b: BookingCard) => [b.start_time, b.end_time].filter(Boolean).join(" – ") + (b.start_time ? ` (${shiftLabel(b.start_time, b.locale)})` : "");
+
+/** Venue name/address in the email's language (DB holds Vietnamese only). */
+function localize(b: BookingCard): BookingCard {
+  const c = centerText(b.center_code, b.center_name, b.center_address, b.locale);
+  return { ...b, center_name: c.name, center_address: c.address };
+}
 
 function row(label: string, value: string, strong = false) {
   return `<tr><td style="padding:6px 12px 6px 0;color:#64748b;white-space:nowrap;vertical-align:top">${esc(label)}</td><td style="padding:6px 0;${strong ? "font-weight:700;color:#0f172a" : "color:#0f172a"}">${value}</td></tr>`;
@@ -97,7 +103,8 @@ function ics(b: BookingCard) {
 }
 
 /** "Chúc mừng" email after the fee is confirmed: schedule, venue, map, check-in QR and calendar file. */
-export async function sendBookingConfirmed(b: BookingCard): Promise<SendResult> {
+export async function sendBookingConfirmed(raw: BookingCard): Promise<SendResult> {
+  const b = localize(raw);
   const l = lang(b);
   const qr = await QRCode.toBuffer(checkinQrText(b), { width: 360, margin: 1, errorCorrectionLevel: "M" });
   const ticket = `${portalUrl()}/dang-ky-thi/${encodeURIComponent(b.booking_code)}`;
@@ -143,7 +150,8 @@ ${b.center_phone || b.center_email ? `<p style="font-size:13px;color:#64748b">${
 }
 
 /** Right after booking: seat held, how to pay (VietQR). */
-export async function sendBookingReceipt(b: BookingCard): Promise<SendResult> {
+export async function sendBookingReceipt(raw: BookingCard): Promise<SendResult> {
+  const b = localize(raw);
   const l = lang(b);
   const qr = vietQrUrl(b);
   const ticket = `${portalUrl()}/dang-ky-thi/${encodeURIComponent(b.booking_code)}`;

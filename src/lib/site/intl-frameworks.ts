@@ -37,7 +37,7 @@ export const INTL_FRAMEWORKS: IntlFramework[] = [
     issuer: { vi: "Ủy ban châu Âu (EC) và OECD", en: "European Commission (EC) and OECD" }, year: "2026",
     audience: { vi: "Giáo dục tiểu học và trung học", en: "Primary and secondary education" },
     structure: { vi: "4 lĩnh vực: Tương tác với AI · Sáng tạo cùng AI · Quản lý AI · Thiết kế AI; 19 năng lực gồm kiến thức, kỹ năng, thái độ", en: "4 domains: Engaging with AI · Creating with AI · Managing AI · Designing AI; 19 competences across knowledge, skills and attitudes" },
-    levels: { vi: "Mô tả theo các năng lực, không chia bậc chứng nhận", en: "Described by competence, no certification levels" },
+    levels: { vi: "Mô tả theo các năng lực, không chia bậc chứng chỉ", en: "Described by competence, no certification levels" },
     points: [
       { vi: "Công bố ngày 18/6/2026, là cơ sở xây dựng lĩnh vực đánh giá hiểu biết AI của PISA 2029.", en: "Presented on 18 June 2026; it feeds into the PISA 2029 AI literacy assessment domain." },
     ],

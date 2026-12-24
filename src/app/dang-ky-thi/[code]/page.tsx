@@ -1,4 +1,5 @@
 import { dateLocale } from "@/i18n/config";
+import { centerText, shiftLabel } from "@/lib/booking/types";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
@@ -56,9 +57,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <Row k={t("book.fullName")} v={b.full_name} />
           {b.framework_code && <Row k={t("book.framework")} v={`V-THRIVE ${b.framework_code}`} />}
           <Row k={t("book.date")} v={<b>{formatExamDate(b.exam_date, locale)}</b>} />
-          <Row k={t("book.time")} v={<b>{b.start_time} – {b.end_time}{b.shift_name ? ` (${b.shift_name})` : ""}</b>} />
+          <Row k={t("book.time")} v={<b>{b.start_time} – {b.end_time}{` (${shiftLabel(b.start_time, locale)})`}</b>} />
           {b.checkin_time && <Row k={t("book.checkin")} v={b.checkin_time} />}
-          <Row k={t("book.place")} v={<>{b.center_name}{b.room_name ? ` · ${b.room_name}` : ""}<br /><span className="text-slate-500">{b.center_address}</span><br />
+          <Row k={t("book.place")} v={<>{centerText(b.center_code, b.center_name, b.center_address, locale).name}{b.room_name ? ` · ${b.room_name}` : ""}<br /><span className="text-slate-500">{centerText(b.center_code, b.center_name, b.center_address, locale).address}</span><br />
             <a className="text-[var(--brand)] underline" target="_blank" href={mapsUrl(b.center_address, b.center_name)}>📍 {t("book.map")}</a></>} />
           <Row k={t("book.status")} v={<span className={`badge ${confirmed ? "!bg-emerald-100 !text-emerald-800" : "!bg-amber-100 !text-amber-800"}`}>{confirmed ? t("book.stConfirmed") : waiting ? t("book.stWaitPay") : t("book.stClosed")}</span>} />
           {confirmed && <Row k={t("book.emailStatus")} v={b.email_status === "SENT" ? t("book.emailSent") : t("book.emailPending")} />}

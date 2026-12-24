@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useMemo, useRef, useState }
 import { useT } from "@/i18n/client";
 import { captureJpeg } from "@/lib/proctor/engine";
 import { compressImage } from "@/lib/booking/compress";
-import { EXAM_FEE_VND, formatExamDate, formatVnd, mapsUrl, type Center, type Slot } from "@/lib/booking/types";
+import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, mapsUrl, MIN_LEAD_DAYS, shiftLabel, type Center, type Slot } from "@/lib/booking/types";
 import { checkPhotosAction, readCccdAction, submitBookingAction, type PhotoCheck } from "./actions";
 
 type Props = {
@@ -56,7 +56,7 @@ export function BookingWizard(p: Props) {
   const slot = p.slots.find((s) => s.id === slotId) ?? null;
   const center = p.centers.find((c) => c.id === centerId) ?? null;
   const centerSlots = useMemo(() => p.slots.filter((s) => s.center_id === centerId), [p.slots, centerId]);
-  const dates = useMemo(() => [...new Set(centerSlots.map((s) => s.exam_date))].sort().slice(0, 40), [centerSlots]);
+  const dates = useMemo(() => [...new Set(centerSlots.map((s) => s.exam_date))].sort(), [centerSlots]);
   const shifts = centerSlots.filter((s) => s.exam_date === date);
   const minor = (age(dob) ?? 99) < 18;
 
@@ -116,6 +116,16 @@ export function BookingWizard(p: Props) {
   const step2Done = Boolean(fullName.trim() && dob && phoneOk && idOk && portrait && front && back && consent.bio && consent.id
     && (!minor || (guardian.name && guardian.phone && guardian.consent)) && !photoBlocking && !check?.busy);
 
+  const missing2 = [
+    !front && t("book.m_front"), !back && t("book.m_back"), !fullName.trim() && t("book.m_name"), !dob && t("book.m_dob"),
+    !idOk && t("book.m_id"), !phoneOk && t("book.m_phone"), !portrait && t("book.m_portrait"),
+    !(consent.bio && consent.id) && t("book.m_consent"),
+    minor && !(guardian.name && guardian.phone && guardian.consent) && t("book.m_guardian"),
+    photoBlocking && t("book.m_photo"),
+  ].filter(Boolean) as string[];
+  const fwName = (f: { code: string; name: string }) => (f.code === "F3" ? t("book.fwNameF3") : f.name);
+  const cText = center ? centerText(center.code, center.name, center.address, locale) : null;
+
   const submit = () => {
     if (!slot || !portrait || !front || !back) return;
     const fd = new FormData();
@@ -155,7 +165,8 @@ export function BookingWizard(p: Props) {
               {p.frameworks.map((f) => (
                 <button type="button" key={f.code} onClick={() => setFramework(f.code)}
                   className={`rounded-lg border px-3 py-2 text-left text-sm ${framework === f.code ? "border-[var(--brand)] bg-blue-50" : "border-slate-200 hover:border-slate-400"}`}>
-                  <span className="badge">{f.code}</span> <span className="font-medium">{f.name}</span>
+                  <span className="badge">{f.code}</span> <span className="font-medium">{fwName(f)}</span>
+                  <span className="mt-0.5 block text-xs text-slate-500">{t(`book.fwHint${f.code}` as "book.fwHintF1")}</span>
                 </button>
               ))}
             </div>
@@ -163,13 +174,14 @@ export function BookingWizard(p: Props) {
 
           <section className="card space-y-3">
             <h2 className="font-semibold">{t("book.chooseCenter")}</h2>
+            <p className="text-sm text-slate-500">{t("book.venueOnly")}</p>
             {p.centers.length === 0 && <p className="text-sm text-slate-500">{t("book.noCenters")}</p>}
             <div className="grid gap-2 sm:grid-cols-2">
               {p.centers.map((c) => (
                 <button type="button" key={c.id} onClick={() => { setCenterId(c.id); setDate(""); setSlotId(""); }}
                   className={`rounded-lg border px-3 py-2 text-left text-sm ${centerId === c.id ? "border-[var(--brand)] bg-blue-50" : "border-slate-200 hover:border-slate-400"}`}>
-                  <div className="font-medium">{c.name}</div>
-                  <div className="text-slate-500">{c.address}</div>
+                  <div className="font-medium">{centerText(c.code, c.name, c.address, locale).name}</div>
+                  <div className="text-slate-500">{centerText(c.code, c.name, c.address, locale).address}</div>
                 </button>
               ))}
             </div>
@@ -179,14 +191,12 @@ export function BookingWizard(p: Props) {
             <section className="card space-y-3">
               <h2 className="font-semibold">{t("book.chooseDate")}</h2>
               {dates.length === 0 ? <p className="text-sm text-slate-500">{t("book.noSlots")}</p> : (
-                <div className="flex flex-wrap gap-2">
-                  {dates.map((d) => (
-                    <button type="button" key={d} onClick={() => { setDate(d); setSlotId(""); }}
-                      className={`rounded-lg border px-3 py-1.5 text-sm ${date === d ? "border-[var(--brand)] bg-blue-50 font-semibold" : "border-slate-200 hover:border-slate-400"}`}>
-                      {formatExamDate(d, locale)}
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <MonthCalendar dates={dates} value={date} locale={locale} onPick={(d) => { setDate(d); setSlotId(""); }}
+                    prevLabel={t("book.prevMonth")} nextLabel={t("book.nextMonth")} />
+                  <p className="text-xs text-slate-500">{t("book.calHint", { n: MIN_LEAD_DAYS })}</p>
+                  {date && <p className="text-sm font-medium">{formatExamDate(date, locale)}</p>}
+                </>
               )}
               {date && (
                 <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
@@ -194,7 +204,7 @@ export function BookingWizard(p: Props) {
                     <button type="button" key={s.id} onClick={() => setSlotId(s.id)}
                       className={`rounded-lg border px-3 py-2 text-left text-sm ${slotId === s.id ? "border-[var(--brand)] bg-blue-50" : "border-slate-200 hover:border-slate-400"}`}>
                       <div className="font-semibold">{s.start_time} – {s.end_time}</div>
-                      <div className="text-xs text-slate-500">{s.shift_name} · {t("book.seatsLeft", { n: s.remaining })}</div>
+                      <div className="text-xs text-slate-500">{shiftLabel(s.start_time, locale)} · {t("book.seatsLeft", { n: s.remaining })}</div>
                     </button>
                   ))}
                 </div>
@@ -203,7 +213,10 @@ export function BookingWizard(p: Props) {
           )}
 
           <div className="flex justify-end">
-            <button type="button" className="btn" disabled={!step1Done} onClick={() => setStep(2)}>{t("book.continue")}</button>
+            <div className="flex flex-col items-end gap-1">
+              <button type="button" className="btn" disabled={!step1Done} onClick={() => setStep(2)}>{t("book.continue")}</button>
+              {!step1Done && <p className="text-xs text-amber-700">{t(!framework ? "book.needFw" : !centerId ? "book.needCenter" : !date ? "book.needDate" : "book.needSlot")}</p>}
+            </div>
           </div>
         </div>
       )}
@@ -293,9 +306,12 @@ export function BookingWizard(p: Props) {
             <p className="text-xs text-slate-500">{t("book.privacyNote")}</p>
           </section>
 
-          <div className="flex justify-between">
+          <div className="flex items-start justify-between gap-3">
             <button type="button" className="btn-ghost" onClick={() => setStep(1)}>{t("common.back")}</button>
-            <button type="button" className="btn" disabled={!step2Done} onClick={() => setStep(3)}>{t("book.continue")}</button>
+            <div className="flex flex-col items-end gap-1">
+              <button type="button" className="btn" disabled={!step2Done} onClick={() => setStep(3)}>{t("book.continue")}</button>
+              {!step2Done && missing2.length > 0 && <p className="max-w-md text-right text-xs text-amber-700">{t("book.need2", { list: missing2.join(", ") })}</p>}
+            </div>
           </div>
         </div>
       )}
@@ -310,24 +326,30 @@ export function BookingWizard(p: Props) {
               <Line k={t("book.idNumber")} v={`••••••••${idNumber.slice(-4)}`} />
               <Line k={t("book.phone")} v={phone} />
               <Line k={t("book.email")} v={p.email} />
-              <Line k={t("book.framework")} v={`${framework} · ${p.frameworks.find((f) => f.code === framework)?.name ?? ""}`} />
-              <Line k={t("book.date")} v={`${formatExamDate(slot.exam_date, locale)}, ${slot.start_time} – ${slot.end_time}`} />
-              <Line k={t("book.place")} v={<>{center.name}<br /><span className="text-slate-500">{center.address}</span> · <a className="text-[var(--brand)] underline" target="_blank" href={mapsUrl(center.address, center.name)}>{t("book.map")}</a></>} />
-              <Line k={t("book.fee")} v={<b>{formatVnd(EXAM_FEE_VND)}</b>} />
+              <Line k={t("book.framework")} v={`${framework} · ${(() => { const f = p.frameworks.find((x) => x.code === framework); return f ? fwName(f) : ""; })()}`} />
+              <Line k={t("book.date")} v={`${formatExamDate(slot.exam_date, locale)}, ${slot.start_time} – ${slot.end_time} (${shiftLabel(slot.start_time, locale)})`} />
+              <Line k={t("book.place")} v={<>{cText?.name}<br /><span className="text-slate-500">{cText?.address}</span> · <a className="text-[var(--brand)] underline" target="_blank" href={mapsUrl(center.address, center.name)}>{t("book.map")}</a></>} />
+              <Line k={t("book.fee")} v={<><b>{formatVnd(EXAM_FEE_VND)}</b><br /><span className="text-slate-500">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })}</span></>} />
             </div>
             {portrait && <img src={portrait.url} alt="" className="h-40 w-32 rounded-lg object-cover" />}
           </section>
           <section className="card space-y-3 text-sm">
             <Check checked={consent.accuracy} onChange={(v) => setConsent({ ...consent, accuracy: v })} label={t("book.consentAccuracy")} required />
             <Check checked={consent.privacy} onChange={(v) => setConsent({ ...consent, privacy: v })} label={t("book.consentPrivacy")} required />
+            <p className="text-xs text-slate-500">
+              {t("acct.termsPre")} <a className="underline" href="/dieu-khoan" target="_blank">{t("legal.termsTitle")}</a> {t("acct.and")} <a className="underline" href="/chinh-sach-bao-mat" target="_blank">{t("legal.privacyTitle")}</a>.
+            </p>
             <p className="text-xs text-slate-500">{t("book.holdNote")}</p>
           </section>
           {state?.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
           <div className="flex justify-between">
             <button type="button" className="btn-ghost" onClick={() => setStep(2)} disabled={pending}>{t("common.back")}</button>
-            <button type="button" className="btn" disabled={pending || !consent.accuracy || !consent.privacy} onClick={submit}>
-              {pending ? t("book.submitting") : t("book.submit")}
-            </button>
+            <div className="flex flex-col items-end gap-1">
+              <button type="button" className="btn" disabled={pending || !consent.accuracy || !consent.privacy} onClick={submit}>
+                {pending ? t("book.submitting") : t("book.submit")}
+              </button>
+              {!(consent.accuracy && consent.privacy) && <p className="text-xs text-amber-700">{t("book.need3")}</p>}
+            </div>
           </div>
         </div>
       )}
@@ -367,4 +389,42 @@ function Check({ checked, onChange, label, required }: { checked: boolean; onCha
 
 function Line({ k, v }: { k: string; v: React.ReactNode }) {
   return <div className="grid grid-cols-[140px_1fr] gap-2"><span className="text-slate-500">{k}</span><span>{v}</span></div>;
+}
+
+/** Month grid; only dates that have open sessions are clickable. Weeks start on Monday. */
+function MonthCalendar({ dates, value, locale, onPick, prevLabel, nextLabel }: {
+  dates: string[]; value: string; locale: string; onPick: (d: string) => void; prevLabel: string; nextLabel: string;
+}) {
+  const open = useMemo(() => new Set(dates), [dates]);
+  const months = useMemo(() => [...new Set(dates.map((d) => d.slice(0, 7)))].sort(), [dates]);
+  const [mi, setMi] = useState(() => Math.max(0, months.indexOf((value || dates[0] || "").slice(0, 7))));
+  const ym = months[Math.min(mi, months.length - 1)];
+  if (!ym) return null;
+  const [y, m] = ym.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const dl = dateLocale(locale);
+  const title = first.toLocaleDateString(dl, { month: "long", year: "numeric", timeZone: "UTC" });
+  const wd = Array.from({ length: 7 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(dl, { weekday: "short", timeZone: "UTC" }));
+  const cells: (string | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => `${ym}-${String(i + 1).padStart(2, "0")}`)];
+  return (
+    <div className="max-w-sm rounded-lg border border-slate-200 p-3">
+      <div className="mb-2 flex items-center justify-between">
+        <button type="button" aria-label={prevLabel} className="rounded px-2 py-1 hover:bg-slate-100 disabled:opacity-30" disabled={mi <= 0} onClick={() => setMi(mi - 1)}>‹</button>
+        <span className="font-semibold capitalize">{title}</span>
+        <button type="button" aria-label={nextLabel} className="rounded px-2 py-1 hover:bg-slate-100 disabled:opacity-30" disabled={mi >= months.length - 1} onClick={() => setMi(mi + 1)}>›</button>
+      </div>
+      <div className="grid grid-cols-7 gap-1 text-center text-xs">
+        {wd.map((w) => <div key={w} className="py-1 font-medium text-slate-500">{w}</div>)}
+        {cells.map((d, i) => d === null ? <div key={`b${i}`} /> : (
+          <button type="button" key={d} disabled={!open.has(d)} onClick={() => onPick(d)}
+            className={`relative rounded-md py-2 text-sm ${value === d ? "bg-[var(--brand)] font-semibold text-white" : open.has(d) ? "font-medium hover:bg-blue-50" : "text-slate-300"}`}>
+            {Number(d.slice(8))}
+            {open.has(d) && value !== d && <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-emerald-500" />}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }

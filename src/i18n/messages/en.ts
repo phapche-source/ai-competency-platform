@@ -1,4 +1,5 @@
 import type vi from "./vi";
+import accountEn from "./account.en";
 import bookingEn from "./booking.en";
 import siteEn from "./site.en";
 import tlEn from "./tl.en";
@@ -6,11 +7,12 @@ import tlEn from "./tl.en";
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const en: Shape<typeof vi> = {
+  ...accountEn,
   ...bookingEn,
   ...siteEn,
   ...tlEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
-  nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
+  nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language", menu: "Open menu" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
   common: { back: "Back", prev: "← Previous", next: "Next →", save: "Save", cancel: "Cancel", error: "Something went wrong.", notAllowed: "You do not have access to this page.", home: "Go to home page" },
   home: {

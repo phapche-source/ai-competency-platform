@@ -5,14 +5,14 @@ import { pickLang } from "@/i18n/config";
 import { loadFramework } from "@/lib/framework";
 import { myCandidateProfile } from "@/lib/candidate/profile";
 import { loadSchedule, myBookings } from "@/lib/booking/server";
-import { EXAM_FEE_VND, formatExamDate, formatVnd } from "@/lib/booking/types";
+import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd } from "@/lib/booking/types";
 import { BookingWizard } from "./wizard";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("book.title")} · V-THRIVE` };
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ slot?: string; f?: string }> }) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ slot?: string; f?: string; welcome?: string; pw?: string }> }) {
   const sp = await searchParams;
   const [{ t, locale }, user, schedule, fw] = await Promise.all([getT(), getSessionUser(), loadSchedule(), loadFramework()]);
   const [profile, bookings] = user ? await Promise.all([myCandidateProfile(), myBookings()]) : [null, [] as const];
@@ -25,7 +25,30 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <div>
         <h1 className="text-2xl font-bold">{t("book.title")}</h1>
         <p className="mt-1 text-slate-600">{t("book.lead", { fee: formatVnd(EXAM_FEE_VND) })}</p>
+        <p className="mt-1 text-sm text-slate-600">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.venueOnly")}</p>
       </div>
+
+      {(sp.welcome || sp.pw) && (
+        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t(sp.pw ? "acct.pwChanged" : "acct.welcome")}</p>
+      )}
+
+      {active.length === 0 && (
+        <section className="card space-y-2 text-sm">
+          <h2 className="font-semibold">{t("book.prepTitle")}</h2>
+          <ul className="list-disc space-y-1 pl-5 text-slate-700">
+            <li>{t("book.prep1")}</li>
+            <li>{t("book.prep2")}</li>
+            <li>{t("book.prep3")}</li>
+            <li>{t("book.prep4", { fee: formatVnd(EXAM_FEE_VND) })}</li>
+          </ul>
+          {!user && (
+            <p className="rounded-lg bg-blue-50 px-3 py-2 text-blue-900">
+              {t("book.prepNoAccount")}{" "}
+              <Link className="underline" href="/dang-nhap?next=/dang-ky-thi">{t("book.haveAccount")}</Link>
+            </p>
+          )}
+        </section>
+      )}
 
       {active.length > 0 && (
         <section className="card space-y-2">
@@ -35,7 +58,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
               <li key={b.id} className="flex flex-wrap items-center gap-3 py-2">
                 <span className="font-mono font-semibold">{b.candidate_code}</span>
                 <span>{formatExamDate(b.exam_date, locale)} · {b.start_time}</span>
-                <span className="text-slate-500">{b.center_name}</span>
+                <span className="text-slate-500">{centerText(b.center_code, b.center_name, b.center_address, locale).name}</span>
                 <span className={`badge ${b.hold_status === "CONFIRMED" ? "!bg-emerald-100 !text-emerald-800" : "!bg-amber-100 !text-amber-800"}`}>
                   {b.hold_status === "CONFIRMED" ? t("book.stConfirmed") : t("book.stWaitPay")}
                 </span>

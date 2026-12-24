@@ -6,8 +6,8 @@ import type { MessageKey } from "@/i18n/config";
 import { createUserClient } from "@/lib/supabase/server";
 import { readCccdFront, type CccdFields } from "@/lib/ai/cccd-ocr";
 import { compareFaces, faceMatchEnabled, photoQuality } from "@/lib/proctor/face-match";
-import { docFolder, type BookingCard } from "@/lib/booking/types";
-import { notReady } from "@/lib/booking/server";
+import { bookableDate, docFolder, type BookingCard } from "@/lib/booking/types";
+import { loadSchedule, notReady } from "@/lib/booking/server";
 import { sendBookingReceipt } from "@/lib/email/booking-emails";
 
 const TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -90,6 +90,11 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
   const idNumber = String(form.get("national_id") ?? "").replace(/\D/g, "");
   if (idNumber.length !== 12 && idNumber.length !== 9) return err("BAD_NATIONAL_ID");
 
+  // Registration closes MIN_LEAD_DAYS before the exam and never on public holidays.
+  const slotId = String(form.get("slot_id") ?? "");
+  const open = (await loadSchedule()).slots.find((s) => s.id === slotId);
+  if (!open || !bookableDate(open.exam_date)) return err("REGISTRATION_DEADLINE_PASSED");
+
   // 1. Profile: name, DOB, hashed CCCD number, consents.
   const reg = await supabase.rpc("app_register_candidate", {
     p_full_name: String(form.get("full_name") ?? "").trim().slice(0, 120),
@@ -107,7 +112,7 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
 
   // 2. Book the slot (holds the seat 24 h, creates the payment obligation).
   const book = await supabase.rpc("app_book_exam", {
-    p_session_id: String(form.get("slot_id") ?? ""),
+    p_session_id: slotId,
     p_framework_code: String(form.get("framework") ?? ""),
     p_phone: String(form.get("phone") ?? ""),
     p_locale: locale === "vi" ? "vi" : "en", // emails exist in vi and en; other languages get English
