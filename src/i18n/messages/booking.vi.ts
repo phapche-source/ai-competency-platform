@@ -20,6 +20,7 @@ const bookingVi = {
     prep4: "Lệ phí {fee}, chuyển khoản qua mã VietQR sau khi đăng ký.",
     prepNoAccount: "Bạn chưa đăng nhập. Bạn có thể chọn lịch thi trước; ở bước 2 hệ thống sẽ yêu cầu tạo tài khoản và xác nhận email, lựa chọn của bạn được giữ lại.",
     feeCovers: "Lệ phí {fee} gồm cả bài thi lý thuyết và bài thi thực hành.",
+    retakeNote: "Lần thi lại đầu tiên cho cùng nhóm đối tượng được giảm 10%, còn {fee}.", retakeApplied: "đã giảm 10% cho lần thi lại đầu tiên",
     refundPre: "Đổi lịch, hủy và hoàn phí theo", refundLink: "Chính sách hủy và hoàn tiền",
     venueOnly: "Thi trực tiếp tại điểm thi; chọn điểm thi gần bạn nhất.",
     fwHintF1: "Học sinh phổ thông.", fwHintF2: "Sinh viên đại học, cao đẳng.", fwHintF3: "Giảng viên đại học và giáo viên phổ thông.",

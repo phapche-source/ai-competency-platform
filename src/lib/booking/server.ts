@@ -15,6 +15,13 @@ export async function loadSchedule(): Promise<{ slots: Slot[]; centers: Center[]
   return { slots, centers };
 }
 
+/** What the signed-in candidate pays per framework; empty when unknown, and then the standard fee is shown. */
+export async function myExamFees(): Promise<Record<string, number>> {
+  const supabase = await createUserClient();
+  const { data } = await supabase.rpc("app_my_exam_fees");
+  return (data as Record<string, number> | null) ?? {};
+}
+
 export async function myBookings(): Promise<BookingCard[] | "not_ready"> {
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc("app_my_bookings");

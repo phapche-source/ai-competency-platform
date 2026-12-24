@@ -103,7 +103,9 @@ export const terms: Record<"vi" | "en", LegalDoc> = {
         "Đăng ký đóng trước ngày thi 3 ngày. AIVAC có thể đổi phòng, ca hoặc điểm thi vì lý do bất khả kháng và sẽ báo trước qua email.",
       ] },
       { h: "3. Lệ phí, hủy và hoàn phí", p: [
-        "Mức lệ phí hiển thị trên trang đăng ký. Điều kiện thi lại, hủy và hoàn phí theo Chính sách hủy & hoàn tiền của AIVAC công bố tại aivac.vn/chinh-sach-huy-doi-hoan-tien.",
+        "Mức lệ phí hiển thị trên trang đăng ký. Lần thi lại đầu tiên cho cùng nhóm đối tượng, sau khi đã dự thi và chưa đạt, được giảm 10% lệ phí.",
+        "Hủy trước ngày thi ít nhất 14 ngày làm việc: hoàn 100% lệ phí (trừ phí chuyển khoản nếu có). Hủy trước 7 đến 13 ngày làm việc: hoàn 50%. Hủy dưới 7 ngày làm việc hoặc vắng mặt: không hoàn phí.",
+        "Điều kiện đầy đủ về đổi lịch, hủy và hoàn phí theo Chính sách hủy & hoàn tiền của AIVAC công bố tại aivac.vn/chinh-sach-huy-doi-hoan-tien.",
       ] },
       { h: "4. Quy chế thi", p: [
         "Thí sinh xuất trình CCCD gốc, đồng ý chụp ảnh khuôn mặt để đối chiếu khi check-in và trong lúc làm bài.",
@@ -130,7 +132,9 @@ export const terms: Record<"vi" | "en", LegalDoc> = {
         "Registration closes 3 days before the exam. AIVAC may change room, session or venue for reasons beyond its control and will notify by email.",
       ] },
       { h: "3. Fees, cancellation and refunds", p: [
-        "The fee is shown on the registration page. Retakes, cancellations and refunds follow AIVAC's Cancellation & Refund Policy published at aivac.vn/chinh-sach-huy-doi-hoan-tien.",
+        "The fee is shown on the registration page. Your first retake for the same candidate group, after sitting the exam without passing, is 10% off.",
+        "Cancelling at least 14 working days before the exam: 100% refund (less any bank transfer fee). 7 to 13 working days before: 50%. Under 7 working days, or not attending: no refund.",
+        "Full rescheduling, cancellation and refund terms follow AIVAC's Cancellation & Refund Policy published at aivac.vn/chinh-sach-huy-doi-hoan-tien.",
       ] },
       { h: "4. Exam rules", p: [
         "Candidates show their original ID card and agree to face photos for matching at check-in and during the exam.",
