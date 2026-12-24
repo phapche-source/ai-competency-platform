@@ -23,6 +23,7 @@ const bookingEn: Shape<typeof bookingVi> = {
     prep4: "The {fee} fee, paid by bank transfer via VietQR after you register.",
     prepNoAccount: "You are not signed in. You can pick your exam first; step 2 asks you to create an account and confirm your email, and your choice is kept.",
     feeCovers: "The {fee} fee covers both the theory exam and the practical exam.",
+    refundPre: "Rescheduling, cancellation and refunds follow the", refundLink: "Cancellation & Refund Policy (in Vietnamese)",
     venueOnly: "Exams are taken in person at a test centre; choose the one nearest to you.",
     fwHintF1: "School students.", fwHintF2: "University and college students.", fwHintF3: "University lecturers and school teachers.",
     fwHintF4: "Vocational and continuing-education learners.", fwHintF5: "Vocational and continuing-education teachers and trainers.",

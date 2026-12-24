@@ -72,6 +72,8 @@ export type Center = { id: string; code: string; name: string; city: string; add
 
 /** Fee shown before a booking exists (the DB fixes 2,800,000 VND per booking). */
 export const EXAM_FEE_VND = 2_800_000;
+/** Published on the main AIVAC site; the terms page refers to the same policy. */
+export const REFUND_POLICY_URL = "https://aivac.vn/chinh-sach-huy-doi-hoan-tien";
 
 export const formatVnd = (n: number | null | undefined) => (n == null ? "—" : `${n.toLocaleString("vi-VN")} ₫`);
 

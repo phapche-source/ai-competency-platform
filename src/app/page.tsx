@@ -118,7 +118,7 @@ export default async function Home() {
                 <span className="absolute -right-2 -top-6 text-[7rem] font-black leading-none text-[var(--sky)] transition group-hover:text-[#dbe8ff]">{i + 1}</span>
                 <div className="relative">
                   <span className="rounded-full bg-[var(--blue)] px-3 py-1 text-xs font-bold text-white">{p.code}</span>
-                  <h3 className="mt-4 text-lg font-bold text-[var(--navy)]">{pickLang(p.name, locale)}</h3>
+                  <h3 className="mt-4 text-lg font-bold text-[var(--navy)]">{p.code === "F3" && (locale === "vi" || locale === "en") ? t("book.fwNameF3") : pickLang(p.name, locale)}</h3>
                   <p className="text-sm text-slate-500">{pickLang(p.name, other)}</p>
                   <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-[var(--blue)]">{t("home.cta")} <Icon d={ICONS.arrow} className="h-4 w-4" /></span>
                 </div>

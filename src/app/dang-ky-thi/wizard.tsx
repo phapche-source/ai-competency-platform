@@ -4,7 +4,7 @@ import { startTransition, useActionState, useEffect, useMemo, useRef, useState }
 import { useT } from "@/i18n/client";
 import { captureJpeg } from "@/lib/proctor/engine";
 import { compressImage } from "@/lib/booking/compress";
-import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, mapsUrl, MIN_LEAD_DAYS, shiftLabel, type Center, type Slot } from "@/lib/booking/types";
+import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, mapsUrl, MIN_LEAD_DAYS, REFUND_POLICY_URL, shiftLabel, type Center, type Slot } from "@/lib/booking/types";
 import { checkPhotosAction, readCccdAction, submitBookingAction, type PhotoCheck } from "./actions";
 
 type Props = {
@@ -332,7 +332,7 @@ export function BookingWizard(p: Props) {
               <Line k={t("book.framework")} v={`${framework} · ${(() => { const f = p.frameworks.find((x) => x.code === framework); return f ? fwName(f) : ""; })()}`} />
               <Line k={t("book.date")} v={`${formatExamDate(slot.exam_date, locale)}, ${slot.start_time} – ${slot.end_time} (${shiftLabel(slot.start_time, locale)})`} />
               <Line k={t("book.place")} v={<>{cText?.name}<br /><span className="text-slate-500">{cText?.address}</span> · <a className="text-[var(--brand)] underline" target="_blank" href={mapsUrl(center.address, center.name)}>{t("book.map")}</a></>} />
-              <Line k={t("book.fee")} v={<><b>{formatVnd(EXAM_FEE_VND)}</b><br /><span className="text-slate-500">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })}</span></>} />
+              <Line k={t("book.fee")} v={<><b>{formatVnd(EXAM_FEE_VND)}</b><br /><span className="text-slate-500">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.refundPre")} <a className="underline" href={REFUND_POLICY_URL} target="_blank">{t("book.refundLink")}</a>.</span></>} />
             </div>
             {portrait && <img src={portrait.url} alt="" className="h-40 w-32 rounded-lg object-cover" />}
           </section>
