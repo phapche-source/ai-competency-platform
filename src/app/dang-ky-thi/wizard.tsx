@@ -43,7 +43,7 @@ export function BookingWizard(p: Props) {
   const [idNumber, setIdNumber] = useState("");
   const [phone, setPhone] = useState("");
   const [guardian, setGuardian] = useState({ name: "", phone: "", relation: "", consent: false });
-  const [consent, setConsent] = useState({ bio: false, id: false, rec: false, accuracy: false, privacy: false });
+  const [consent, setConsent] = useState({ bio: false, id: false, rec: false, data: false, accuracy: false, privacy: false });
   const [portrait, setPortrait] = useState<Photo>(null);
   const [front, setFront] = useState<Photo>(null);
   const [back, setBack] = useState<Photo>(null);
@@ -113,13 +113,13 @@ export function BookingWizard(p: Props) {
   const phoneOk = /^(0|\+?84)[0-9]{8,10}$/.test(phone.replace(/[\s.]/g, ""));
   const idOk = /^(\d{9}|\d{12})$/.test(idNumber);
   const photoBlocking = check && !check.busy && ["mismatch", "no_face", "multi_face", "blurry"].includes(check.verdict);
-  const step2Done = Boolean(fullName.trim() && dob && phoneOk && idOk && portrait && front && back && consent.bio && consent.id
+  const step2Done = Boolean(fullName.trim() && dob && phoneOk && idOk && portrait && front && back && consent.bio && consent.id && consent.data
     && (!minor || (guardian.name && guardian.phone && guardian.consent)) && !photoBlocking && !check?.busy);
 
   const missing2 = [
     !front && t("book.m_front"), !back && t("book.m_back"), !fullName.trim() && t("book.m_name"), !dob && t("book.m_dob"),
     !idOk && t("book.m_id"), !phoneOk && t("book.m_phone"), !portrait && t("book.m_portrait"),
-    !(consent.bio && consent.id) && t("book.m_consent"),
+    !(consent.bio && consent.id && consent.data) && t("book.m_consent"),
     minor && !(guardian.name && guardian.phone && guardian.consent) && t("book.m_guardian"),
     photoBlocking && t("book.m_photo"),
   ].filter(Boolean) as string[];
@@ -138,7 +138,7 @@ export function BookingWizard(p: Props) {
     fd.set("portrait", portrait.file);
     fd.set("cccd_front", front.file);
     fd.set("cccd_back", back.file);
-    for (const [k, v] of Object.entries({ c_bio: consent.bio, c_id: consent.id, c_rec: consent.rec, c_accuracy: consent.accuracy, c_privacy: consent.privacy, guardian_consent: guardian.consent }))
+    for (const [k, v] of Object.entries({ c_bio: consent.bio, c_id: consent.id, c_rec: consent.rec, c_data: consent.data, c_accuracy: consent.accuracy, c_privacy: consent.privacy, guardian_consent: guardian.consent }))
       if (v) fd.set(k, "on");
     if (minor) { fd.set("guardian_name", guardian.name); fd.set("guardian_phone", guardian.phone); fd.set("guardian_relation", guardian.relation); }
     startTransition(() => dispatch(fd));
@@ -300,6 +300,9 @@ export function BookingWizard(p: Props) {
           </section>
 
           <section className="card space-y-3 text-sm">
+            <h2 className="text-base font-semibold">{t("book.dataTitle")}</h2>
+            <p className="text-slate-600">{t("book.dataLead")} <a className="text-[var(--brand)] underline" href="/cam-ket-du-lieu" target="_blank">{t("book.dataOpen")}</a></p>
+            <Check checked={consent.data} onChange={(v) => setConsent({ ...consent, data: v })} label={t("book.consentData")} required />
             <Check checked={consent.bio} onChange={(v) => setConsent({ ...consent, bio: v })} label={t("profile.consentBio")} required />
             <Check checked={consent.id} onChange={(v) => setConsent({ ...consent, id: v })} label={t("book.consentId")} required />
             <Check checked={consent.rec} onChange={(v) => setConsent({ ...consent, rec: v })} label={t("profile.consentRec")} />

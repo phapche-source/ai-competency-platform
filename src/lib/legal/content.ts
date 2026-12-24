@@ -7,7 +7,7 @@ const COMPANY_EN = "AIVAC Vietnam Co., Ltd. (AIVAC), Lot E52, Zone 3HA, Duc Dien
 export const privacy: Record<"vi" | "en", LegalDoc> = {
   vi: {
     title: "Chính sách bảo vệ dữ liệu cá nhân", updated: "Cập nhật: 24/12/2026 · Phiên bản 2026-12",
-    intro: `Chính sách này giải thích cách ${COMPANY_VI} thu thập, sử dụng và bảo vệ dữ liệu cá nhân của thí sinh khi đăng ký và dự thi đánh giá năng lực AI V-THRIVE tại thi.aivac.com.vn, theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.`,
+    intro: `Chính sách này giải thích cách ${COMPANY_VI} thu thập, sử dụng và bảo vệ dữ liệu cá nhân của thí sinh khi đăng ký và dự thi đánh giá năng lực AI V-THRIVE tại thi.aivac.com.vn, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.`,
     sections: [
       { h: "1. Dữ liệu chúng tôi thu thập", p: [
         "Dữ liệu cơ bản: họ tên, ngày sinh, số điện thoại, email, đối tượng dự thi, lịch và điểm thi đã chọn; thông tin người giám hộ nếu thí sinh dưới 18 tuổi.",
@@ -26,7 +26,7 @@ export const privacy: Record<"vi" | "en", LegalDoc> = {
         "Đối chiếu khuôn mặt dùng dịch vụ Amazon Rekognition (AWS, khu vực Singapore); ảnh chỉ được gửi để so sánh và không được AWS lưu lại.",
         "Đọc thông tin trên ảnh CCCD để tự điền form dùng dịch vụ AI của Anthropic; ảnh không được dùng để huấn luyện mô hình.",
         "Thư điện tử gửi qua Resend. Đối tác học thuật USAII chỉ nhận dữ liệu bài thi đã ẩn danh khi cần thẩm định đề.",
-        "Việc chuyển dữ liệu ra nước ngoài được thực hiện theo Điều 25 Nghị định 13/2023/NĐ-CP.",
+        "Việc chuyển dữ liệu ra nước ngoài được thực hiện theo Điều 20 Luật 91/2025/QH15 và Nghị định 356/2025/NĐ-CP.",
       ] },
       { h: "4. Thời gian lưu trữ", p: [
         "Ảnh chân dung, ảnh CCCD và ảnh giám sát: lưu 12 tháng kể từ ngày thi để phục vụ phúc khảo, sau đó xóa vĩnh viễn.",
@@ -38,9 +38,9 @@ export const privacy: Record<"vi" | "en", LegalDoc> = {
         "Kết nối được mã hóa (HTTPS); quyền truy cập cơ sở dữ liệu được kiểm soát theo từng vai trò.",
       ] },
       { h: "6. Quyền của bạn", p: [
-        "Bạn có quyền được biết, đồng ý hoặc rút lại sự đồng ý, truy cập, chỉnh sửa, yêu cầu xóa, hạn chế xử lý, phản đối xử lý và khiếu nại theo Điều 9 Nghị định 13/2023/NĐ-CP.",
+        "Bạn có quyền được biết, đồng ý hoặc rút lại sự đồng ý, truy cập, chỉnh sửa, yêu cầu xóa, hạn chế xử lý, phản đối xử lý và khiếu nại theo Điều 4 Luật 91/2025/QH15.",
         "Rút lại đồng ý xử lý ảnh khuôn mặt hoặc CCCD trước ngày thi đồng nghĩa với việc không thể xác minh danh tính để dự thi; lệ phí được xử lý theo chính sách hủy và hoàn phí.",
-        "Gửi yêu cầu tới admin@aivac.vn; chúng tôi trả lời trong vòng 72 giờ làm việc.",
+        "Gửi yêu cầu tới admin@aivac.vn; chúng tôi phản hồi trong 2 ngày làm việc, thực hiện việc xem và chỉnh sửa trong 10 ngày, rút lại đồng ý và hạn chế xử lý trong 15 ngày, xóa trong 20 ngày.",
       ] },
       { h: "7. Thí sinh dưới 18 tuổi", p: ["Thí sinh dưới 18 tuổi cần cha mẹ hoặc người giám hộ đồng ý khi đăng ký."] },
       { h: "8. Liên hệ", p: [COMPANY_VI + "."] },
@@ -48,7 +48,7 @@ export const privacy: Record<"vi" | "en", LegalDoc> = {
   },
   en: {
     title: "Personal data protection policy", updated: "Updated 24 Dec 2026 · Version 2026-12",
-    intro: `This policy explains how ${COMPANY_EN} collects, uses and protects candidates' personal data when they register for and take the V-THRIVE AI competency assessment at thi.aivac.com.vn, under Vietnam's Decree 13/2023/ND-CP on personal data protection. The Vietnamese version prevails.`,
+    intro: `This policy explains how ${COMPANY_EN} collects, uses and protects candidates' personal data when they register for and take the V-THRIVE AI competency assessment at thi.aivac.com.vn, under Vietnam's Personal Data Protection Law 91/2025/QH15 and Decree 356/2025/ND-CP. The Vietnamese version prevails.`,
     sections: [
       { h: "1. Data we collect", p: [
         "Basic data: full name, date of birth, phone, email, candidate group, chosen session and venue; guardian details for candidates under 18.",
@@ -67,7 +67,7 @@ export const privacy: Record<"vi" | "en", LegalDoc> = {
         "Face matching uses Amazon Rekognition (AWS Singapore); photos are sent only for comparison and are not stored by AWS.",
         "Reading the ID card to prefill the form uses Anthropic's AI service; images are not used to train models.",
         "Email is sent through Resend. Our academic partner USAII receives only anonymised exam data for item review.",
-        "Transfers abroad follow Article 25 of Decree 13/2023/ND-CP.",
+        "Transfers abroad follow Article 20 of Law 91/2025/QH15 and Decree 356/2025/ND-CP.",
       ] },
       { h: "4. Retention", p: [
         "Portraits, ID photos and proctoring photos: 12 months after the exam (for appeals), then permanently deleted.",
@@ -79,9 +79,9 @@ export const privacy: Record<"vi" | "en", LegalDoc> = {
         "Connections are encrypted (HTTPS); database access is controlled per role.",
       ] },
       { h: "6. Your rights", p: [
-        "You may be informed, consent or withdraw consent, access, correct, request deletion, restrict or object to processing, and complain, under Article 9 of Decree 13/2023/ND-CP.",
+        "You may be informed, consent or withdraw consent, access, correct, request deletion, restrict or object to processing, and complain, under Article 4 of Law 91/2025/QH15.",
         "Withdrawing consent to face or ID processing before the exam means your identity cannot be verified for the exam; fees follow the cancellation and refund policy.",
-        "Write to admin@aivac.vn; we reply within 72 working hours.",
+        "Write to admin@aivac.vn; we reply within 2 working days and complete access and correction within 10 days, withdrawal and restriction within 15 days, and deletion within 20 days.",
       ] },
       { h: "7. Candidates under 18", p: ["A parent or guardian must consent at registration."] },
       { h: "8. Contact", p: [COMPANY_EN + "."] },

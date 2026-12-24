@@ -44,9 +44,9 @@ export const BUILTIN_TEMPLATES: PromptTemplate[] = [
   {
     id: "ethics-law", version: 1, source: "builtin",
     name: { vi: "Đạo đức, pháp lý và dữ liệu cá nhân", en: "Ethics, law and personal data" },
-    summary: { vi: "Tình huống chạm tới NĐ 13/2023, Luật Bảo vệ dữ liệu cá nhân, bản quyền, liêm chính học thuật.", en: "Situations touching Decree 13/2023, the Personal Data Protection Law, copyright, academic integrity." },
+    summary: { vi: "Tình huống chạm tới Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15, bản quyền, liêm chính học thuật.", en: "Situations touching the Personal Data Protection Law 91/2025/QH15, copyright, academic integrity." },
     domains: ["D6", "D7", "D1"],
-    instruction: "Pattern: a situation that raises an ethical, legal or data-protection issue in Vietnam (Decree 13/2023/ND-CP, the Personal Data Protection Law, copyright, academic integrity, child safety). Ask what the person should do or which principle applies. Do not test article numbers by memory; test the judgment. Avoid political content.",
+    instruction: "Pattern: a situation that raises an ethical, legal or data-protection issue in Vietnam (the Personal Data Protection Law 91/2025/QH15, copyright, academic integrity, child safety). Ask what the person should do or which principle applies. Do not test article numbers by memory; test the judgment. Avoid political content.",
   },
   {
     id: "concept-check", version: 1, source: "builtin",

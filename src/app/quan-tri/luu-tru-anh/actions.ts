@@ -5,7 +5,7 @@ import { createUserClient } from "@/lib/supabase/server";
 
 type Expired = { id: string; paths: (string | null)[] };
 
-/** Deletes portrait + CCCD photos of bookings whose exam was more than 12 months ago (NĐ 13/2023 retention). */
+/** Deletes portrait + CCCD photos of bookings whose exam was more than 12 months ago (retention under Law 91/2025/QH15). */
 export async function purgeExpiredAction(): Promise<{ done: number; error?: string }> {
   await requireRole(["DPO", "PRODUCT_OWNER"]);
   const supabase = await createUserClient();

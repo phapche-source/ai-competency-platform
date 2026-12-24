@@ -86,6 +86,8 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
   if (check.verdict === "no_face" || check.verdict === "multi_face" || check.verdict === "blurry") return err(`PHOTO_${check.verdict.toUpperCase()}`);
   if (check.verdict === "mismatch") return err("PHOTO_MISMATCH");
 
+  if (form.get("c_data") !== "on" || form.get("c_bio") !== "on" || form.get("c_id") !== "on") return err("CONSENT_REQUIRED");
+
   const supabase = await createUserClient();
   const idNumber = String(form.get("national_id") ?? "").replace(/\D/g, "");
   if (idNumber.length !== 12 && idNumber.length !== 9) return err("BAD_NATIONAL_ID");
@@ -108,7 +110,6 @@ export async function submitBookingAction(_prev: State, form: FormData): Promise
     },
   });
   if (reg.error) return notReady(reg.error.message) ? err("NOT_READY") : err(codeOf(reg.error.message), reg.error.message);
-  if (form.get("c_bio") !== "on" || form.get("c_id") !== "on") return err("CONSENT_REQUIRED");
 
   // 2. Book the slot (holds the seat 24 h, creates the payment obligation).
   const book = await supabase.rpc("app_book_exam", {

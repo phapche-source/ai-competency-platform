@@ -14,6 +14,9 @@ export const STAFF_ROLES = [
 
 const ALL_ROLES = [...STAFF_ROLES, "CANDIDATE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"];
 
+/** Roles that run the check-in desk and may see confirmed candidates. */
+export const CHECKIN_ROLES = ["EXAM_OPS", "PRODUCT_OWNER", "EXAM_BOARD"];
+
 /** Roles that may import or edit the item bank. */
 export const BANK_EDITORS = ["PRODUCT_OWNER", "ITEM_AUTHOR", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD"];
 

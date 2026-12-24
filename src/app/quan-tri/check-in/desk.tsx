@@ -118,6 +118,7 @@ export function DeskCard({ b, portrait, front, expanded }: { b: BookingCard; por
             {camera ? <button type="button" className="btn" onClick={take}>{t("ci.capture")}</button>
               : <button type="button" className="btn-ghost" onClick={async () => setCamera(await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 } } }).catch(() => null))}>{shot ? t("ci.retake") : t("ci.openCamera")}</button>}
             {pct != null && <span className={`rounded-full px-3 py-1 font-semibold ${scoreCls}`}>{t("ci.match", { pct })}</span>}
+            <a className="btn-ghost" href={`/quan-tri/cam-ket/pdf?d=${b.exam_date}&code=${encodeURIComponent(b.candidate_code)}`}>{t("dc.print")}</a>
             <span className="text-slate-500">{t("ci.dob")}: {b.date_of_birth ? new Date(b.date_of_birth).toLocaleDateString("vi-VN") : "—"} · {t("ci.phone")}: {b.phone}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
