@@ -15,6 +15,7 @@ type Props = {
   frameworks: { code: string; name: string }[];
   centers: Center[];
   slots: Slot[];
+  fees: Record<string, number>;
   profile: { fullName: string; dob: string };
 };
 
@@ -124,6 +125,7 @@ export function BookingWizard(p: Props) {
     photoBlocking && t("book.m_photo"),
   ].filter(Boolean) as string[];
   const fwName = (f: { code: string; name: string }) => (f.code === "F3" ? t("book.fwNameF3") : f.name);
+  const fee = p.fees[framework] ?? EXAM_FEE_VND;
   const cText = center ? centerText(center.code, center.name, center.address, locale) : null;
 
   const submit = () => {
@@ -332,7 +334,7 @@ export function BookingWizard(p: Props) {
               <Line k={t("book.framework")} v={`${framework} · ${(() => { const f = p.frameworks.find((x) => x.code === framework); return f ? fwName(f) : ""; })()}`} />
               <Line k={t("book.date")} v={`${formatExamDate(slot.exam_date, locale)}, ${slot.start_time} – ${slot.end_time} (${shiftLabel(slot.start_time, locale)})`} />
               <Line k={t("book.place")} v={<>{cText?.name}<br /><span className="text-slate-500">{cText?.address}</span> · <a className="text-[var(--brand)] underline" target="_blank" href={mapsUrl(center.address, center.name)}>{t("book.map")}</a></>} />
-              <Line k={t("book.fee")} v={<><b>{formatVnd(EXAM_FEE_VND)}</b><br /><span className="text-slate-500">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.refundPre")} <a className="underline" href={REFUND_POLICY_URL} target="_blank">{t("book.refundLink")}</a>.</span></>} />
+              <Line k={t("book.fee")} v={<><b>{formatVnd(fee)}</b>{fee < EXAM_FEE_VND && <span className="text-emerald-700"> · {t("book.retakeApplied")}</span>}<br /><span className="text-slate-500">{t("book.feeCovers", { fee: formatVnd(fee) })} {t("book.refundPre")} <a className="underline" href={REFUND_POLICY_URL} target="_blank">{t("book.refundLink")}</a>.</span></>} />
             </div>
             {portrait && <img src={portrait.url} alt="" className="h-40 w-32 rounded-lg object-cover" />}
           </section>

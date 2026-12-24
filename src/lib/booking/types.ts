@@ -70,8 +70,10 @@ export type Slot = {
 
 export type Center = { id: string; code: string; name: string; city: string; address: string | null; phone: string | null; email: string | null };
 
-/** Fee shown before a booking exists (the DB fixes 2,800,000 VND per booking). */
+/** Standard fee. The DB sets the real amount per booking (aivac_core.exam_fee_for). */
 export const EXAM_FEE_VND = 2_800_000;
+/** 10% off the first retake for the same candidate group. */
+export const RETAKE_FEE_VND = 2_520_000;
 /** Published on the main AIVAC site; the terms page refers to the same policy. */
 export const REFUND_POLICY_URL = "https://aivac.vn/chinh-sach-huy-doi-hoan-tien";
 

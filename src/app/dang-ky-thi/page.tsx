@@ -4,8 +4,8 @@ import { getT } from "@/i18n/server";
 import { pickLang } from "@/i18n/config";
 import { loadFramework } from "@/lib/framework";
 import { myCandidateProfile } from "@/lib/candidate/profile";
-import { loadSchedule, myBookings } from "@/lib/booking/server";
-import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, REFUND_POLICY_URL } from "@/lib/booking/types";
+import { loadSchedule, myBookings, myExamFees } from "@/lib/booking/server";
+import { centerText, EXAM_FEE_VND, formatExamDate, formatVnd, REFUND_POLICY_URL, RETAKE_FEE_VND } from "@/lib/booking/types";
 import { BookingWizard } from "./wizard";
 
 export async function generateMetadata() {
@@ -15,7 +15,7 @@ export async function generateMetadata() {
 export default async function Page({ searchParams }: { searchParams: Promise<{ slot?: string; f?: string; welcome?: string; pw?: string }> }) {
   const sp = await searchParams;
   const [{ t, locale }, user, schedule, fw] = await Promise.all([getT(), getSessionUser(), loadSchedule(), loadFramework()]);
-  const [profile, bookings] = user ? await Promise.all([myCandidateProfile(), myBookings()]) : [null, [] as const];
+  const [profile, bookings, fees] = user ? await Promise.all([myCandidateProfile(), myBookings(), myExamFees()]) : [null, [] as const, {}];
   const p = profile && profile !== "not_ready" ? profile : null;
   const list = bookings === "not_ready" ? [] : bookings;
   const active = list.filter((b) => b.hold_status === "HELD" || b.hold_status === "CONFIRMED");
@@ -25,7 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
       <div>
         <h1 className="text-2xl font-bold">{t("book.title")}</h1>
         <p className="mt-1 text-slate-600">{t("book.lead", { fee: formatVnd(EXAM_FEE_VND) })}</p>
-        <p className="mt-1 text-sm text-slate-600">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.venueOnly")}{" "}
+        <p className="mt-1 text-sm text-slate-600">{t("book.feeCovers", { fee: formatVnd(EXAM_FEE_VND) })} {t("book.retakeNote", { fee: formatVnd(RETAKE_FEE_VND) })} {t("book.venueOnly")}{" "}
           {t("book.refundPre")} <a className="text-[var(--brand)] underline" href={REFUND_POLICY_URL} target="_blank">{t("book.refundLink")}</a>.</p>
       </div>
 
@@ -80,6 +80,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
         frameworks={fw.populations.map((x) => ({ code: x.code, name: pickLang(x.name, locale) }))}
         centers={schedule.centers}
         slots={schedule.slots}
+        fees={fees}
         profile={{ fullName: p?.full_name ?? "", dob: p?.dob ?? "" }}
       />
     </div>
