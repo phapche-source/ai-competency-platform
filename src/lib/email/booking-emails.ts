@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import { centerText, formatExamDate, formatVnd, mapsUrl, shiftLabel, vietQrUrl, type BookingCard } from "@/lib/booking/types";
 import { esc, sendEmail, type Attachment, type SendResult } from "./resend";
 
-const BRAND = "#1d4ed8";
+export const BRAND = "#0052CC";
 export const portalUrl = () => (process.env.PUBLIC_APP_URL || "https://thi.aivac.com.vn").replace(/\/$/, "");
 
 /** Text printed in the check-in QR code: the staff check-in page reads it. */
@@ -62,24 +62,24 @@ const L = {
 } as const;
 
 const lang = (b: BookingCard) => (b.locale === "vi" ? L.vi : L.en);
-const timeRange = (b: BookingCard) => [b.start_time, b.end_time].filter(Boolean).join(" – ") + (b.start_time ? ` (${shiftLabel(b.start_time, b.locale)})` : "");
+export const timeRange = (b: BookingCard) => [b.start_time, b.end_time].filter(Boolean).join(" – ") + (b.start_time ? ` (${shiftLabel(b.start_time, b.locale)})` : "");
 
 /** Venue name/address in the email's language (DB holds Vietnamese only). */
-function localize(b: BookingCard): BookingCard {
+export function localize(b: BookingCard): BookingCard {
   const c = centerText(b.center_code, b.center_name, b.center_address, b.locale);
   return { ...b, center_name: c.name, center_address: c.address };
 }
 
-function row(label: string, value: string, strong = false) {
+export function row(label: string, value: string, strong = false) {
   return `<tr><td style="padding:6px 12px 6px 0;color:#64748b;white-space:nowrap;vertical-align:top">${esc(label)}</td><td style="padding:6px 0;${strong ? "font-weight:700;color:#0f172a" : "color:#0f172a"}">${value}</td></tr>`;
 }
 
-function shell(inner: string) {
+export function shell(inner: string) {
   return `<!doctype html><html><body style="margin:0;background:#f1f5f9;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#0f172a">
 <div style="max-width:600px;margin:0 auto;padding:24px 12px">
-<div style="background:${BRAND};color:#fff;border-radius:12px 12px 0 0;padding:20px 24px"><div style="font-size:12px;letter-spacing:.08em;opacity:.85">AIVAC VIỆT NAM · V-THRIVE</div></div>
+<div style="background:${BRAND};color:#fff;border-radius:12px 12px 0 0;padding:20px 24px"><img src="${esc(portalUrl())}/site/logo-mark-white.png" alt="AIVAC" height="26" style="display:block;height:26px;width:auto"><div style="font-size:12px;margin-top:6px;opacity:.9">AI Skill. Global Standards</div></div>
 <div style="background:#fff;border-radius:0 0 12px 12px;padding:24px">${inner}</div>
-<p style="text-align:center;font-size:12px;color:#94a3b8;margin-top:16px">AIVAC Việt Nam · ${esc(portalUrl().replace(/^https?:\/\//, ""))}</p>
+<p style="text-align:center;font-size:12px;color:#94a3b8;margin-top:16px">Công ty TNHH AIVAC Việt Nam · 0786 751 313 · ${esc(portalUrl().replace(/^https?:\/\//, ""))}</p>
 </div></body></html>`;
 }
 

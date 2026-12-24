@@ -1,10 +1,13 @@
 /**
+ * Background jobs that run inside the web server.
+ *
  * Daily international science news: the server checks every hour and, from 07:00 Vietnam time,
  * fetches the day's news once (the database skips the run if one happened in the last 20 hours,
  * so restarts or several replicas never post twice).
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  await startLifecycleEmails();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;
   const { runNewsIngest } = await import("@/lib/news/ingest");
   const tick = async () => {
@@ -19,4 +22,25 @@ export async function register() {
   };
   setTimeout(tick, 2 * 60_000);
   setInterval(tick, 60 * 60_000);
+}
+
+/** Reminders and result notices: every 5 minutes, only when LIFECYCLE_EMAILS=on. */
+async function startLifecycleEmails() {
+  if (process.env.LIFECYCLE_EMAILS !== "on" || (process.env.EMAIL_WORKER_SECRET ?? "").length < 24) return;
+  const { runLifecycleEmails } = await import("@/lib/email/lifecycle-worker");
+  let busy = false;
+  const tick = async () => {
+    if (busy) return;
+    busy = true;
+    try {
+      const r = await runLifecycleEmails();
+      if (r.claimed) console.log(`[email] due ${r.claimed}, sent ${r.sent}, failed ${r.failed}`);
+    } catch (e) {
+      console.error("[email] run failed:", e);
+    } finally {
+      busy = false;
+    }
+  };
+  setTimeout(tick, 60_000);
+  setInterval(tick, 5 * 60_000);
 }
