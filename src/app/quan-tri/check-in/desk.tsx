@@ -92,6 +92,7 @@ export function DeskCard({ b, portrait, front, expanded }: { b: BookingCard; por
     });
   };
 
+  const today = b.exam_date === new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
   const done = b.identity_status === "MANUAL_VERIFIED";
   const pct = score != null ? Math.round(score * 100) : null;
   const scoreCls = pct == null ? "" : pct >= 90 ? "bg-emerald-100 text-emerald-800" : pct >= 60 ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800";
@@ -118,14 +119,16 @@ export function DeskCard({ b, portrait, front, expanded }: { b: BookingCard; por
             {camera ? <button type="button" className="btn" onClick={take}>{t("ci.capture")}</button>
               : <button type="button" className="btn-ghost" onClick={async () => setCamera(await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 } } }).catch(() => null))}>{shot ? t("ci.retake") : t("ci.openCamera")}</button>}
             {pct != null && <span className={`rounded-full px-3 py-1 font-semibold ${scoreCls}`}>{t("ci.match", { pct })}</span>}
+            <a className="btn-ghost" href={`/quan-tri/cam-ket/pdf?d=${b.exam_date}&code=${encodeURIComponent(b.candidate_code)}`}>{t("dc.print")}</a>
             <span className="text-slate-500">{t("ci.dob")}: {b.date_of_birth ? new Date(b.date_of_birth).toLocaleDateString("vi-VN") : "—"} · {t("ci.phone")}: {b.phone}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <input className="input max-w-md" placeholder={t("ci.notePh")} value={note} onChange={(e) => setNote(e.target.value)} />
-            <button type="button" className="btn" disabled={pending} onClick={() => decide("VERIFIED")}>{t("ci.verify")}</button>
+            <button type="button" className="btn" disabled={pending || !today} onClick={() => decide("VERIFIED")}>{t("ci.verify")}</button>
             <button type="button" className="btn-ghost" disabled={pending} onClick={() => decide("ESCALATED")}>{t("ci.escalate")}</button>
             <button type="button" className="btn-ghost !text-red-700" disabled={pending} onClick={() => decide("REJECTED")}>{t("ci.reject")}</button>
           </div>
+          {!today && <p className="text-sm text-amber-800">{t("ops.ciNotToday", { date: b.exam_date.split("-").reverse().join("/") })}</p>}
           <p className="text-xs text-slate-500">{t("ci.rule")}</p>
           {msg && <p className="text-sm">{msg}</p>}
         </>

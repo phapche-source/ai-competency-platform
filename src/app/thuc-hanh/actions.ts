@@ -97,6 +97,10 @@ export async function requestDefenseAction(sessionId: string, seq: number, prefe
   }
 }
 
+const ignoreTimeUp = (e: unknown) => {
+  if (!(e instanceof ExamError) || e.code !== "TIME_UP") throw e;
+};
+
 /**
  * Final submit. `pending` is the unsaved work of every still-open task, saved first.
  * For L4/L5 the DB may answer PARTIAL: Part 1 and the 2-hour tasks close while the 2-day project stays open.
@@ -104,16 +108,17 @@ export async function requestDefenseAction(sessionId: string, seq: number, prefe
 export async function submitPracticalAction(sessionId: string, declaration: boolean, pending: SavePayload[]) {
   const { t } = await getT();
   if (!UUID.test(sessionId) || !Array.isArray(pending) || pending.length > 20 || !pending.every(validPayload)) return { error: t("exam.errParam") };
-  if (!declaration) return { error: t("prac.needDeclaration") };
   let partial = false;
   try {
-    await savePractical(sessionId, { declaration: true });
+    // Without the declaration the database accepts the work only once the time is over.
+    if (declaration) await savePractical(sessionId, { declaration: true }).catch(ignoreTimeUp);
     for (const p of pending) {
       try { await savePractical(sessionId, p); } catch { /* a task already past its window or submitted keeps its last saved version */ }
     }
     const r = await submitPractical(sessionId);
     partial = r.status === "PARTIAL";
   } catch (e) {
+    if (e instanceof ExamError && e.detail.includes("DECLARATION_REQUIRED")) return { error: t("prac.needDeclaration") };
     return { error: await examErrorText(e, "exam.errSubmit") };
   }
   redirect(`/thuc-hanh/${sessionId}${partial ? "?partial=1" : "?submitted=1"}`);

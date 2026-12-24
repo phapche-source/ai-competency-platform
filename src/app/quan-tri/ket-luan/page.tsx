@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { hasAnyRole, requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { SignButton } from "./sign-button";
@@ -12,11 +12,13 @@ type Final = {
 const r1 = (n: unknown) => Math.round(Number(n) * 10) / 10;
 type Row = {
   session_id: string; session_code?: string | null; candidate_name?: string | null; population?: string | null; level: string; test_only?: boolean;
+  fingerprint?: string | null; stale_signatures?: number | null;
   final: Final | null; decided?: boolean | null; signatures?: { signer?: string; name?: string | null; signed_at: string }[] | null;
 };
 
 export default async function Decisions() {
-  await requireRole(["EXAM_BOARD", "PRODUCT_OWNER"]);
+  const user = await requireRole(["EXAM_BOARD", "PRODUCT_OWNER"]);
+  const canSign = hasAnyRole(user, ["EXAM_BOARD"]);
   const { t } = await getT();
   const supabase = await createUserClient();
   const { data, error } = await supabase.rpc("app_decision_queue");
@@ -25,6 +27,7 @@ export default async function Decisions() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("adm.dcTitle")}</h1>
       <p className="text-sm text-slate-600">{t("adm.dcLead")}</p>
+      {!canSign && <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">{t("ops.dcViewOnly")}</p>}
       {error ? <p className="card text-amber-800">{/does not exist|could not find/i.test(error.message) ? t("adm.rtNotReady") : error.message}</p>
         : !rows.length ? <p className="card text-slate-600">{t("adm.dcEmpty")}</p> : (
         <table className="tbl">
@@ -37,7 +40,9 @@ export default async function Decisions() {
               const f = r.final ?? {};
               const signed = r.signatures?.length ?? 0;
               const ready = f.state === "FINAL";
-              const pass = !f.critical_failure && f.percent != null && f.pass_threshold_pct != null && Number(f.percent) > Number(f.pass_threshold_pct);
+              const incomplete = (f.missing_task_slots ?? 0) > 0;
+              const pass = !!f.proposed_level; // decided by the database; never re-derived here
+              const mine = r.signatures?.some((x) => x.signer === user.id);
               return (
                 <tr key={r.session_id}>
                   <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.session_code}{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>
@@ -51,12 +56,13 @@ export default async function Decisions() {
                     {f.missing_task_slots ? <div className="text-xs text-red-700">{t("adm.dcMissing", { n: f.missing_task_slots })}</div> : null}
                   </td>
                   <td>{f.pass_threshold_pct != null ? `${f.pass_threshold_pct}%` : "—"}</td>
-                  <td className={!ready ? "text-slate-500" : pass ? "font-semibold text-emerald-700" : "text-red-700"}>
-                    {!ready ? t(f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")
-                      : f.critical_failure ? t("adm.dcCriticalFail") : pass ? f.proposed_level ?? r.level : t("adm.dcFail")}
+                  <td className={!ready || incomplete ? "text-slate-500" : pass ? "font-semibold text-emerald-700" : "text-red-700"}>
+                    {!ready && !r.decided ? t(f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")
+                      : incomplete ? t("ops.dcIncomplete") : f.critical_failure ? t("adm.dcCriticalFail") : pass ? f.proposed_level : t("adm.dcFail")}
                   </td>
-                  <td title={r.signatures?.map((x) => x.name ?? x.signer).join(", ")}>{signed}/2</td>
-                  <td>{r.decided ? <span className="text-xs text-emerald-700">{t("adm.dcDecided")}</span> : ready && signed < 2 && <SignButton sessionId={r.session_id} />}</td>
+                  <td title={r.signatures?.map((x) => x.name ?? x.signer).join(", ")}>{signed}/2{!r.decided && !!r.stale_signatures && <div className="max-w-48 text-xs text-amber-700">{t("ops.dcStale", { n: r.stale_signatures })}</div>}</td>
+                  <td>{r.decided ? <span className="text-xs text-emerald-700">{t("adm.dcDecided")}</span> : mine ? <span className="text-xs text-slate-500">{t("ops.dcYouSigned")}</span>
+                    : canSign && ready && !incomplete && signed < 2 && <SignButton sessionId={r.session_id} fingerprint={r.fingerprint ?? null} />}</td>
                 </tr>
               );
             })}

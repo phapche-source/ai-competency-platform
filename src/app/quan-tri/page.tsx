@@ -1,11 +1,37 @@
 import Link from "next/link";
 import { theoryCoverage } from "@/lib/bank/coverage";
 import { getT } from "@/i18n/server";
+import { CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
+import { loadSchedule } from "@/lib/booking/server";
+import { formatExamDate, vnToday } from "@/lib/booking/types";
 
-export default async function Page() {
-  const [rows, { t }] = await Promise.all([theoryCoverage(), getT()]);
+export default async function Page({ searchParams }: { searchParams: Promise<{ ck?: string; d?: string }> }) {
+  const user = await requireRole(STAFF_ROLES);
+  const [rows, { t, locale }, { centers }, { ck, d = "" }] = await Promise.all([theoryCoverage(), getT(), loadSchedule(), searchParams]);
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : vnToday();
   return (
     <div className="space-y-6">
+      <section id="cam-ket" className="card space-y-3">
+        <h2 className="text-lg font-semibold">{t("dc.title")}</h2>
+        <p className="text-sm text-slate-600">{t("dc.lead")}</p>
+        <div className="flex flex-wrap items-end gap-3">
+          {hasAnyRole(user, CHECKIN_ROLES) && (
+            <form action="/quan-tri/cam-ket/pdf" className="flex flex-wrap items-end gap-3">
+              <label className="text-sm">{t("dc.date")}<input name="d" type="date" required defaultValue={date} className="input mt-1" /></label>
+              <label className="text-sm">{t("dc.center")}
+                <select name="center" className="input mt-1">
+                  <option value="">{t("dc.all")}</option>
+                  {centers.map((c) => <option key={c.id} value={c.code}>{c.name}</option>)}
+                </select>
+              </label>
+              <button className="btn">{t("dc.export")}</button>
+            </form>
+          )}
+          <a className="btn-ghost" href="/quan-tri/cam-ket/pdf?blank=1">{t("dc.blank")}</a>
+        </div>
+        {ck === "0" && <p className="text-sm text-amber-700">{t("dc.none", { date: formatExamDate(date, locale) })}</p>}
+        <p className="text-xs text-slate-500">{t("dc.one")}</p>
+      </section>
       <h1 className="text-2xl font-bold">{t("adm.ovTitle")}</h1>
       <p className="text-sm text-slate-600">{t("adm.ovLead")}</p>
       <div className="card overflow-x-auto">

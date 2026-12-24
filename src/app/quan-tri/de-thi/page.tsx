@@ -1,5 +1,6 @@
 import { createUserClient } from "@/lib/supabase/server";
 import { AssembleButton, FormStep } from "./form-buttons";
+import { getSessionUser, hasAnyRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
 
@@ -11,6 +12,14 @@ export async function generateMetadata() {
 export default async function Forms() {
   const supabase = await createUserClient();
   const { t } = await getT();
+  const user = await getSessionUser();
+  // Same roles as the database functions behind each button.
+  const can = {
+    assemble: hasAnyRole(user, ["BLUEPRINT_OWNER", "PRODUCT_OWNER", "PSYCHOMETRIC_LEAD"]),
+    submit: hasAnyRole(user, ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER"]),
+    approve: hasAnyRole(user, ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "CHIEF_RATER"]),
+    seal: hasAnyRole(user, ["EXAM_OPS", "EXAM_BOARD", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "TECH_LEAD"]),
+  };
   const formStatus = (s: string) => { const k = `adm.formStatus.${s}` as MessageKey; const v = t(k); return v === k ? s : v; };
   const [{ data: bps, error: bpErr }, { data: forms, error: fErr }, { data: activeItems }] = await Promise.all([
     supabase.from("blueprints").select("id,blueprint_code,population_framework_code,total_items,duration_minutes,status").like("blueprint_code", "VT-THEORY-%").neq("status", "RETIRED").order("blueprint_code"),
@@ -39,7 +48,7 @@ export default async function Forms() {
               <span className="text-sm text-slate-500">{t("adm.fmMeta", { n: b.total_items, m: b.duration_minutes ?? "—", s: b.status })}</span>
               <span className={`ml-auto text-sm ${have >= b.total_items ? "text-emerald-700" : "text-amber-700"}`}>{t("adm.fmReady", { have, total: b.total_items })}</span>
             </div>
-            <AssembleButton blueprintId={b.id} blueprintCode={b.blueprint_code} />
+            {can.assemble && <AssembleButton blueprintId={b.id} blueprintCode={b.blueprint_code} />}
             {mine.length > 0 && (
               <table className="tbl">
                 <thead><tr><th>{t("adm.fmCode")}</th><th>{t("adm.fmCount")}</th><th>{t("adm.status")}</th><th>{t("adm.fmActions")}</th></tr></thead>
@@ -50,9 +59,9 @@ export default async function Forms() {
                       <td>{f.item_count}/{b.total_items}</td>
                       <td>{formStatus(f.status)}{f.sealed_hash && <span className="ml-1 font-mono text-[10px] text-slate-400" title={f.sealed_hash}>#{f.sealed_hash.slice(0, 8)}</span>}</td>
                       <td className="space-x-2">
-                        {["draft", "generated"].includes(f.status) && <FormStep formId={f.id} step="submit" label={t("adm.fmSubmit")} />}
-                        {["under_review", "approved"].includes(f.status) && <><FormStep formId={f.id} step="approve" label={t("adm.fmApprove")} /><FormStep formId={f.id} step="reject" label={t("adm.fmReject")} ghost /></>}
-                        {f.status === "approved" && <FormStep formId={f.id} step="seal" label={t("adm.fmSeal")} />}
+                        {can.submit && ["draft", "generated"].includes(f.status) && <FormStep formId={f.id} step="submit" label={t("adm.fmSubmit")} />}
+                        {can.approve && ["under_review", "approved"].includes(f.status) && <><FormStep formId={f.id} step="approve" label={t("adm.fmApprove")} /><FormStep formId={f.id} step="reject" label={t("adm.fmReject")} ghost /></>}
+                        {can.seal && f.status === "approved" && <FormStep formId={f.id} step="seal" label={t("adm.fmSeal")} />}
                       </td>
                     </tr>
                   ))}

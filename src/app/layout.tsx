@@ -7,7 +7,7 @@ import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
-import { SiteHeader } from "./site-header";
+import { Logo, SiteHeader } from "./site-header";
 
 const font = Be_Vietnam_Pro({ subsets: ["latin", "vietnamese"], weight: ["300", "400", "500", "600", "700", "800", "900"] });
 
@@ -25,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={font.className}>
         <I18nProvider locale={locale} messages={messages}>
           <SiteHeader
+            menuLabel={t("nav.menu")}
             items={[
               { href: "/khung", label: t("nav.framework") },
               { href: "/khung-quoc-te", label: t("site.navIntl") },
@@ -55,8 +56,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="mt-16 bg-[var(--ink)] text-white/70">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/site/logo-white.png" alt="AIVAC" className="h-10 w-auto" />
+                <Logo size="lg" />
                 <p className="text-sm">{t("site.footTagline")}</p>
               </div>
               <div className="space-y-2 text-sm">
@@ -79,7 +79,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <a href="https://aivac.vn" target="_blank" rel="noopener noreferrer" className="block hover:text-white">{t("site.footMain")} ↗</a>
               </div>
             </div>
-            <div className="border-t border-white/10 py-4 text-center text-xs text-white/50">© 2026 · {t("footer")}</div>
+            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 border-t border-white/10 py-4 text-center text-xs text-white/50">
+              <span>© 2026 · {t("footer")}</span>
+              <Link href="/dieu-khoan" className="hover:text-white">{t("legal.termsTitle")}</Link>
+              <Link href="/chinh-sach-bao-mat" className="hover:text-white">{t("legal.privacyTitle")}</Link>
+            </div>
           </footer>
         </I18nProvider>
       </body>

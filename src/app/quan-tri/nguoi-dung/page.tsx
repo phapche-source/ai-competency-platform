@@ -34,7 +34,7 @@ export default async function UsersPage() {
         <p className="mt-1 text-sm text-slate-600">{t("adm.usLead")}</p>
       </div>
       {error && <p className="card text-red-700">{error.message}</p>}
-      <RoleMatrix canEdit={canEdit} users={(users ?? []).map((u) => ({ id: u.id, email: u.email, name: u.display_name, roles: byUser.get(u.id) ?? [], self: u.id === me.id }))} />
+      <RoleMatrix canEdit={canEdit} users={(users ?? []).map((u) => ({ id: u.id, email: u.email, name: u.display_name, roles: byUser.get(u.id) ?? [], locked: u.status === "SUSPENDED", self: u.id === me.id }))} />
       {canEdit && <InviteForm invites={(inv ?? []).map((i) => ({ id: i.id, email: i.email, roles: i.role_codes ?? [], label: i.ban_label, status: i.status, created_at: i.created_at }))} />}
     </div>
   );

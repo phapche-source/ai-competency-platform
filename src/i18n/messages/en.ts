@@ -1,16 +1,20 @@
 import type vi from "./vi";
+import accountEn from "./account.en";
 import bookingEn from "./booking.en";
 import siteEn from "./site.en";
 import tlEn from "./tl.en";
+import opsEn from "./ops.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const en: Shape<typeof vi> = {
+  ...accountEn,
   ...bookingEn,
   ...siteEn,
   ...tlEn,
+  ...opsEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
-  nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language" },
+  nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language", menu: "Open menu" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
   common: { back: "Back", prev: "← Previous", next: "Next →", save: "Save", cancel: "Cancel", error: "Something went wrong.", notAllowed: "You do not have access to this page.", home: "Go to home page" },
   home: {
@@ -121,12 +125,12 @@ const en: Shape<typeof vi> = {
     mismatch: "Your face does not match your registration portrait yet ({pct}%). Look straight at the camera in good light and try again. {n} tries left; after that the exam continues but is flagged for the exam board.",
     checkinTitle: "Check in before the exam",
     checkinLead: "This exam is proctored online. Your camera and microphone stay on for the whole exam; the system takes a photo about every 5 minutes to compare with your registration photo, while the AI proctor continuously watches face, gaze, sound and activity; anything unusual is recorded for the exam board to review.",
-    rules: "Online exam room rules",
+    rules: "Exam room rules",
     rule1: "Sit alone in good light, with your face inside the frame at all times.",
     rule2: "Do not leave the exam page, open other tabs or apps, or exit fullscreen.",
     rule3: "Do not talk, and do not use a phone, headphones or a second screen.",
     rule4: "Copy, paste, keyboard shortcuts and right-click are blocked on the exam page.",
-    consent: "I agree that AIVAC may collect my face images, audio and activity log during the exam to verify my identity and protect exam integrity, under Decree 13/2023/ND-CP. The data is stored privately and deleted automatically after the retention period.",
+    consent: "I agree that AIVAC may collect my face images, audio and activity log during the exam to verify my identity and protect exam integrity, under Law 91/2025/QH15. The data is stored privately and deleted automatically after the retention period.",
     step0: "Confirm your registration details",
     idTitle: "Your registration details", idPhoto: "Portrait", idName: "Full name", idDob: "Date of birth", idCccd: "ID card",
     idConfirm: "I confirm the details and photo above are mine, and that I am the person taking this exam.",
@@ -157,8 +161,8 @@ const en: Shape<typeof vi> = {
     takePhoto: "Use camera", retake: "Retake", upload: "Upload photo", cccdFront: "ID card front", cccdBack: "ID card back",
     consentBio: "I agree that AIVAC may process my face image (biometric data) to verify my identity at the exam.",
     consentId: "I agree that AIVAC may store my ID card images and number to check my exam registration.",
-    consentRec: "I agree to video, audio and activity recording while I take the online exam.",
-    privacy: "Sensitive personal data is processed under Decree 13/2023/ND-CP: stored privately, visible only to authorised exam staff, and deleted automatically after the retention period. Your ID number is stored only as a one-way hash plus the last 4 digits.",
+    consentRec: "I agree to video, audio and activity recording while I take the exam.",
+    privacy: "Sensitive personal data is processed under Law 91/2025/QH15: stored privately, visible only to authorised exam staff, and deleted automatically after the retention period. Your ID number is stored only as a one-way hash plus the last 4 digits.",
     save: "Save profile", saving: "Saving…", saved: "Your candidate profile has been saved.",
     status: "Profile status", hasPortrait: "Portrait", hasCccd: "ID card", missing: "Missing", done: "Done",
     needProfile: "Complete your candidate profile (portrait and ID card) before the exam.", goProfile: "Complete profile",

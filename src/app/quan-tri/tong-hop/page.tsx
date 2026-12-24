@@ -24,7 +24,8 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
   const decided = st.filter((s) => s === "pass" || s === "fail" || s === "critical").length;
   const passed = st.filter((s) => s === "pass").length;
   const kpis: [MessageKey, string | number][] = [
-    ["sum.kpiCandidates", rows.length],
+    ["sum.kpiCandidates", new Set(rows.map((r) => r.email ?? r.registration_id)).size],
+    ["ops.kpiAttempts", rows.length],
     ["sum.kpiTheory", rows.filter((r) => r.theory).length],
     ["sum.kpiPractical", rows.filter((r) => r.practical).length],
     ["sum.kpiPending", st.filter((s) => s === "pending" || s === "third").length],
@@ -65,7 +66,7 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
         <a className="btn-ghost" href={csvHref}>{t("sum.exportCsv")}</a>
       </form>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-7">
         {kpis.map(([k, v]) => (
           <div key={k} className="card !p-3"><div className="text-2xl font-bold">{v}</div><div className="text-xs text-slate-500">{t(k)}</div></div>
         ))}

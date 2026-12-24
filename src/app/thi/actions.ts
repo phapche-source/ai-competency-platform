@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { saveAnswer, startTheory, submitTheory, type ExamAnswer } from "@/lib/exam/theory";
+import { beginTheory, saveAnswer, startTheory, submitTheory, type ExamAnswer } from "@/lib/exam/theory";
 import { POPULATION_CODES } from "@/lib/framework";
 import { examErrorText, getT } from "@/i18n/server";
 
@@ -20,6 +20,16 @@ export async function startAction(_prev: { error?: string } | undefined, form: F
     return { error: await examErrorText(e, "exam.errStart") };
   }
   redirect(`/thi/${sessionId}`);
+}
+
+export async function beginAction(sessionId: string) {
+  if (!UUID.test(sessionId)) return { error: (await getT()).t("exam.errParam") };
+  try {
+    await beginTheory(sessionId);
+    return { ok: true as const };
+  } catch (e) {
+    return { error: await examErrorText(e, "exam.errStart") };
+  }
 }
 
 function validAnswer(a: unknown): a is ExamAnswer | null {

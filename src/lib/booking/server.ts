@@ -2,7 +2,7 @@ import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import { publicClient } from "@/lib/supabase/public";
 import { sendBookingConfirmed } from "@/lib/email/booking-emails";
-import type { BookingCard, Center, Slot } from "./types";
+import { bookableDate, type BookingCard, type Center, type Slot } from "./types";
 
 export const notReady = (msg: string) => /does not exist|could not find the function|schema cache/i.test(msg);
 
@@ -10,9 +10,16 @@ export const notReady = (msg: string) => /does not exist|could not find the func
 export async function loadSchedule(): Promise<{ slots: Slot[]; centers: Center[] }> {
   const db = publicClient();
   const [s, c] = await Promise.all([db.rpc("aivac_public_slots"), db.rpc("aivac_public_centers")]);
-  const slots = ((s.data as Slot[] | null) ?? []).filter((x) => x.remaining > 0);
+  const slots = ((s.data as Slot[] | null) ?? []).filter((x) => x.remaining > 0 && bookableDate(x.exam_date));
   const centers = ((c.data as Center[] | null) ?? []);
   return { slots, centers };
+}
+
+/** What the signed-in candidate pays per framework; empty when unknown, and then the standard fee is shown. */
+export async function myExamFees(): Promise<Record<string, number>> {
+  const supabase = await createUserClient();
+  const { data } = await supabase.rpc("app_my_exam_fees");
+  return (data as Record<string, number> | null) ?? {};
 }
 
 export async function myBookings(): Promise<BookingCard[] | "not_ready"> {

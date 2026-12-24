@@ -70,8 +70,12 @@ export type Slot = {
 
 export type Center = { id: string; code: string; name: string; city: string; address: string | null; phone: string | null; email: string | null };
 
-/** Fee shown before a booking exists (the DB fixes 2,800,000 VND per booking). */
+/** Standard fee. The DB sets the real amount per booking (aivac_core.exam_fee_for). */
 export const EXAM_FEE_VND = 2_800_000;
+/** 10% off the first retake for the same candidate group. */
+export const RETAKE_FEE_VND = 2_520_000;
+/** Published on the main AIVAC site; the terms page refers to the same policy. */
+export const REFUND_POLICY_URL = "https://aivac.vn/chinh-sach-huy-doi-hoan-tien";
 
 export const formatVnd = (n: number | null | undefined) => (n == null ? "—" : `${n.toLocaleString("vi-VN")} ₫`);
 
@@ -97,4 +101,47 @@ export function docFolder(candidateCode: string, fullName: string) {
   const slug = fullName.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
     .toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
   return slug ? `${candidateCode}-${slug}` : candidateCode;
+}
+
+/** Registration closes this many days before the exam (rule chosen 24/12/2026; easy to change). */
+export const MIN_LEAD_DAYS = 3;
+
+/** No exams on Vietnamese public holidays (2027, Bộ Nội vụ schedule; mirrors DB exam_center_closures from app_16). */
+export const HOLIDAYS = new Set([
+  "2027-01-01", "2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-02-10",
+  "2027-04-16", "2027-04-30", "2027-05-01", "2027-09-01", "2027-09-02", "2027-09-03", "2027-09-04", "2027-09-05",
+  "2027-11-24",
+]);
+
+/** Today's date in Vietnam as YYYY-MM-DD. */
+export const vnToday = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+
+export function addDays(ymd: string, n: number) {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** Can a candidate still book an exam on this date? */
+export const bookableDate = (ymd: string) => ymd >= addDays(vnToday(), MIN_LEAD_DAYS) && !HOLIDAYS.has(ymd);
+
+/** Session name from its start time, so labels stay consistent whatever the DB calls it. */
+export function shiftLabel(start: string | null | undefined, locale: string) {
+  const h = Number((start ?? "").slice(0, 2));
+  const vi = locale === "vi";
+  if (Number.isNaN(h)) return "";
+  if (h < 12) return vi ? "Ca sáng" : "Morning";
+  if (h < 17) return vi ? "Ca chiều" : "Afternoon";
+  return vi ? "Ca tối" : "Evening";
+}
+
+/** English names of the venues (DB holds Vietnamese only). */
+const CENTER_EN: Record<string, { name: string; address?: string }> = {
+  HN: { name: "AIVAC Head Office — Hanoi", address: "Lot E52, Zone 3HA, Duc Dien Street, Phu Dien Ward, Hanoi" },
+  DN: { name: "AIVAC Da Nang Branch", address: "4th floor, 223 Truong Chinh, An Khe Ward, Da Nang" },
+  HCM: { name: "AIVAC Ho Chi Minh City Branch", address: "17 Bui Huy Bich, Phu Dinh Ward, Ho Chi Minh City" },
+  HY: { name: "AIVAC Hung Yen Branch", address: "Faculty of IT, Hung Yen University of Technology and Education, Pho Noi, Hung Yen" },
+};
+export function centerText(code: string | null | undefined, name: string, address: string | null, locale: string) {
+  const en = locale !== "vi" && code ? CENTER_EN[code] : undefined;
+  return { name: en?.name ?? name, address: en?.address ?? address };
 }

@@ -19,7 +19,7 @@ const RULES: Record<TranslateKind, string> = {
 - Translate each string naturally and concisely for that interface; keep the tone polite and clear.
 - Keep every placeholder in curly braces exactly as written, e.g. {n}, {total}, {level}, {msg}.
 - Keep symbols, arrows, emoji and punctuation such as "←", "→", "☆", "★", "·", "…".
-- Keep names of laws (e.g. "Decree 13/2023/ND-CP"), brands and file types unchanged.`,
+- Keep names of laws (e.g. "Law 91/2025/QH15"), brands and file types unchanged.`,
   item: `You translate questions of a high-stakes, psychometrically calibrated AI competency exam.
 - Preserve the exact meaning, difficulty and scope of each stem and option. Do not add hints, explanations or emphasis.
 - Do not make the correct answer easier to spot: keep options parallel in length, grammar and specificity, exactly as in the source.

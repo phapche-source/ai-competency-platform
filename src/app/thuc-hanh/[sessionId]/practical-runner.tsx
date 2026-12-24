@@ -46,7 +46,6 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
 
   const dirty = useRef(new Set<number>());
   const latest = useRef(work);
-  latest.current = work;
   const closedRef = useRef(closed);
   closedRef.current = closed;
 
@@ -89,6 +88,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
   declRef.current = declaration;
   useEffect(() => {
     const autoClosed = new Set<number>();
+    const flushed = new Set<number>();
     const id = setInterval(() => {
       const n = Date.now() + skew.current;
       setNow(n);
@@ -96,15 +96,19 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
       for (const s of slots) if (!closedRef.current[s.seq] && !autoClosed.has(s.seq) && due[s.seq] <= n && due[s.seq] < deadline) {
         autoClosed.add(s.seq); void closeTask(s.seq, true);
       }
+      // Last save just before each window ends, because nothing can be saved after it.
+      for (const s of slots) if (!flushed.has(s.seq) && due[s.seq] - n < 5000) { flushed.add(s.seq); void saveSeq(s.seq); }
       if (n >= deadline) { clearInterval(id); doSubmit(declRef.current); }
     }, 1000);
     const autosave = setInterval(() => void saveAll(), 20_000);
     return () => { clearInterval(id); clearInterval(autosave); };
-  }, [deadline, due, slots, saveAll, doSubmit, closeTask]);
+  }, [deadline, due, slots, saveAll, saveSeq, doSubmit, closeTask]);
 
   const update = (seq: number, patch: Partial<TaskWork>) => {
     dirty.current.add(seq);
-    setWork((w) => ({ ...w, [seq]: { ...w[seq], ...patch } }));
+    // Written now, not on the next render: a save that follows immediately must already see this change.
+    latest.current = { ...latest.current, [seq]: { ...latest.current[seq], ...patch } };
+    setWork(latest.current);
   };
 
   const saveDeclaration = async (v: boolean) => {

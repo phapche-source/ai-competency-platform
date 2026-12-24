@@ -29,7 +29,8 @@ export type ExamSession = {
   session_id: string;
   status: string;
   population: string;
-  started_at: string;
+  /** Null until the candidate passes the device test and check-in; the items are empty until then. */
+  started_at: string | null;
   deadline: string;
   submitted_at: string | null;
   test_only?: boolean;
@@ -93,7 +94,10 @@ async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
 
 export const startTheory = (population: string) =>
   call<{ session_id: string; duration_minutes: number; started_at: string; deadline: string; item_count: number }>(
-    "app_theory_start", { p_population: population });
+    "app_theory_start", { p_population: population, p_begin: false });
+
+/** Starts the clock, after the device test and check-in. Calling it again changes nothing. */
+export const beginTheory = (sessionId: string) => call<{ started_at: string; deadline: string }>("app_theory_begin", { p_session_id: sessionId });
 
 export const loadSession = (sessionId: string) =>
   call<ExamSession>("app_theory_session", { p_session_id: sessionId });

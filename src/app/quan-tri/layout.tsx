@@ -22,7 +22,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/tong-hop">{t("sum.nav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/bao-ve">{t("adm.dfNav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/thanh-toan">{t("fin.nav")}</Link>
+        <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/don-vi">{t("ops.nav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/check-in">{t("ci.nav")}</Link>
+        <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri#cam-ket">{t("dc.nav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/luu-tru-anh">{t("ret.nav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/tin-tuc">{t("news.admNav")}</Link>
         <Link className="block rounded px-2 py-1 hover:bg-white" href="/quan-tri/ngon-ngu">{t("tl.nav")}</Link>
