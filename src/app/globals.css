@@ -9,10 +9,16 @@ body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
 
-.card { @apply rounded-xl border border-slate-200 bg-white p-5 shadow-sm; }
-.btn { @apply inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50; }
+/* Page titles share one colour; titles on dark banners set their own. */
+@layer base {
+  main h1 { color: var(--navy); }
+  main .text-white h1 { color: inherit; }
+}
+
+.card { @apply rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-blue-950/5 sm:p-6; }
+.btn { @apply inline-flex items-center gap-2 rounded-lg bg-[var(--brand)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0047b3] disabled:opacity-50; }
 .btn-ghost { @apply inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium hover:bg-slate-50; }
-.input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[var(--brand)] focus:outline-none; }
+.input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm transition focus:border-[var(--brand)] focus:outline-none focus:ring-3 focus:ring-[var(--brand)]/15; }
 .tbl { @apply w-full text-left text-sm; }
 .tbl th { @apply border-b border-slate-200 px-3 py-2 font-semibold text-slate-600; }
 .tbl td { @apply border-b border-slate-100 px-3 py-2 align-top; }
@@ -30,3 +36,9 @@ html, body { overflow-x: clip; }
 .pill-white { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition border border-white/40 bg-white/5 text-white backdrop-blur hover:bg-white/15; }
 .pill-light { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition border border-[var(--blue)]/30 bg-white text-[var(--blue)] hover:bg-[var(--sky)]; }
 .lift { @apply transition duration-200 hover:-translate-y-1 hover:shadow-xl; }
+
+/* Sign-up, sign-in and password pages */
+.auth-title { @apply text-2xl font-bold tracking-tight text-[var(--navy)] sm:text-3xl; }
+.auth-label { @apply block text-sm font-medium text-slate-700; }
+.auth-input { @apply mt-1.5 px-4 py-3 text-base font-normal; }
+.auth-btn { @apply w-full justify-center py-3 text-base; }

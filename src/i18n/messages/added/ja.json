@@ -1,4 +1,8 @@
 {
+"acct.menu": "マイアカウント",
+"acct.signedInTitle": "すでにログインしています",
+"acct.signedInAs": "ログイン中のアカウント",
+"acct.switchNote": "別のアカウントを使用または作成する場合は、先にログアウトしてください。",
 "auth.badLogin": "メールアドレスまたはパスワードが正しくありません。",
 "auth.checkEmail": "メールを確認してください",
 "auth.checkEmailText": "確認メールを送信しました。メール内のリンクをクリックしてからログインしてください。",

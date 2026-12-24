@@ -1,4 +1,8 @@
 {
+"acct.menu": "Akun saya",
+"acct.signedInTitle": "Anda sudah masuk",
+"acct.signedInAs": "Masuk sebagai",
+"acct.switchNote": "Ingin menggunakan atau membuat akun lain? Keluar terlebih dahulu.",
 "auth.badLogin": "Email atau kata sandi salah.",
 "auth.checkEmail": "Periksa email Anda",
 "auth.checkEmailText": "Kami telah mengirim email konfirmasi. Klik tautan di dalamnya, lalu masuk.",

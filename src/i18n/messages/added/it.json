@@ -1,4 +1,8 @@
 {
+"acct.menu": "Il mio account",
+"acct.signedInTitle": "Hai già effettuato l'accesso",
+"acct.signedInAs": "Accesso effettuato come",
+"acct.switchNote": "Vuoi usare o creare un altro account? Esci prima.",
 "auth.badLogin": "E-mail o password errati.",
 "auth.checkEmail": "Controlla la tua e-mail",
 "auth.checkEmailText": "Ti abbiamo inviato un'e-mail di conferma. Fai clic sul link e poi accedi.",

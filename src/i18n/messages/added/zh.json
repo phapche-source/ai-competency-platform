@@ -1,4 +1,8 @@
 {
+"acct.menu": "我的账户",
+"acct.signedInTitle": "您已登录",
+"acct.signedInAs": "当前登录账户",
+"acct.switchNote": "想使用或创建其他账户？请先退出登录。",
 "auth.badLogin": "邮箱或密码错误。",
 "auth.checkEmail": "请查收邮件",
 "auth.checkEmailText": "我们已向您发送确认邮件。请点击其中的链接，然后登录。",

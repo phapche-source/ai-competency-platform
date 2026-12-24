@@ -1,4 +1,8 @@
 {
+"acct.menu": "Minha conta",
+"acct.signedInTitle": "Você já está conectado",
+"acct.signedInAs": "Conectado como",
+"acct.switchNote": "Quer usar ou criar outra conta? Saia primeiro.",
 "auth.badLogin": "E-mail ou senha incorretos.",
 "auth.checkEmail": "Verifique seu e-mail",
 "auth.checkEmailText": "Enviamos um e-mail de confirmação. Clique no link e depois entre.",

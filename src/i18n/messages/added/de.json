@@ -1,4 +1,8 @@
 {
+"acct.menu": "Mein Konto",
+"acct.signedInTitle": "Sie sind bereits angemeldet",
+"acct.signedInAs": "Angemeldet als",
+"acct.switchNote": "Möchten Sie ein anderes Konto verwenden oder erstellen? Melden Sie sich zuerst ab.",
 "auth.badLogin": "E-Mail oder Passwort ist falsch.",
 "auth.checkEmail": "Prüfen Sie Ihre E-Mails",
 "auth.checkEmailText": "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Klicken Sie auf den Link darin und melden Sie sich dann an.",

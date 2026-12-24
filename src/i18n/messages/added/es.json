@@ -1,4 +1,8 @@
 {
+"acct.menu": "Mi cuenta",
+"acct.signedInTitle": "Ya ha iniciado sesión",
+"acct.signedInAs": "Sesión iniciada como",
+"acct.switchNote": "¿Quiere usar o crear otra cuenta? Cierre sesión primero.",
 "auth.badLogin": "Correo o contraseña incorrectos.",
 "auth.checkEmail": "Revisa tu correo",
 "auth.checkEmailText": "Te hemos enviado un correo de confirmación. Haz clic en el enlace y luego inicia sesión.",
