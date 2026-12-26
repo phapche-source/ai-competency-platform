@@ -2,6 +2,7 @@ import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { verifyCredential } from "@/lib/credential/verify";
+import { DigitalVerify, findDigitalCredential } from "@/app/nang-luc-so/verify-card";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("cred.verifyTitle")}`, robots: { index: false } };
@@ -10,6 +11,8 @@ export async function generateMetadata() {
 export default async function VerifyCode({ params }: { params: Promise<{ code: string }> }) {
   const code = decodeURIComponent((await params).code).slice(0, 80);
   const { t, locale } = await getT();
+  const digital = await findDigitalCredential(code);
+  if (digital) return <DigitalVerify c={digital} />;
   const r = await verifyCredential(code, locale);
   const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "—");
   const active = r.found && /^active$/i.test(r.status ?? "");

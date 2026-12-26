@@ -4,7 +4,9 @@ import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
+import nacatVi from "./nacat.vi";
 import roomVi from "./room.vi";
+import nlsVi from "./nls.vi";
 import examOpsVi from "./exam-ops.vi";
 import liveVi from "./live.vi";
 import watchVi from "./exam-watch.vi";
@@ -17,7 +19,9 @@ const vi = {
   ...tlVi,
   ...opsVi,
   ...deskVi,
+  ...nacatVi,
   ...roomVi,
+  ...nlsVi,
   ...examOpsVi,
   ...liveVi,
   ...watchVi,

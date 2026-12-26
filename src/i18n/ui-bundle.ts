@@ -33,6 +33,8 @@ export const STAFF_SECTIONS = [
   "eo",
   "ew",
   "acad",
+  "nacat",
+  "nlm",
 ] as const;
 
 type Tree = { [k: string]: string | Tree };

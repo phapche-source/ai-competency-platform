@@ -24,6 +24,8 @@ export type ProctorMode = "theory" | "practical";
 export type ProctorOptions = {
   /** Limits approved by the exam board; anything missing keeps the value built in below. */
   rule?: WatchRule;
+  /** Time between two photos when another programme sets its own; it wins over the rule. */
+  snapshotMs?: number;
   /** False: the candidate did not agree to face analysis, so the camera only takes the periodic photo. */
   biometric?: boolean;
   /** Slow connection: smaller photos, no object model. */
@@ -140,6 +142,10 @@ export class Proctor {
   private stopped = false;
 
   constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory", private opt: ProctorOptions = {}) {}
+
+  private every() {
+    return this.opt.snapshotMs ?? Math.max(1, this.opt.rule?.snapshot_min ?? SNAPSHOT_EVERY_MS / 60_000) * 60_000;
+  }
 
   private photo() {
     return this.opt.light?.() ? captureJpeg(this.video, 320, 0.5) : captureJpeg(this.video);
@@ -336,7 +342,7 @@ export class Proctor {
         if (jpeg) this.hooks.onSnapshot("periodic", jpeg, -1);
         else this.emit("SNAPSHOT_FAILED");
         next();
-      }, Math.max(1, this.opt.rule?.snapshot_min ?? SNAPSHOT_EVERY_MS / 60_000) * 60_000 - 30_000 + Math.random() * 60_000); // every ~5 min (±30 s) for the face match against the registration photo
+      }, this.every() * (0.9 + Math.random() * 0.2)); // every ~5 min (±10%) unless the exam rule or the programme sets another interval, for the face match against the registration photo
     };
     next();
     this.stopFns.push(() => clearTimeout(t));

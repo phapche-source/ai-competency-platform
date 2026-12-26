@@ -5,10 +5,7 @@ import { getT } from "@/i18n/server";
 import { uploadSubmissionFile } from "@/lib/exam/practical";
 import { checkFile } from "@/lib/exam/file-check";
 import { examCall } from "@/lib/exam/theory";
-import { validSeq } from "@/lib/exam/validate";
-
-const MAX_FILE = 20 * 1024 * 1024;
-const TYPES = /^(application\/(pdf|zip|x-zip-compressed|msword|vnd\.openxmlformats-officedocument\.[\w.]+|vnd\.ms-excel|vnd\.ms-powerpoint)|image\/(png|jpeg|webp)|text\/(plain|csv|markdown)|video\/(mp4|webm|quicktime))$/;
+import { MAX_FILE, FILE_TYPES, validSeq } from "@/lib/exam/validate";
 
 /** One file attached to a practical task. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ sessionId: string }> }) {
@@ -21,7 +18,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ses
   const form = await req.formData().catch(() => null);
   const seq = Number(form?.get("seq"));
   const file = form?.get("file");
-  if (!validSeq(seq) || !(file instanceof File) || !file.size || file.size > MAX_FILE || !TYPES.test(file.type))
+  if (!validSeq(seq) || !(file instanceof File) || !file.size || file.size > MAX_FILE || !FILE_TYPES.test(file.type))
     return reply({ ok: false, outcome: "drop", error: t("prac.fileHint") });
   try {
     const check = checkFile(Buffer.from(await file.arrayBuffer()), file.type, file.name);

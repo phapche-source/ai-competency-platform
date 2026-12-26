@@ -9,6 +9,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_JPEG = 1_500_000;
 const KINDS: SnapshotKind[] = ["checkin", "periodic", "event"];
 
+/** Database functions that store the records; each exam programme has its own pair with the same arguments. */
+export type ProctorRpc = { snapshot: string; log: string };
+const EXAM_RPC: ProctorRpc = { snapshot: "app_proctor_snapshot", log: "app_proctor_log" };
+
 export type ProctorResult = { ok: true; id?: string; score?: number | null } | { ok: false; error: string; notReady?: boolean };
 
 function notReady(msg: string) {
@@ -24,7 +28,7 @@ async function uploadJpeg(userId: string, sessionId: string, kind: SnapshotKind,
 }
 
 /** Save a webcam photo (check-in, periodic or event evidence) for an exam session. */
-export async function recordSnapshot(form: FormData): Promise<ProctorResult> {
+export async function recordSnapshot(form: FormData, rpc: ProctorRpc = EXAM_RPC): Promise<ProctorResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "NOT_AUTHENTICATED" };
   const sessionId = String(form.get("sessionId") ?? "");
@@ -41,7 +45,7 @@ export async function recordSnapshot(form: FormData): Promise<ProctorResult> {
     ]);
     const supabase = await createUserClient();
     const browserFaces = Number.isInteger(faces) && faces >= 0 ? faces : null;
-    const { data, error } = await supabase.rpc("app_proctor_snapshot", {
+    const { data, error } = await supabase.rpc(rpc.snapshot, {
       p_session_id: sessionId, p_kind: kind, p_storage_path: path,
       p_face_count: match.faces ?? browserFaces,
       p_match_score: match.score, // Amazon Rekognition similarity 0..1; NULL = not compared
@@ -64,7 +68,7 @@ export async function recordSnapshot(form: FormData): Promise<ProctorResult> {
 }
 
 /** Record one proctoring event, optionally with a photo as evidence. */
-export async function recordEvent(form: FormData): Promise<ProctorResult> {
+export async function recordEvent(form: FormData, rpc: ProctorRpc = EXAM_RPC): Promise<ProctorResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "NOT_AUTHENTICATED" };
   const sessionId = String(form.get("sessionId") ?? "");
@@ -76,13 +80,13 @@ export async function recordEvent(form: FormData): Promise<ProctorResult> {
     if (photo instanceof Blob && photo.size && photo.size <= MAX_JPEG && photo.type === "image/jpeg") {
       const path = await uploadJpeg(user.id, sessionId, "event", photo);
       const supabase = await createUserClient();
-      await supabase.rpc("app_proctor_snapshot", {
+      await supabase.rpc(rpc.snapshot, {
         p_session_id: sessionId, p_kind: "event", p_storage_path: path, p_face_count: null, p_match_score: null, p_detail: { event: type },
       });
       detail.snapshot_path = path;
     }
     const supabase = await createUserClient();
-    const { data, error } = await supabase.rpc("app_proctor_log", {
+    const { data, error } = await supabase.rpc(rpc.log, {
       p_session_id: sessionId, p_event_type: type,
       // Practical mode downgrades allowed actions (tab switch, copy/paste) to info; never upgrades.
       p_severity: detail.severity === "info" ? "info" : PROCTOR_EVENTS[type], p_detail: detail,

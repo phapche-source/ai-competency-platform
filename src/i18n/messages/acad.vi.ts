@@ -11,6 +11,11 @@ const acadVi = {
       VERSION_OPEN: "Đang có một phiên bản chờ duyệt. Hãy duyệt hoặc từ chối bản đó trước.", BAD_CODE: "Mã chưa đúng dạng.", FRAMEWORK_NOT_FOUND: "Không tìm thấy khung.", SOURCE_REQUIRED: "Cần ghi nguồn văn bản trước khi xác nhận.", RATIONALE_REQUIRED: "Hãy ghi lý do.",
       BAD_PARAM: "Dữ liệu gửi lên chưa hợp lệ.", MISSING_REQUIRED_FIELD: "Còn ô bắt buộc chưa điền.", INVALID_TRANSITION: "Không chuyển được sang bước này.", MAPPING_APPROVED_IMMUTABLE: "Đối sánh đã duyệt nên được giữ nguyên.",
       SME_REVIEW_REQUIRED: "Cần người khác thẩm định chuyên môn trước.",
+      STEM_VI_REQUIRED: "Thiếu nội dung tiếng Việt.", OPTIONS_REQUIRED: "Còn thiếu phương án hoặc phương án đang để trống.", OPTIONS_DUPLICATE: "Có hai phương án giống nhau.", KEY_INVALID: "Đáp án chưa chọn hoặc không khớp với phương án.", BLANK_REQUIRED: "Cần dấu ___ ở chỗ trống và ít nhất một đáp án chấp nhận.",
+      HOTSPOT_REQUIRED: "Cần chọn hình và vẽ ít nhất một vùng.", CRITERIA_REQUIRED: "Cần hướng dẫn chấm và ít nhất một tiêu chí có điểm.", BAD_ITEM_TYPE: "Không có dạng câu này.", CODE_EXISTS: "Mã câu đã có trong ngân hàng.", CODE_REPEATED: "Mã câu bị lặp trong tệp.", ITEM_NOT_FOUND: "Không tìm thấy câu hỏi này.",
+      ITEM_LOCKED: "Câu đang được dùng hoặc đang thẩm định nên không sửa trực tiếp được. Hãy trả câu về bước Cần sửa trước.", ITEM_CHANGED: "Câu này vừa được người khác sửa. Hãy tải bản mới nhất rồi làm lại.", LEGAL_FLAG_OPEN: "Câu còn cảnh báo pháp lý chưa xử lý nên chưa đưa vào sử dụng được.",
+      ANCHOR_LOCKED: "Đây là câu neo, nội dung phải giữ nguyên. Hãy bỏ dấu câu neo trước khi sửa.", ANCHOR_NOT_READY: "Chỉ câu đang thử nghiệm hoặc đang sử dụng mới làm câu neo được.", MEDIA_NEEDS_ALT: "Hình, âm thanh và video cần có tệp và mô tả bằng chữ.", STIMULUS_IN_USE: "Ngữ liệu đang được câu hỏi sử dụng nên chưa ngừng dùng được.",
+      PARENT_NOT_FOUND: "Không tìm thấy câu hỏi chính.", NOTHING_TO_EXPORT: "Không có câu nào khớp bộ lọc.", EXPORT_EXPIRED: "Lượt xuất này đã hết hạn hoặc đã tải đủ số lần. Hãy gửi yêu cầu mới.",
     },
     st: {
       DRAFT: "Bản nháp", SME_REVIEW: "Thẩm định chuyên môn", LOCALIZATION_REVIEW: "Rà bản dịch", FAIRNESS_ACCESSIBILITY_REVIEW: "Rà công bằng và tiếp cận", APPROVAL: "Chờ phê duyệt", APPROVED: "Đã duyệt", SUPERSEDED: "Đã thay bằng bản mới", RETIRED: "Ngừng dùng",
@@ -87,6 +92,54 @@ const acadVi = {
       tab: "Thuật ngữ", title: "Thuật ngữ Việt và Anh", lead: "Thuật ngữ dùng chung cho câu hỏi, bản dịch và tài liệu. Sửa một thuật ngữ đã duyệt thì thuật ngữ trở về bản nháp.", cat: "Nhóm", cats: { concept: "Khái niệm", domain: "Miền năng lực", level: "Cấp độ", label: "Nhãn", legal: "Pháp luật", exam: "Thi và chấm" },
       vi: "Tiếng Việt", en: "Tiếng Anh", defVi: "Giải thích tiếng Việt", defEn: "Giải thích tiếng Anh", approve: "Duyệt thuật ngữ đã chọn", approveHint: "Bạn không chọn được thuật ngữ do chính mình vừa sửa.",
     },
+    type: {
+      mcq: "Một đáp án", multi_select: "Nhiều đáp án", true_false: "Đúng hoặc sai", ordering: "Sắp thứ tự", matching: "Ghép đôi", fill_blank: "Điền chỗ trống", hotspot: "Chọn vùng trên hình", short_response: "Trả lời ngắn", extended_response: "Trả lời dài", case_based: "Phân tích tình huống",
+      scenario_based: "Xử lý kịch bản", data_based: "Phân tích dữ liệu", code_or_artifact: "Mã lệnh hoặc sản phẩm", performance: "Thực hành", portfolio_evidence: "Hồ sơ sản phẩm", oral_response: "Trả lời miệng", situation: "Tình huống",
+    },
+    diff: { EASY: "Dễ", MEDIUM: "Vừa", HARD: "Khó", NONE: "Chưa ghi" },
+    flag: { add: "Gắn cảnh báo pháp lý", hint: "Câu có cảnh báo chưa xử lý không chuyển sang trạng thái sử dụng được.", kind: "Loại cảnh báo", clear: "Gỡ cảnh báo: {x}", how: "Đã xử lý thế nào", COPYRIGHT: "Bản quyền", PERSONAL_DATA: "Dữ liệu cá nhân", TRADEMARK: "Nhãn hiệu", LAW_OUTDATED: "Căn cứ luật đã cũ", SENSITIVE: "Nội dung nhạy cảm" },
+    bk: {
+      nav: "Công cụ ngân hàng", tab: "Tìm và sửa", title: "Tìm và sửa hàng loạt", lead: "Tìm câu theo nội dung, năng lực, dạng câu và trạng thái. Có thể chọn nhiều câu để sửa cùng lúc. Mọi thay đổi đều được ghi lại kèm lý do.", words: "Từ trong câu hỏi hoặc mã câu", type: "Dạng câu", difficulty: "Độ khó",
+      only: { anchor: "Chỉ câu neo", legal: "Chỉ câu có cảnh báo pháp lý", mine: "Chỉ câu của tôi" }, bulk: "Sửa các câu đã chọn", bulkHint: "Chọn câu ở danh sách bên dưới. Câu đang dùng hoặc câu neo chỉ đổi được một số thông tin; hệ thống báo rõ câu nào bị bỏ qua.", what: "Việc cần làm", fields: "Sửa thông tin", anchorOn: "Đánh dấu câu neo", anchorOff: "Bỏ dấu câu neo", keep: "Giữ nguyên",
+      cognitive: "Mức nhận thức", seconds: "Thời gian làm (giây)", part: "Phần thi", theory: "Lý thuyết", practical: "Thực hành", family: "Mã họ câu", stimulus: "Ngữ liệu", outcome: "Mã chuẩn đầu ra", ai: "Dùng AI khi làm bài", aiUse: { PROHIBITED: "Không được dùng", RESTRICTED: "Dùng có giới hạn", PERMITTED: "Được dùng" },
+      security: "Mức bảo mật", sec: { confidential: "Bảo mật", restricted: "Hạn chế" }, due: "Hạn rà soát", license: "Nguồn và quyền sử dụng", anchorGroup: "Tên nhóm câu neo", apply: "Áp dụng cho câu đã chọn", nothing: "Chưa chọn thông tin nào để đổi.", all: "Chọn hết trang này", anchor: "Câu neo {g}", open: "Mở câu",
+      compose: "Soạn câu", composeLead: "Soạn được 16 dạng câu. Bên phải là bản thí sinh nhìn thấy, làm thử được ngay. Câu lưu ở dạng nháp và phải qua đủ các bước thẩm định.", savedAs: "Đã lưu câu {code}.", stemVi: "Nội dung câu hỏi tiếng Việt", stemEn: "Nội dung tiếng Anh", blankHint: "Gõ ___ (ba dấu gạch dưới) ở chỗ cần điền.",
+      options: "Phương án, đánh dấu đáp án đúng", statements: "Các phát biểu và giá trị đúng sai", steps: "Các bước", order: "Thứ tự đúng", left: "Cột trái", right: "Cột phải", isKey: "Đáp án đúng {x}", pairs: "Cặp đúng", accepted: "Các đáp án chấp nhận, mỗi dòng một đáp án", image: "Hình", regionHint: "Vị trí và kích thước tính theo phần trăm của hình. X và Y là góc trên bên trái, W là rộng, H là cao.", addRegion: "Thêm vùng",
+      guide: "Hướng dẫn chấm", criteria: "Tiêu chí và điểm tối đa", criterion: "Tiêu chí", points: "Điểm tối đa", rationale: "Giải thích đáp án", remove: "Bỏ", saveDraft: "Lưu bản nháp", readOnly: "Bạn chỉ xem được câu này. Câu đang dùng hoặc đang thẩm định cần trả về bước Cần sửa trước khi sửa.",
+      preview: "Thí sinh nhìn thấy", try: "Chấm thử", isRight: "Máy chấm: đúng", isWrong: "Máy chấm: chưa đúng", true: "Đúng", false: "Sai", up: "Đưa lên: {x}", down: "Đưa xuống: {x}", choose: "Chọn", blank: "Chỗ trống", pickPoint: "Bấm vào vị trí trên hình", noImage: "Chưa chọn hình.", answer: "Câu trả lời",
+    },
+    src: {
+      tab: "Ngữ liệu", heading: "Kho ngữ liệu", lead: "Đoạn văn, bảng, hình, âm thanh và video dùng chung cho nhiều câu hỏi. Mỗi ngữ liệu cần ghi quyền sử dụng và được người khác duyệt.", empty: "Chưa có ngữ liệu nào.", kind: "Loại", title: "Tên ngữ liệu", bodyVi: "Nội dung tiếng Việt", bodyEn: "Nội dung tiếng Anh", file: "Tệp",
+      fileHint: "PNG, JPG, WEBP, MP3, M4A, WAV hoặc MP4, tối đa 20 MB.", altVi: "Mô tả bằng chữ (tiếng Việt)", altEn: "Mô tả bằng chữ (tiếng Anh)", altHint: "Dành cho thí sinh khiếm thị hoặc khiếm thính. Không nêu đáp án.", licenseHint: "Ví dụ: AIVAC tự làm, CC BY 4.0, đã mua bản quyền.",
+      used: "{n} câu đang dùng", stopAsk: "Ngừng dùng ngữ liệu này?", badType: "Tệp không đúng loại đã chọn.", tooBig: "Tệp lớn hơn 20 MB.", TEXT: "Đoạn văn", TABLE: "Bảng", IMAGE: "Hình", AUDIO: "Âm thanh", VIDEO: "Video",
+    },
+    vv: {
+      tab: "Vấn đáp", title: "Ngân hàng câu hỏi vấn đáp", lead: "Câu hỏi chính, câu hỏi đào sâu và câu hỏi hội đồng, kèm câu trả lời mong đợi và dấu hiệu cảnh báo cho giám khảo.", empty: "Chưa có câu vấn đáp nào.", kind: "Loại câu", kinds: { MAIN: "Câu chính", PROBE: "Câu đào sâu", PANEL: "Câu hội đồng" },
+      text: "Câu hỏi", textEn: "Câu hỏi tiếng Anh", intent: "Mục đích hỏi", expected: "Câu trả lời mong đợi", red: "Dấu hiệu cảnh báo", minutes: "Thời gian (phút)", min: "{n} phút", addProbe: "Thêm câu đào sâu", pickLevel: "Cấp độ khi bốc câu", pick: "Bốc ngẫu nhiên 3 câu cho {f}, L{l}", picked: "Bộ câu vừa bốc ({n} câu)", none: "Chưa có câu đã duyệt cho nhóm và cấp độ này.",
+    },
+    dp: {
+      tab: "Câu trùng", title: "Quét câu trùng", lead: "So nội dung và phương án của toàn bộ câu trong ngân hàng, tìm các cặp gần giống nhau. Người thẩm định quyết định từng cặp.", scan: "Quét ngay", limit: "Giống từ mức", scanned: "Đã so {n} câu, thấy {p} cặp gần giống, trong đó {x} cặp mới.", OPEN: "Chờ xem", DONE: "Đã quyết định", score: "Giống {n}%", decide: "Quyết định",
+      to: { NOT_DUPLICATE: "Không trùng", DUPLICATE: "Trùng, cần bỏ một câu", NEEDS_REVIEW: "Cần xem thêm" },
+    },
+    im: {
+      tab: "Nhập lô", title: "Nhập câu hỏi theo lô", lead: "Tệp được kiểm tra từng câu rồi vào danh sách chờ. Câu chỉ vào ngân hàng ở dạng nháp sau khi người khác duyệt lô.", what: "Tệp này để làm gì", kind: { NEW: "Thêm câu mới", UPDATE: "Sửa câu đang có" }, hintNew: "Nhận Excel (.xlsx), QTI 2.x hoặc 3.0 (.xml, .zip) và JSON. Tối đa 2.000 câu, 10 MB.", hintUpdate: "Dùng tệp Excel đã xuất từ trang Xuất, sửa trực tiếp rồi tải lên. Hệ thống so từng ô và cho xem trước.",
+      sample: "Tải tệp mẫu", defaults: "Dùng khi tệp không ghi nhóm, năng lực hoặc cấp độ", send: "Kiểm tra và gửi duyệt", compare: "So với ngân hàng", unreadable: "Không đọc được tệp, tệp trống hoặc có quá 2.000 câu.", tooBig: "Tệp lớn hơn 10 MB.", unsupported: "Dạng câu trong tệp này chưa hỗ trợ.", updateXlsx: "Sửa câu đang có chỉ nhận tệp Excel.", noChange: "Tệp giống hệt ngân hàng, không có gì để sửa.", nothingValid: "Không có câu nào hợp lệ để gửi.",
+      sent: "Đã gửi {n} câu chờ duyệt.", diff: "{n} câu có thay đổi, {m} câu gửi được.", sendDiff: "Gửi {n} câu chờ duyệt", batches: "Các lô đã gửi", empty: "Chưa có lô nào.", counts: "{n} câu, {m} câu lỗi", done: "Đã vào ngân hàng {n} câu, {m} câu không vào được.", see: "Xem nội dung lô", decide: "Xử lý lô", st: { PENDING: "Chờ duyệt", APPROVED: "Đã duyệt", REJECTED: "Bị từ chối", WITHDRAWN: "Đã rút" },
+    },
+    xp: {
+      tab: "Xuất", title: "Xuất câu hỏi có kiểm soát", lead: "Người khác phải duyệt trước khi tải. Tệp chỉ tải được trong 72 giờ, tối đa 3 lần, và có ghi tên người tải bên trong.", ask: "Gửi yêu cầu xuất", format: "Định dạng", keys: "Kèm đáp án và giải thích", reason: "Dùng tệp vào việc gì", withKeys: "Có đáp án", items: "{n} câu, {m} câu đang dùng trong đề", approvals: "{n}/{m} người đã duyệt", until: "hạn {at}, đã tải {n}/{m}",
+      get: "Tải tệp", decide: "Duyệt yêu cầu", st: { DRAFT: "Nháp", PENDING_APPROVAL: "Chờ duyệt", APPROVED: "Đã duyệt", EXPORTED: "Đã tải", REJECTED: "Bị từ chối", CANCELLED: "Đã hủy" },
+    },
+    lk: {
+      tab: "Câu bị lộ", title: "Xử lý câu bị lộ", lead: "Ghi nhận câu nghi bị lộ, khóa câu, xem đề và bài thi bị ảnh hưởng, rồi kết luận. Hệ thống không tự đổi điểm của thí sinh.", empty: "Chưa ghi nhận sự cố nào.", report: "Báo câu bị lộ", name: "Tên sự cố", codes: "Mã các câu", codesHint: "Cách nhau bằng dấu phẩy hoặc xuống dòng.", what: "Mô tả", source: "Thấy ở đâu", found: "Ngày phát hiện", severity: "Mức độ", sev: { HIGH: "Nghiêm trọng", MEDIUM: "Vừa", LOW: "Nhẹ" },
+      st: { OPEN: "Mới báo", CONTAINED: "Đã khóa câu", CLOSED: "Đã kết luận" }, reach: "có trong {f} đề, {s} bài thi", effect: "Xem bài thi bị ảnh hưởng", effectHint: "Điểm quy về thang 130 để so. Cột bên phải là điểm nếu bỏ các câu bị lộ. Đây là số tham khảo, không thay điểm thật.", noPaper: "Chưa có bài thi đã nộp nào chứa các câu này.", paper: "Bài thi", leaked: "Đúng ở câu bị lộ", score: "Điểm", without: "Bỏ câu bị lộ", change: "Chênh lệch", trial: "Thi thử",
+      contain: "Khóa các câu này", containHint: "Câu chuyển sang trạng thái Tạm khóa và không được rút vào đề mới.", needSecurity: "Chờ người rà soát bảo mật khóa câu.", close: "Kết luận", outcome: "Hướng xử lý", out: { KEEP_RESULTS: "Giữ nguyên kết quả", REMOVE_ITEMS: "Bỏ câu và tính lại điểm", RETEST: "Cho thi lại" }, conclusion: "Căn cứ kết luận",
+    },
+    stat: {
+      tab: "Thống kê", title: "Thống kê và mục tiêu số câu", lead: "Cơ cấu ngân hàng của từng nhóm và số câu còn thiếu so với mục tiêu.", source: "Nguồn câu", src: { MANUAL: "Soạn tay", EXCEL_IMPORT: "Nhập từ Excel", AI_ASSISTED_AUTHORING: "AI hỗ trợ soạn" }, sum: "Tổng {n} câu, {r} câu dùng được, mục tiêu {t}. Đã từng ra đề: {u}. Câu neo: {a}. Có cảnh báo pháp lý: {g}.",
+      targets: "Số câu dùng được và mục tiêu", targetsHint: "Số trước là câu đang thử nghiệm, đang sử dụng hoặc theo dõi. Ô xanh đã đủ mục tiêu, ô vàng còn thiếu.", save: "Lưu mục tiêu",
+    },
+    qu: { tab: "Quá hạn", title: "Câu chờ xử lý quá hạn", lead: "Mỗi bước có số ngày tối đa. Bấm vào tên bước để xem các câu đang chậm.", step: "Bước", waiting: "Đang chờ", late: "Quá hạn", oldest: "Lâu nhất (ngày)", allowed: "Tối đa (ngày)", list: "Câu quá hạn ({n})", waited: "đã chờ {n} ngày, tối đa {m} ngày" },
   },
 };
 export default acadVi;

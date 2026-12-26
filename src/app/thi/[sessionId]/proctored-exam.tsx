@@ -18,8 +18,8 @@ import type { CheckinIdentity } from "@/lib/candidate/profile";
 
 type Stage = "devices" | "checkin" | "resume" | "exam";
 
-async function sendRecord(sessionId: string, fd: FormData): Promise<ProctorResult> {
-  const r = await fetch(`/api/thi/${sessionId}/giam-sat`, { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
+async function sendRecord(api: string, sessionId: string, fd: FormData): Promise<ProctorResult> {
+  const r = await fetch(`${api}/${sessionId}/giam-sat`, { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
   return (await r.json()) as ProctorResult;
 }
 
@@ -82,10 +82,12 @@ export function StartClock<S>({ sessionId, begin: start, onStarted }: {
 }
 
 /** Device test, then check-in, then render children with the proctoring panel running. */
-export function Proctored({ sessionId, mode, identity, serverNow, resume = false, children }: {
+export function Proctored({ sessionId, mode, identity, serverNow, resume = false, api = "/api/thi", snapshotMs, children }: {
   sessionId: string; mode: ProctorMode; identity: CheckinIdentity; serverNow: number;
   /** The candidate checked in on this browser and the clock is running: one click takes them back. */
-  resume?: boolean; children: React.ReactNode;
+  resume?: boolean;
+  /** Where photos and events are sent, and the time between two photos, when another programme uses this room. */
+  api?: string; snapshotMs?: number; children: React.ReactNode;
 }) {
   // Decided once: the page data reloads when the clock starts, and by then the candidate has already checked in here.
   const [resumed] = useState(resume);
@@ -104,18 +106,19 @@ export function Proctored({ sessionId, mode, identity, serverNow, resume = false
   else if (stage === "devices")
     body = <div className="space-y-4"><RoomRules /><DeviceTest mode={mode} onDone={(s, report) => { setStream(s); setDevices(report); setStage("checkin"); }} /></div>;
   else if (stage === "checkin" || !stream)
-    body = <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
+    body = <CheckIn api={api} sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
   else
     body = (
       <>
-        <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
+        <ProctorPanel api={api} snapshotMs={snapshotMs} sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
         <RoomTools />
         <RoomNotices />
         <Sized>{children}</Sized>
       </>
     );
-  return <ExamClock serverNow={serverNow}><ExamRoom sessionId={sessionId} started={stage === "exam"}>{body}</ExamRoom></ExamClock>;
+  // Calls to the proctor, pauses and extra time exist for the V-THRIVE exams only; other programmes keep the plain room.
+  return <ExamClock serverNow={serverNow}>{api === "/api/thi" ? <ExamRoom sessionId={sessionId} started={stage === "exam"}>{body}</ExamRoom> : body}</ExamClock>;
 }
 
 /** The questions in the size the candidate picked. */
@@ -160,13 +163,13 @@ function useVideo(stream: MediaStream | null) {
   return ref;
 }
 
-function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone }: {
-  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; devices: DeviceReport | null; onDone: (pendingServer: boolean) => void;
+function CheckIn({ api, sessionId, mode, identity, stream, setStream, devices, onDone }: {
+  api: string; sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; devices: DeviceReport | null; onDone: (pendingServer: boolean) => void;
 }) {
   const { t } = useT();
   const room = useRoom();
   // Face analysis needs its own consent. Until the server answers nothing is analysed.
-  const bio = room?.state?.biometric;
+  const bio = room ? room.state?.biometric : true;
   const [bioPick, setBioPick] = useState<boolean | null>(null); // the tick shows at once; the analysis waits for the saved answer
   const live = useLiveness();
   const video = useVideo(stream);
@@ -228,7 +231,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
 
   const faceOk = faces === 1 && !away;
   const noAnalysis = bio === false || model === "error";
-  const canGo = identity.complete && isMe && agree && stream && (noAnalysis || (faceOk && live.finished)) && !busy;
+  const canGo = identity.complete && isMe && agree && stream && (noAnalysis || (faceOk && (!room || live.finished))) && !busy;
 
   const go = async () => {
     if (!video.current) return;
@@ -240,7 +243,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
       const fd = new FormData();
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
       fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, biometric: bio !== false, ...(noAnalysis || !live.result ? {} : { liveness: { result: live.result, tries: live.tries, provider: "browser" } }), ua: navigator.userAgent.slice(0, 160), devices }));
-      const r = await sendRecord(sessionId, fd);
+      const r = await sendRecord(api, sessionId, fd);
       if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
         tries.current += 1;
         setErr(t("proctor.mismatch", { pct: Math.round(r.score * 100), n: 3 - tries.current }));
@@ -285,7 +288,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
           <Step ok={identity.complete && isMe} label={t("proctor.step0")} />
           <Step ok={!!devices} label={t("dev.stepDone")} />
           <Step ok={!!stream} label={t("proctor.step1")} />
-          {bio !== false && <><Step ok={faceOk} label={t("proctor.step2")} /><Step ok={live.finished} label={t("live.realTitle")} /></>}
+          {bio !== false && <><Step ok={faceOk} label={t("proctor.step2")} />{room && <Step ok={live.finished} label={t("live.realTitle")} />}</>}
           <Step ok={false} label={t("proctor.step3")} />
           {mode === "theory" && <Step ok={false} label={t("proctor.step4")} />}
         </ol>
@@ -303,7 +306,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
             <div className="h-2 flex-1 rounded bg-slate-100"><div className="h-2 rounded bg-emerald-500 transition-all" style={{ width: `${Math.round(mic * 100)}%` }} /></div>
           </div>
         )}
-        {stream && bio && model === "ready" && <LivenessBox live={live} ready={faceOk} />}
+        {room && stream && bio && model === "ready" && <LivenessBox live={live} ready={faceOk} />}
         {!stream && <button type="button" className="btn w-full justify-center" onClick={enable}>{t("proctor.allowCamera")}</button>}
         {camErr && <p className="text-sm text-red-600">{t("proctor.cameraDenied")}</p>}
         {err && <p className="text-sm text-red-600">{err}</p>}
@@ -402,13 +405,13 @@ function Step({ ok, label }: { ok: boolean; label: string }) {
 
 type Toast = { id: number; type: ProctorEventType };
 
-function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: { sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean; photoAtStart: boolean }) {
+function ProctorPanel({ api, snapshotMs, sessionId, mode, stream, pendingServer, photoAtStart }: { api: string; snapshotMs?: number; sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean; photoAtStart: boolean }) {
   const { t } = useT();
   const room = useRoom();
   const live = useRef(room);
   useEffect(() => { live.current = room; }, [room]);
   const rule = room?.state ? JSON.stringify(room.state.watch) : "{}";
-  const bio = room?.state?.biometric === true; // nothing about the face is analysed before the consent is known
+  const bio = room ? room.state?.biometric === true : true; // nothing about the face is analysed before the consent is known
   const video = useVideo(stream);
   const [count, setCount] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
@@ -423,7 +426,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     try {
       while (outbox.current.length) {
         const job = outbox.current[0];
-        const r = await sendRecord(sessionId, job.fd).catch(() => null);
+        const r = await sendRecord(api, sessionId, job.fd).catch(() => null);
         if (!r) return; // no connection: keep everything and try again later
         // A record the server keeps refusing must not hold back the ones after it.
         if (!r.ok && !r.notReady && r.error !== "BAD_INPUT" && ++job.tries < 5) return;
@@ -432,7 +435,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     } finally {
       sending.current = false;
     }
-  }, [sessionId]);
+  }, [api, sessionId]);
 
   const enqueue = useCallback((fd: FormData) => {
     outbox.current.push({ fd, tries: 0 });
@@ -468,7 +471,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
       },
       onReading: setReading,
       onFullscreenLost: () => { if (mode === "theory") setFsLost(true); },
-    }, mode, { rule: JSON.parse(rule) as WatchRule, biometric: bio, light: () => !!live.current?.light, aloud: () => !!live.current?.state?.support.read_aloud });
+    }, mode, { snapshotMs, rule: JSON.parse(rule) as WatchRule, biometric: bio, light: () => !!live.current?.light, aloud: () => !!live.current?.state?.support.read_aloud });
     void p.start();
     // Back after a reload: one photo now, so the identity check has no gap.
     const first = photoAtStart ? setTimeout(async () => {
@@ -480,7 +483,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     }, 1500) : undefined;
     const retry = setInterval(() => void flush(), 10_000);
     return () => { p.stop(); clearInterval(retry); clearTimeout(first); };
-  }, [sessionId, stream, video, flush, enqueue, mode, photoAtStart, rule, bio]);
+  }, [sessionId, stream, video, flush, enqueue, mode, photoAtStart, snapshotMs, rule, bio]);
 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
