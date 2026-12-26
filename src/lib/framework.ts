@@ -18,7 +18,7 @@ export const POPULATION_CODES = ["F1", "F2", "F3", "F4", "F5", "F6"] as const;
 
 /** Reference data that rarely changes: read once a minute per set of roles, because roles decide which rows are visible. */
 export async function loadFramework() {
-  const user = await getSessionUser();
+  const user = await getSessionUser().catch(() => null);
   const who = user ? `user:${[...user.roles].sort().join(",")}` : "visitor";
   return ttlCache(`framework:${who}`, 60_000, async () => readFramework(user ? await createUserClient() : publicClient(), Boolean(user)));
 }

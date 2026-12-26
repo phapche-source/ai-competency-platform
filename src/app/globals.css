@@ -47,3 +47,7 @@ html, body { overflow-x: clip; }
 .skeleton { border-radius: 0.5rem; background: linear-gradient(90deg, #e8eef7 25%, #f4f8fd 50%, #e8eef7 75%); background-size: 200% 100%; animation: skeleton 1.4s ease-in-out infinite; }
 @keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* Exam room: only the exam on screen, so nobody leaves it by touching the menu. */
+body:has([data-exam-room]) > header, body:has([data-exam-room]) > footer { display: none; }
+body:has([data-exam-room]) > main { padding-top: 1rem; padding-bottom: 1rem; }

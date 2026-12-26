@@ -1,6 +1,7 @@
 /** Vận hành: danh sách theo đơn vị, sửa câu hỏi, khoá tài khoản, trang ký, đồng hồ thi. */
 const opsVi = {
   room: {
+    queue: "Nhiều thí sinh đang vào cùng lúc nên bạn chờ thêm một chút nhé. Đừng tải lại trang, đồng hồ chưa chạy.",
     startingClock: "Đang mở đề thi và bắt đầu tính giờ…", retry: "Thử lại",
     waiting: "Còn {n} thay đổi chưa gửi", offlineTitle: "Mất kết nối mạng.", offlineText: "Bạn cứ làm bài tiếp. Bài làm được giữ trên máy này và tự gửi lên khi có mạng lại. Đừng xóa dữ liệu trình duyệt.",
     authTitle: "Phiên đăng nhập đã hết.", authText: "Bài làm vẫn được giữ trên máy này. Hãy đăng nhập lại ở tab mới rồi quay về đây, bài sẽ tự gửi.", keptHere: "Bài làm vẫn được giữ trên máy này và sẽ được gửi lại.",

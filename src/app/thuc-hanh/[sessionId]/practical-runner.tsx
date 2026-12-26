@@ -95,7 +95,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
       const open = deadline > clock.now();
       const sent = (await Promise.all([part1.drain(open ? 12_000 : 3_000), tasks.drain(open ? 12_000 : 3_000)])).every(Boolean);
       if (!sent && open) { setErr(t("room.submitWaiting", { n: part1.size + tasks.size })); continue; }
-      const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { declaration: decl }, 30_000).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
+      const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { declaration: decl }, 60_000).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
       if (r.ok && r.next) {
         part1.clear(); tasks.clear();
         window.location.assign(r.next);
@@ -110,7 +110,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
 
   const closeTask = useCallback(async (seq: number, auto = false) => {
     if (!auto && !(await tasks.drain(12_000))) { setErr(t("room.submitWaiting", { n: tasks.size })); return; }
-    const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { seq }).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
+    const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { seq }, 60_000).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
     if (r.ok) setClosed((c) => ({ ...c, [seq]: r.at ?? "1" }));
     else if (!auto) setErr(r.error ?? t("exam.errSubmit"));
   }, [id, tasks, t]);

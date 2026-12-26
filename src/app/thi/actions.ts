@@ -8,7 +8,12 @@ import { examErrorText, getT } from "@/i18n/server";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function startAction(_prev: { error?: string } | undefined, form: FormData) {
-  const user = await getSessionUser();
+  let user;
+  try {
+    user = await getSessionUser();
+  } catch (e) {
+    return { error: await examErrorText(e, "exam.errStart") };
+  }
   if (!user) redirect("/dang-nhap?next=/thi");
   const population = String(form.get("population") ?? "");
   if (!(POPULATION_CODES as readonly string[]).includes(population)) return { error: (await getT()).t("exam.errPopulation") };

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/config";
-import { openMedia, type ProctorMode } from "@/lib/proctor/engine";
+import { loadFaceLandmarker, openMedia, type ProctorMode } from "@/lib/proctor/engine";
 
 type Status = "pending" | "ok" | "warn" | "fail";
 
@@ -63,6 +63,9 @@ export function DeviceTest({ mode, onDone }: { mode: ProctorMode; onDone: (strea
       setMediaErr(name === "NotAllowedError" ? "dev.errDenied" : name === "NotFoundError" || name === "OverconstrainedError" ? "dev.errMissing" : name === "NotReadableError" ? "dev.errBusy" : "dev.errOther");
     }
   }, []);
+
+  // Fetch the face model while the candidate tests the devices, so check-in does not wait for it.
+  useEffect(() => { void loadFaceLandmarker().catch(() => {}); }, []);
 
   // Release the devices if the candidate leaves without finishing.
   useEffect(() => () => { if (!handed.current) live.current?.getTracks().forEach((tr) => tr.stop()); }, []);
