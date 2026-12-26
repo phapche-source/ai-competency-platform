@@ -5,6 +5,7 @@ const nlsVi = {
     notRecognised: "Đây là đánh giá của AIVAC Việt Nam dựa trên khung năng lực đã ban hành. Kết quả không phải văn bằng, chứng chỉ do Bộ Giáo dục và Đào tạo cấp hoặc công nhận.",
     signIn: "Đăng nhập để tự đánh giá, vào kỳ thi hoặc xem kết quả.", events: "Kỳ đánh giá của tôi", noEvents: "Chưa có kỳ nào. Trường hoặc đơn vị sẽ đưa bạn vào danh sách bằng email bạn dùng để đăng nhập.",
     certNeeds: "Kỳ này cần ảnh chân dung, ảnh CCCD và đồng ý giám sát trong hồ sơ.", opensAt: "Mở lúc {at}", enter: "Vào làm bài",
+    verifyTitle: "Tra cứu giấy chứng nhận kết quả năng lực số", verifyValid: "Giấy chứng nhận hợp lệ", verifyCode: "Mã giấy chứng nhận", 
     diagTitle: "Tự đánh giá", diagLead: "Bài ngắn để biết mình mạnh, yếu ở đâu. Không giám sát, không cấp chứng nhận.", diagNone: "Chưa mở bài tự đánh giá.", diagStart: "Bắt đầu tự đánh giá",
     program: "Chương trình", audience: "Đối tượng", base: "Cấp học đang quản lý", pick: "Chọn", mine: "Bài làm của tôi", noSessions: "Bạn chưa làm bài nào.", seeResult: "Xem kết quả", continue: "Làm tiếp", pdf: "Tải giấy chứng nhận kết quả", revoked: "Đã thu hồi",
     vneid: "Xác thực qua VNeID", vneidOff: "Chưa kết nối VNeID. Hiện tại danh tính được đối chiếu bằng hồ sơ và ảnh CCCD.", vneidMock: "VNeID đang ở chế độ thử, chưa kết nối hệ thống thật. Kết quả thử không dùng để xác nhận danh tính.",

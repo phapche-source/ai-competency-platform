@@ -4,6 +4,7 @@ const nlsEn = {
     notRecognised: "This is an assessment by AIVAC Vietnam based on the published frameworks. The result is not a qualification or certificate issued or recognised by the Ministry of Education and Training.",
     signIn: "Sign in to check yourself, enter an assessment or see your results.", events: "My assessments", noEvents: "Nothing yet. Your school or organisation adds you to its list with the email you sign in with.",
     certNeeds: "This one needs your portrait, ID card photos and consent to supervision in your profile.", opensAt: "Opens at {at}", enter: "Enter",
+    verifyTitle: "Check a digital competency result", verifyValid: "Valid result", verifyCode: "Result code", 
     diagTitle: "Self-check", diagLead: "A short paper that shows your strong and weak areas. No supervision, no certificate.", diagNone: "No self-check is open yet.", diagStart: "Start the self-check",
     program: "Programme", audience: "Group", base: "School level you manage", pick: "Choose", mine: "My papers", noSessions: "You have not taken any paper yet.", seeResult: "See result", continue: "Continue", pdf: "Download certificate of result", revoked: "Revoked",
     vneid: "VNeID verification", vneidOff: "VNeID is not connected. Identity is checked with your profile and ID card photos.", vneidMock: "VNeID is in trial mode and not connected to the real system. A trial link does not confirm your identity.",

@@ -19,11 +19,11 @@ export async function DigitalVerify({ c }: { c: Found }) {
   const ok = c.status === "VALID";
   return (
     <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-2xl font-bold">{t("cred.verifyTitle")}</h1>
+      <h1 className="text-2xl font-bold">{t("nl.verifyTitle")}</h1>
       <div className={`card space-y-3 ${ok ? "border-emerald-300" : "border-red-300"}`}>
-        <p className={`text-lg font-semibold ${ok ? "text-emerald-700" : "text-red-700"}`}>{ok ? `✓ ${t("cred.valid")}` : t("nl.revoked")}</p>
+        <p className={`text-lg font-semibold ${ok ? "text-emerald-700" : "text-red-700"}`}>{ok ? `✓ ${t("nl.verifyValid")}` : t("nl.revoked")}</p>
         <dl className="grid grid-cols-[140px_1fr] gap-y-1 text-sm">
-          <dt className="text-slate-500">{t("cred.code")}</dt><dd className="font-mono">{c.code}</dd>
+          <dt className="text-slate-500">{t("nl.verifyCode")}</dt><dd className="font-mono">{c.code}</dd>
           <dt className="text-slate-500">{t("cred.holder")}</dt><dd>{c.holder}</dd>
           <dt className="text-slate-500">{t("nl.program")}</dt><dd>{c.program[lang]}</dd>
           <dt className="text-slate-500">{t("cred.level")}</dt><dd>{c.level.band ? `${c.level.band[lang]} · ` : ""}{c.level[lang]}</dd>

@@ -77,7 +77,7 @@ export async function digitalCertificatePdf(c: DigitalCredential, verifyUrl: str
   const heading = (vi: string, en: string) => { y -= 14; b.drawText(`${vi} / ${en}`, { x: 50, y, size: 12, font: bold, color: BRAND }); y -= 22; };
   center(b, "BÁO CÁO KẾT QUẢ NĂNG LỰC SỐ", y, bold, 17, BRAND); y -= 18;
   center(b, "DIGITAL COMPETENCY REPORT", y, reg, 11, GREY); y -= 26;
-  for (const line of [`${c.holder} · ${c.code}`, `${p.program_name.vi} / ${p.program_name.en}`, `Khung / Framework: ${p.framework}`, `Mức / Level: ${level} / ${levelEn}`]) {
+  for (const line of [`${c.holder} · ${c.code}`, `${p.program_name.vi} / ${p.program_name.en}`, `Khung / Framework: ${p.framework}`, `Mức / Level: ${level} / ${levelEn}`].flatMap((x) => wrap(x, reg, 10, 495))) {
     b.drawText(line, { x: 50, y, size: 10, font: reg }); y -= 16;
   }
   const row = (name: Text, pct: number, color = BRAND) => {

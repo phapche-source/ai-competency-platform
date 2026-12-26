@@ -100,6 +100,7 @@ async function Framework({ program }: { program: PublicProgram }) {
   const { t, locale } = await getT();
   const lang = contentLang(locale);
   const strands = [...new Map(program.topics.map((x) => [x.strand, lang === "vi" ? x.strand_vi : x.strand_en ?? x.strand_vi])).entries()];
+  const num = (n: number) => n.toLocaleString(dateLocale(locale));
   const source = (text: string | null | undefined, url: string | null | undefined) =>
     text ? (url ? <a className="text-[var(--brand)] underline" href={url} target="_blank" rel="noopener noreferrer">{text}</a> : text) : t("nl.noSource");
   return (
@@ -138,7 +139,7 @@ async function Framework({ program }: { program: PublicProgram }) {
       <div className="card space-y-2 text-sm">
         <h3 className="text-base font-semibold">{t("nl.scoringTitle")}</h3>
         <ul className="list-disc space-y-1 pl-5 text-slate-600">
-          <li>{t("nl.scoring1", { e: program.scoring.weights.EASY, m: program.scoring.weights.MEDIUM, h: program.scoring.weights.HARD })}</li>
+          <li>{t("nl.scoring1", { e: num(program.scoring.weights.EASY), m: num(program.scoring.weights.MEDIUM), h: num(program.scoring.weights.HARD) })}</li>
           <li>{t("nl.scoring2", { a: program.scoring.theory_max, b: program.scoring.practical_max, c: program.scoring.theory_max + program.scoring.practical_max })}</li>
           <li>{t("nl.scoring3", { n: program.scoring.level_pass })}</li>
           <li>{t("nl.scoring4", { list: program.scoring.gates.map((g) => {

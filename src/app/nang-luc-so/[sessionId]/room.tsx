@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ExamRunner } from "@/app/thi/[sessionId]/exam-runner";
 import { Proctored, StartClock } from "@/app/thi/[sessionId]/proctored-exam";
 import { ExamClock } from "@/components/exam-clock";
@@ -11,6 +11,7 @@ import { beginPracticalAction, beginTheoryAction } from "../actions";
 import { TaskRunner } from "./task-runner";
 
 const API = "/api/nang-luc-so";
+const never = () => () => {};
 
 /**
  * Self-check: no supervision. Progress test: leaving the page is recorded, no camera.
@@ -18,6 +19,7 @@ const API = "/api/nang-luc-so";
  */
 export function ExamRoom({ room: first, serverNow, identity, resume }: { room: Room; serverNow: number; identity: CheckinIdentity | null; resume: boolean }) {
   const [room, setRoom] = useState(first);
+  const inBrowser = useSyncExternalStore(never, () => true, () => false);
   const id = room.session_id;
   const practical = first.state === "PRACTICAL_READY" || first.state === "PRACTICAL";
   const body = room.state === "THEORY" ? <ExamRunner session={room} api={API} />
@@ -33,6 +35,8 @@ export function ExamRoom({ room: first, serverNow, identity, resume }: { room: R
       </Proctored>
     );
   const open = room.state === "THEORY" || room.state === "PRACTICAL";
+  // After a reload the paper needs the clock and the unsent answers of this browser, so the server does not draw it.
+  if (open && !inBrowser) return null;
   return (
     <ExamClock serverNow={serverNow}>
       {room.kind === "PROGRESS" && open && <LeaveWatch sessionId={id} info={practical} />}

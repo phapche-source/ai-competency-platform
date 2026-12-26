@@ -342,7 +342,7 @@ begin
   return jsonb_build_object('session_id', s.id, 'code', s.code, 'kind', s.kind, 'program', s.program, 'state', s.status, 'population', s.program || ' · ' || s.branch_code,
     'status', case when s.status in ('READY','THEORY') then lower(s.status) else 'submitted' end,
     'minutes', s.minutes, 'practical_minutes', s.practical_minutes, 'snapshot_seconds', (s.rules->>'snapshot_seconds')::int,
-    'started_at', s.started_at, 'deadline', coalesce(s.started_at, now()) + make_interval(mins => s.minutes), 'submitted_at', s.theory_submitted_at, 'test_only', false,
+    'started_at', s.started_at, 'deadline', coalesce(s.started_at, now()) + make_interval(mins => s.minutes), 'submitted_at', s.theory_submitted_at, 'test_only', null,
     'practical_started_at', s.practical_started_at, 'practical_deadline', s.practical_started_at + make_interval(mins => s.practical_minutes),
     'items', case when s.status = 'THEORY' then (select jsonb_agg(jsonb_build_object('position', si.position, 'item_id', si.item_id, 'item_type', si.frozen->>'type', 'stem', si.frozen->'stem',
         'options', (select jsonb_agg(jsonb_build_object('key', case when si.frozen->>'type' = 'true_false' then k.k else chr(64 + k.n::int) end, 'text', o->'text') order by k.n)

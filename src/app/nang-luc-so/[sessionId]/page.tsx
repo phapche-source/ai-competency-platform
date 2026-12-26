@@ -24,7 +24,9 @@ export default async function DigitalPaper({ params }: { params: Promise<{ sessi
     }
     const supervised = room.kind === "CERTIFICATION";
     const [identity, jar] = await Promise.all([supervised ? checkinIdentity() : null, cookies()]);
-    const resume = Boolean(room.started_at && jar.has(`ci_${sessionId}`));
+    // The practical part has its own check-in; only a paper whose clock runs is resumed without one.
+    const running = room.state === "PRACTICAL" || room.state === "THEORY";
+    const resume = Boolean(running && jar.has(`ci_${sessionId}`));
     return <ExamRoom key={room.state} room={room} serverNow={Date.now()} identity={identity} resume={resume} />;
   } catch (e) {
     return <p className="card text-red-700">{await nlsError(e)}</p>;
