@@ -41,7 +41,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
         <label className="min-w-0 flex-1 basis-60">{t("nlm.topics")}<select name="nl" className="input mt-1" defaultValue={q.nl ?? ""}><option value="">{t("nlm.all")}</option>{program.topics?.map((x) => <option key={x.code} value={x.code}>{program.prefix}{x.code} {x.vi}</option>)}</select></label>
         <button className="btn">{t("nlm.filter")}</button>
       </form>
-      {status && list.rows.length > 0 && <BulkMove key={`${status}${page}${list.rows[0].id}`} rows={list.rows.map(({ id, code, mine }) => ({ id, code, mine }))} status={status} canApprove={hasAnyRole(user, BANK_APPROVE)} />}
+      {status && list.rows.length > 0 && <BulkMove key={`${status}${page}`} rows={list.rows.map(({ id, code, mine }) => ({ id, code, mine }))} status={status} canApprove={hasAnyRole(user, BANK_APPROVE)} />}
       <section className="card space-y-3 text-sm">
         <h2 className="text-base font-semibold">{t("nlm.itemsN", { n: list.total })}</h2>
         {!list.total && <p className="text-slate-500">{t("nlm.empty")}</p>}

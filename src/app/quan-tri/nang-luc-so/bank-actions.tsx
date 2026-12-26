@@ -13,9 +13,9 @@ export function MoveForm({ kind, ids, status, mine, canApprove }: { kind: "item"
   const { t } = useT();
   const steps = NEXT[status].filter((s) => (["ACTIVE", "REJECTED", "RETIRED"].includes(s) ? canApprove : true) && !(s === "ACTIVE" && mine));
   const [to, setTo] = useState("");
-  if (!steps.length || !ids.length) return null;
+  if (!steps.length) return null;
   return (
-    <ActionForm action={bankStatusAction} submit={t("desk.save")} ghost disabled={!to} className="flex flex-wrap items-center gap-2 text-sm">
+    <ActionForm action={bankStatusAction} submit={t("desk.save")} ghost disabled={!to || !ids.length} className="flex flex-wrap items-center gap-2 text-sm">
       <input type="hidden" name="kind" value={kind} />
       {ids.map((id) => <input key={id} type="hidden" name="id" value={id} />)}
       <select name="to" required aria-label={t("nlm.status")} className="input !w-auto" value={to} onChange={(e) => setTo(e.target.value)}>
@@ -34,7 +34,7 @@ export function BulkMove({ rows, status, canApprove }: { rows: { id: string; cod
   const picked = rows.filter((r) => on.includes(r.id));
   return (
     <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-sm">
-      <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={on.length === rows.length} onChange={(e) => setOn(e.target.checked ? rows.map((r) => r.id) : [])} />{t("nlm.pickAll")}</label>
+      <label className="flex items-center gap-2 font-medium"><input type="checkbox" checked={picked.length === rows.length} onChange={(e) => setOn(e.target.checked ? rows.map((r) => r.id) : [])} />{t("nlm.pickAll")}</label>
       <div className="flex flex-wrap gap-x-4 gap-y-1">{rows.map((r) => (
         <label key={r.id} className="flex items-center gap-1.5 font-mono text-xs"><input type="checkbox" checked={on.includes(r.id)} onChange={(e) => setOn((x) => (e.target.checked ? [...x, r.id] : x.filter((y) => y !== r.id)))} />{r.code}</label>
       ))}</div>
