@@ -127,9 +127,26 @@ function details(m: DueEmail): [string, string, boolean][] {
   return out;
 }
 
-export function renderLifecycle(m: DueEmail): Rendered {
+/** Wording that staff saved (Hệ thống > Lời thư). Empty fields keep the wording in this file. */
+export type EmailCopy = { kind: string; locale: string; subject: string | null; lead: string | null; notes: string[] | null; button: string | null };
+
+function withSaved(m: DueEmail, c: Copy, saved?: EmailCopy[]): Copy {
+  const s = saved?.find((x) => x.kind === m.kind && x.locale === m.locale);
+  if (!s) return c;
+  const values: Record<string, string> = { name: m.batch?.org_name ?? m.name, code: m.booking?.candidate_code ?? "", batch: m.batch?.batch_code ?? "", credential: m.credential_code ?? "" };
+  const fill = (x: string) => x.replace(/\{(name|code|batch|credential)\}/g, (_, k: string) => values[k]);
+  return { ...c, subject: s.subject ? fill(s.subject).replace(/[\r\n]+/g, " ") : c.subject, lead: s.lead ? fill(s.lead) : c.lead, notes: s.notes?.map(fill) ?? c.notes, button: s.button ? fill(s.button) : c.button };
+}
+
+/** The wording in this file, with placeholders, as the starting text of the editor. */
+export const builtInCopy = (kind: LifecycleKind, locale: "vi" | "en") => {
+  const c = copyFor({ id: "", kind, to: "", name: "{name}", locale, booking: { candidate_code: "{code}", booking_code: "" } as BookingCard, batch: { batch_code: "{batch}", org_name: "{name}" } as PartnerBatch, credential_code: "{credential}" });
+  return { subject: c.subject, lead: c.lead, notes: c.notes?.filter((n) => !n.includes("/xac-minh/")) ?? [], button: c.button };
+};
+
+export function renderLifecycle(m: DueEmail, saved?: EmailCopy[]): Rendered {
   const vi = m.locale === "vi";
-  const c = copyFor(m);
+  const c = withSaved(m, copyFor(m), saved);
   const d = details(m);
   const partner = m.kind.startsWith("PARTNER_");
   const hello = partner ? (vi ? `Kính gửi ${m.batch?.org_name ?? m.name},` : `Dear ${m.batch?.org_name ?? m.name},`) : vi ? `Chào ${m.name},` : `Dear ${m.name},`;
@@ -147,6 +164,6 @@ ${c.notes?.length ? `<ul style="padding-left:20px;margin:12px 0">${c.notes.map((
   return { subject: c.subject, html, text };
 }
 
-export async function sendLifecycle(m: DueEmail): Promise<SendResult> {
-  return sendEmail({ to: m.to, ...renderLifecycle(m), idempotencyKey: `lifecycle-${m.id}` });
+export async function sendLifecycle(m: DueEmail, saved?: EmailCopy[]): Promise<SendResult> {
+  return sendEmail({ to: m.to, ...renderLifecycle(m, saved), idempotencyKey: `lifecycle-${m.id}` });
 }

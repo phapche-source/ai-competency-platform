@@ -39,6 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             account={user ? {
               email: user.email ?? "",
               menuLabel: t("acct.menu"), signedInLabel: t("acct.signedInAs"), logoutLabel: t("nav.logout"), logout: signOut,
+              bell: { href: "/thong-bao", label: t("nt.nav"), count: user.unread ?? 0 },
               items: [
                 { href: "/ho-so", label: t("profile.nav") },
                 { href: "/ket-qua", label: t("nav.results") },

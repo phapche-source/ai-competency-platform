@@ -1,7 +1,7 @@
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
 import { emailEnabled } from "./resend";
-import { LIFECYCLE_KINDS, sendLifecycle, type DueEmail } from "./lifecycle-emails";
+import { LIFECYCLE_KINDS, sendLifecycle, type DueEmail, type EmailCopy } from "./lifecycle-emails";
 
 /**
  * Sends the emails that are due now. app_email_due claims rows in the database, so two servers
@@ -17,10 +17,12 @@ export async function runLifecycleEmails(limit = 40): Promise<{ claimed: number;
   const { data, error } = await db.rpc("app_email_due", { p_secret: secret, p_limit: limit });
   if (error) throw new Error(error.message);
   const due = (data as DueEmail[] | null) ?? [];
+  // Without the saved wording an email still goes out, in the wording of the code.
+  const saved = due.length ? ((await db.rpc("app_email_copies", { p_secret: secret })).data as EmailCopy[] | null) ?? undefined : undefined;
   let sent = 0;
   for (const m of due) {
     const r = LIFECYCLE_KINDS.includes(m.kind)
-      ? await sendLifecycle(m).catch((e) => ({ status: "FAILED" as const, id: null, error: String(e) }))
+      ? await sendLifecycle(m, saved).catch((e) => ({ status: "FAILED" as const, id: null, error: String(e) }))
       : { status: "FAILED" as const, id: null, error: "UNKNOWN_KIND" };
     if (r.status === "SENT") sent++;
     const done = await db.rpc("app_email_done", { p_secret: secret, p_id: m.id, p_status: r.status === "SENT" ? "SENT" : "FAILED", p_message_id: r.id, p_error: r.error });

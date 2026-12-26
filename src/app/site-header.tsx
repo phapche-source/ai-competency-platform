@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 type Item = { href: string; label: string; strong?: boolean };
-type Account = { email: string; items: Item[]; menuLabel: string; signedInLabel: string; logoutLabel: string; logout: () => Promise<void> };
+type Account = { email: string; bell: { href: string; label: string; count: number }; items: Item[]; menuLabel: string; signedInLabel: string; logoutLabel: string; logout: () => Promise<void> };
 
 /** AIVAC wordmark with the slogan as live text (the old image had a typo in the slogan). */
 export function Logo({ size = "md" }: { size?: "md" | "lg" }) {
@@ -53,6 +53,12 @@ export function SiteHeader({ items, account, login, cta, lang, menuLabel }: {
             <Link href={login.href} className="hidden whitespace-nowrap rounded-full px-3 py-2 font-medium text-white/90 transition hover:bg-white/10 hover:text-white xl:block">{login.label}</Link>
           )}
           <Link href={cta.href} className="truncate rounded-full bg-white px-3 py-2 text-[13px] font-semibold sm:px-4 sm:text-sm text-[var(--blue)] transition hover:bg-[var(--sky)]">{cta.label}</Link>
+          {account && (
+            <Link href={account.bell.href} aria-label={account.bell.count ? `${account.bell.label} (${account.bell.count})` : account.bell.label} className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:bg-white/10">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20h4" /></svg>
+              {account.bell.count > 0 && <span className="absolute right-0.5 top-0.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4">{account.bell.count > 99 ? "99+" : account.bell.count}</span>}
+            </Link>
+          )}
           {account && <div className="hidden xl:block"><AccountMenu account={account} path={path} /></div>}
           <button type="button" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition hover:bg-white/10 xl:hidden"
             aria-label={menuLabel} aria-expanded={open} onClick={() => setOpen(!open)}>

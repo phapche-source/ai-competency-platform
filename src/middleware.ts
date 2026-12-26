@@ -1,6 +1,20 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+type Block = { path: string; status: "MAINTENANCE" | "OFF" };
+let blocks: { at: number; list: Block[] } = { at: 0, list: [] };
+
+/** Parts of the site that staff switched off (Hệ thống > Bật tắt), asked again every 20 seconds. If the question fails, the last answer stands. */
+async function closedParts(url: string, key: string): Promise<Block[]> {
+  if (Date.now() - blocks.at < 20_000) return blocks.list;
+  blocks = { ...blocks, at: Date.now() }; // one request asks, the others go on with the last answer
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/app_module_blocks`, { method: "POST", headers: { apikey: key, "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(1500), cache: "no-store" });
+    if (r.ok) blocks = { at: Date.now(), list: (await r.json()) as Block[] };
+  } catch { /* keep the last answer */ }
+  return blocks.list;
+}
+
 export async function middleware(request: NextRequest) {
   // Server components cannot see the address; redirects back after the second sign-in step need it.
   request.headers.set("x-path", request.nextUrl.pathname);
@@ -8,6 +22,16 @@ export async function middleware(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
+
+  const path = request.nextUrl.pathname;
+  const closed = (await closedParts(url, key)).find((b) => path === b.path || path.startsWith(`${b.path}/`));
+  if (closed) {
+    if (path.startsWith("/api/")) return NextResponse.json({ error: closed.status }, { status: 503, headers: { "retry-after": "600" } });
+    const page = request.nextUrl.clone();
+    page.pathname = "/tam-dung";
+    page.search = `?p=${encodeURIComponent(closed.path)}`;
+    return NextResponse.rewrite(page, { request, status: 503, headers: { "retry-after": "600" } });
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {

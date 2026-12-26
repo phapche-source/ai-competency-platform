@@ -12,6 +12,7 @@ import { TASK_VIEW } from "./nhiem-vu/shared";
 import { SECURITY_VIEW } from "./bao-mat/shared";
 import { DATA_VIEW } from "./du-lieu/shared";
 import { setSections } from "./sections";
+import { SYSTEM_VIEW } from "./he-thong/shared";
 import { API_VIEW } from "./tich-hop/shared";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
 
@@ -48,6 +49,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/bao-mat", label: "sx.navSecurity", roles: SECURITY_VIEW },
   { href: "/quan-tri/du-lieu", label: "sx.navData", roles: DATA_VIEW },
   { href: "/quan-tri/tich-hop", label: "ig.nav", roles: API_VIEW },
+  { href: "/quan-tri/he-thong", label: "sy.nav", roles: SYSTEM_VIEW },
   { href: "/quan-tri/bao-su-co", label: "sx.icReport", roles: STAFF_ROLES },
   { href: "/quan-tri/nhat-ky", label: "lg.nav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "DPO"] },
 ];

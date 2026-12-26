@@ -7,8 +7,8 @@ import { createUserClient } from "@/lib/supabase/server";
 
 /** "challenge": two-step sign-in is on and the code was not entered yet. "setup": it is required and not set up yet. */
 export type MfaState = "ok" | "challenge" | "setup";
-export type SessionUser = { id: string; email: string | null; roles: string[]; mfa: MfaState; staff: boolean; denied?: [string, string][] };
-type SessionInfo = { roles: string[]; staff: boolean; mfa: MfaState; scoped?: string[]; denied?: [string, string][] };
+export type SessionUser = { id: string; email: string | null; roles: string[]; mfa: MfaState; staff: boolean; denied?: [string, string][]; unread?: number };
+type SessionInfo = { roles: string[]; staff: boolean; mfa: MfaState; scoped?: string[]; denied?: [string, string][]; unread?: number };
 
 /** Staff roles allowed into the admin area (quản trị). */
 export const STAFF_ROLES = [
@@ -53,7 +53,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (info) {
     const path = (await headers()).get("x-path") ?? "";
     const roles = info.roles.filter((r) => !isDenied(info.denied, path, r));
-    return { id: data.user.id, email: data.user.email ?? null, roles: [...roles, ...(info.scoped ?? [])], mfa: info.mfa, staff: info.staff, denied: info.denied };
+    return { id: data.user.id, email: data.user.email ?? null, roles: [...roles, ...(info.scoped ?? [])], mfa: info.mfa, staff: info.staff, denied: info.denied, unread: info.unread };
   }
 
   // The database has no app_session_info yet (or it failed): app_my_roles(), then has_any_role() per code (same rule).
