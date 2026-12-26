@@ -74,7 +74,7 @@ export function Proctored({ sessionId, mode, identity, serverNow, resume = false
     body = (
       <>
         <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
-        {children}
+        <div data-exam-room className="pb-28 lg:pb-0">{children}</div>
       </>
     );
   return <ExamClock serverNow={serverNow}>{body}</ExamClock>;
@@ -378,7 +378,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
     <>
-      <div className="fixed bottom-3 right-3 z-30 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+      <div className="fixed bottom-3 right-3 z-30 w-28 sm:w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
         <video ref={video} muted playsInline className="aspect-[4/3] w-full -scale-x-100 bg-slate-900 object-cover" />
         <div className="flex items-center justify-between px-2 py-1 text-[11px]">
           <span className="flex items-center gap-1"><span className={`h-2 w-2 rounded-full ${ok ? "bg-emerald-500" : "bg-amber-500"}`} />{t("proctor.monitoring")}</span>

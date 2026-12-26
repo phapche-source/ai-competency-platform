@@ -1,6 +1,7 @@
 import { BANK_EDITORS, CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
+import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
 import { ROLE_ADMINS } from "@/lib/roles";
 import { AdminNav } from "./admin-nav";
@@ -47,7 +48,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <Messages sections="all">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <AdminNav title={t("admin.section")} items={items} />
-      <div>{children}</div>
+      <div><PageErrorBoundary>{children}</PageErrorBoundary></div>
     </div>
     </Messages>
   );

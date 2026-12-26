@@ -96,7 +96,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
       // After the deadline the server accepts no more answers, so there is no point in waiting for them.
       const sent = await box.drain(deadline > clock.now() ? 12_000 : 3_000);
       if (!sent && deadline > clock.now()) { setSubmitErr(t("room.submitWaiting", { n: box.size })); continue; }
-      const r = await postJson<SubmitReply>(`/api/thi/${id}/nop`, {}).catch((): SubmitReply => ({ ok: false, error: t("room.submitOffline") }));
+      const r = await postJson<SubmitReply>(`/api/thi/${id}/nop`, {}, 60_000).catch((): SubmitReply => ({ ok: false, error: t("room.submitOffline") }));
       if (r.ok && r.next) {
         box.clear();
         try { sessionStorage.removeItem(posKey(id)); } catch { /* storage blocked */ }
@@ -248,7 +248,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
           <p className="text-xs text-slate-400">{t("exam.shortcuts")}</p>
         </article>
 
-        <nav className="card h-fit" aria-label={t("exam.listAria")}>
+        <nav className="card h-fit lg:sticky lg:top-24 lg:max-h-[calc(100vh-19rem)] lg:overflow-y-auto" aria-label={t("exam.listAria")}>
           <p className="mb-2 text-sm font-semibold">{t("exam.list")}</p>
           <div className="grid grid-cols-8 gap-1 lg:grid-cols-6">
             {items.map((it, i) => (

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createUserClient } from "@/lib/supabase/server";
 
 export type SessionUser = { id: string; email: string | null; roles: string[] };
@@ -27,7 +28,9 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Visitors have no session cookie: skip both calls.
   const { data: local } = await supabase.auth.getSession();
   if (!local.session) return null;
-  const [{ data }, mine] = await Promise.all([supabase.auth.getUser(), supabase.rpc("app_my_roles")]);
+  const [{ data, error }, mine] = await Promise.all([supabase.auth.getUser(), supabase.rpc("app_my_roles")]);
+  // The auth server could not be asked: that is a fault to retry, not a visitor to send to the sign-in page.
+  if (error && isAuthRetryableFetchError(error)) throw error;
   if (!data.user) return null;
 
   // Preferred: one call to app_my_roles(). Fallback: has_any_role() per code (same rule: ACTIVE, in effect, GLOBAL).

@@ -6,6 +6,7 @@ import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
+import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -48,7 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             cta={{ href: "/dang-ky-thi", label: t("book.nav") }}
             lang={<LangSwitch locale={locale} label={t("nav.language")} />}
           />
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <main className="mx-auto max-w-6xl px-4 py-8"><PageErrorBoundary>{children}</PageErrorBoundary></main>
           <footer className="mt-16 bg-[var(--ink)] text-white/70">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-3">

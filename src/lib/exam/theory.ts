@@ -1,5 +1,6 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
+import { inTurn } from "@/lib/gate";
 import type { ItemTranslation } from "./translations";
 
 /**
@@ -85,16 +86,26 @@ export class ExamError extends Error {
   }
 }
 
-async function call<T>(fn: string, args: Record<string, unknown>): Promise<T> {
+/** The database had no free connection, or cancelled the call to protect itself: nothing was changed. */
+const overloaded = (e: { code?: string; message: string }) => /^(PGRST00[0-3]|57014|55P03|53300|40P01)$/.test(e.code ?? "") || /fetch failed/i.test(e.message);
+
+/** Calls an exam function; when the database is too busy it waits a moment and asks again. */
+export async function examCall<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   const supabase = await createUserClient();
-  const { data, error } = await supabase.rpc(fn, args);
+  let { data, error } = await supabase.rpc(fn, args);
+  for (let n = 0; error && overloaded(error) && n < 2; n++) {
+    await new Promise((r) => setTimeout(r, 400 * (n + 1) + Math.random() * 600));
+    ({ data, error } = await supabase.rpc(fn, args));
+  }
   if (error) throw new ExamError(classify(error.message), error.message);
   return data as T;
 }
 
+const call = examCall;
+
 export const startTheory = (population: string) =>
-  call<{ session_id: string; duration_minutes: number; started_at: string; deadline: string; item_count: number }>(
-    "app_theory_start", { p_population: population, p_begin: false });
+  inTurn("start", 4, () => call<{ session_id: string; duration_minutes: number; started_at: string; deadline: string; item_count: number }>(
+    "app_theory_start", { p_population: population, p_begin: false }));
 
 /** Starts the clock, after the device test and check-in. Calling it again changes nothing. */
 export const beginTheory = (sessionId: string) => call<{ started_at: string; deadline: string }>("app_theory_begin", { p_session_id: sessionId });
@@ -106,6 +117,6 @@ export const saveAnswer = (sessionId: string, itemId: string, answer: ExamAnswer
   call<null>("app_theory_save", { p_session_id: sessionId, p_item_id: itemId, p_answer: answer, p_flagged: flagged });
 
 export const submitTheory = (sessionId: string) =>
-  call<TheoryResult>("app_theory_submit", { p_session_id: sessionId });
+  inTurn("submit", 4, () => call<TheoryResult>("app_theory_submit", { p_session_id: sessionId }));
 
 export const myTheoryResults = () => call<TheoryResult[]>("app_my_theory_results", {});

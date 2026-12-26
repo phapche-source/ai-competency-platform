@@ -2,6 +2,7 @@ import type opsVi from "./ops.vi";
 
 const opsEn: typeof opsVi = {
   room: {
+    queue: "Many candidates are entering at the same time, so please wait a little. Do not reload the page. The clock has not started.",
     startingClock: "Opening the exam and starting the clock…", retry: "Try again",
     waiting: "{n} changes not sent yet", offlineTitle: "No internet connection.", offlineText: "Keep working. Your answers are kept on this computer and sent automatically when the connection returns. Do not clear your browser data.",
     authTitle: "Your sign-in has expired.", authText: "Your answers are kept on this computer. Sign in again in a new tab, then come back here and they will be sent automatically.", keptHere: "Your work is kept on this computer and will be sent again.",
