@@ -13,6 +13,7 @@ export async function register() {
   await startLifecycleEmails();
   await startAuditSeal();
   await startRetention();
+  await startOutbound();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;
   const { runNewsIngest } = await import("@/lib/news/ingest");
   const tick = async () => {
@@ -82,4 +83,16 @@ async function startRetention() {
   const tick = () => runRetention().catch((e) => console.error("[retention] failed:", e));
   setTimeout(tick, 10 * 60_000);
   setInterval(tick, 24 * 60 * 60_000);
+}
+
+/** Webhooks and learning records for outside systems, every minute. Nothing waits unless someone set one up (Tích hợp). */
+async function startOutbound() {
+  if ((process.env.EMAIL_WORKER_SECRET ?? "").length < 24) return;
+  // This check around the import keeps Node-only modules out of the copy of this file built for the edge runtime.
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { sendOutbound } = await import("@/lib/jobs/outbound");
+    const tick = () => sendOutbound().catch((e) => console.error("[outbound] failed:", e));
+    setTimeout(tick, 45_000);
+    setInterval(tick, 60_000);
+  }
 }

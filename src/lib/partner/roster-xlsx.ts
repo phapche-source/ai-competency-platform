@@ -84,11 +84,14 @@ export async function parseRoster(data: ArrayBuffer): Promise<{ rows: RosterRow[
   return { rows, missing: [] };
 }
 
-export async function rosterTemplate(): Promise<ArrayBuffer> {
+export const rosterTemplate = () => rosterWorkbook([["Nguyễn Văn Mẫu", "thisinh.mau@example.com", "0901234567", "15/09/2010", "Có", "Nguyễn Văn Cha", "0907654321"]]);
+
+/** The registration file with these rows, one cell per column of ROSTER_HEADERS. */
+export async function rosterWorkbook(rows: string[][]): Promise<ArrayBuffer> {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Danh sách thí sinh");
   ws.addRow(Object.values(ROSTER_HEADERS));
-  ws.addRow(["Nguyễn Văn Mẫu", "thisinh.mau@example.com", "0901234567", "15/09/2010", "Có", "Nguyễn Văn Cha", "0907654321"]);
+  ws.addRows(rows);
   ws.getRow(1).font = { bold: true };
   ws.columns.forEach((c) => { c.width = 26; });
   // Kept as text so Excel neither drops a leading 0 nor swaps day and month.
