@@ -33,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             items={[
               { href: "/khung", label: t("nav.framework") },
               { href: "/khung-quoc-te", label: t("site.navIntl") },
+              { href: "/nacat", label: t("nacat.nav") },
               { href: "/tin-tuc", label: t("site.navNews") },
               { href: "/thi", label: t("nav.theory") },
               ...(user ? [{ href: "/thuc-hanh", label: t("prac.nav") }] : []),
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="font-semibold text-white">{t("site.footExplore")}</p>
                 <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
                 <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
+                <Link href="/nacat" className="block hover:text-white">{t("nacat.nav")}</Link>
                 <Link href="/nang-luc-so" className="block hover:text-white">{t("nl.title")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
               </div>

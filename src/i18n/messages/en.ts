@@ -5,6 +5,7 @@ import siteEn from "./site.en";
 import tlEn from "./tl.en";
 import opsEn from "./ops.en";
 import deskEn from "./desk.en";
+import nacatEn from "./nacat.en";
 import roomEn from "./room.en";
 import nlsEn from "./nls.en";
 import examOpsEn from "./exam-ops.en";
@@ -19,6 +20,7 @@ const en: Shape<typeof vi> = {
   ...tlEn,
   ...opsEn,
   ...deskEn,
+  ...nacatEn,
   ...roomEn,
   ...nlsEn,
   ...examOpsEn,
