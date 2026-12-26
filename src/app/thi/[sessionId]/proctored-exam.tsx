@@ -14,8 +14,8 @@ import type { CheckinIdentity } from "@/lib/candidate/profile";
 
 type Stage = "devices" | "checkin" | "resume" | "exam";
 
-async function sendRecord(sessionId: string, fd: FormData): Promise<ProctorResult> {
-  const r = await fetch(`/api/thi/${sessionId}/giam-sat`, { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
+async function sendRecord(api: string, sessionId: string, fd: FormData): Promise<ProctorResult> {
+  const r = await fetch(`${api}/${sessionId}/giam-sat`, { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
   return (await r.json()) as ProctorResult;
 }
 
@@ -56,10 +56,12 @@ export function StartClock<S>({ sessionId, begin: start, onStarted }: {
 }
 
 /** Device test, then check-in, then render children with the proctoring panel running. */
-export function Proctored({ sessionId, mode, identity, serverNow, resume = false, children }: {
+export function Proctored({ sessionId, mode, identity, serverNow, resume = false, api = "/api/thi", snapshotMs, children }: {
   sessionId: string; mode: ProctorMode; identity: CheckinIdentity; serverNow: number;
   /** The candidate checked in on this browser and the clock is running: one click takes them back. */
-  resume?: boolean; children: React.ReactNode;
+  resume?: boolean;
+  /** Where photos and events are sent, and the time between two photos, when another programme uses this room. */
+  api?: string; snapshotMs?: number; children: React.ReactNode;
 }) {
   // Decided once: the page data reloads when the clock starts, and by then the candidate has already checked in here.
   const [resumed] = useState(resume);
@@ -78,12 +80,12 @@ export function Proctored({ sessionId, mode, identity, serverNow, resume = false
   else if (stage === "devices")
     body = <DeviceTest mode={mode} onDone={(s, report) => { setStream(s); setDevices(report); setStage("checkin"); }} />;
   else if (stage === "checkin" || !stream)
-    body = <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
+    body = <CheckIn api={api} sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
   else
     body = (
       <>
-        <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
+        <ProctorPanel api={api} snapshotMs={snapshotMs} sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
         <div data-exam-room className="pb-28 lg:pb-0">{children}</div>
       </>
     );
@@ -126,8 +128,8 @@ function useVideo(stream: MediaStream | null) {
   return ref;
 }
 
-function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone }: {
-  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; devices: DeviceReport | null; onDone: (pendingServer: boolean) => void;
+function CheckIn({ api, sessionId, mode, identity, stream, setStream, devices, onDone }: {
+  api: string; sessionId: string; mode: ProctorMode; identity: CheckinIdentity; stream: MediaStream | null; setStream: (s: MediaStream) => void; devices: DeviceReport | null; onDone: (pendingServer: boolean) => void;
 }) {
   const { t } = useT();
   const video = useVideo(stream);
@@ -199,7 +201,7 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
       const fd = new FormData();
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
       fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, ua: navigator.userAgent.slice(0, 160), devices }));
-      const r = await sendRecord(sessionId, fd);
+      const r = await sendRecord(api, sessionId, fd);
       if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
         tries.current += 1;
         setErr(t("proctor.mismatch", { pct: Math.round(r.score * 100), n: 3 - tries.current }));
@@ -310,7 +312,7 @@ function Step({ ok, label }: { ok: boolean; label: string }) {
 
 type Toast = { id: number; type: ProctorEventType };
 
-function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: { sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean; photoAtStart: boolean }) {
+function ProctorPanel({ api, snapshotMs, sessionId, mode, stream, pendingServer, photoAtStart }: { api: string; snapshotMs?: number; sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean; photoAtStart: boolean }) {
   const { t } = useT();
   const video = useVideo(stream);
   const [count, setCount] = useState(0);
@@ -326,7 +328,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     try {
       while (outbox.current.length) {
         const job = outbox.current[0];
-        const r = await sendRecord(sessionId, job.fd).catch(() => null);
+        const r = await sendRecord(api, sessionId, job.fd).catch(() => null);
         if (!r) return; // no connection: keep everything and try again later
         // A record the server keeps refusing must not hold back the ones after it.
         if (!r.ok && !r.notReady && r.error !== "BAD_INPUT" && ++job.tries < 5) return;
@@ -335,7 +337,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     } finally {
       sending.current = false;
     }
-  }, [sessionId]);
+  }, [api, sessionId]);
 
   const enqueue = useCallback((fd: FormData) => {
     outbox.current.push({ fd, tries: 0 });
@@ -371,7 +373,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
       },
       onReading: setReading,
       onFullscreenLost: () => { if (mode === "theory") setFsLost(true); },
-    }, mode);
+    }, mode, snapshotMs);
     void p.start();
     // Back after a reload: one photo now, so the identity check has no gap.
     const first = photoAtStart ? setTimeout(async () => {
@@ -383,7 +385,7 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
     }, 1500) : undefined;
     const retry = setInterval(() => void flush(), 10_000);
     return () => { p.stop(); clearInterval(retry); clearTimeout(first); };
-  }, [sessionId, stream, video, flush, enqueue, mode, photoAtStart]);
+  }, [sessionId, stream, video, flush, enqueue, mode, photoAtStart, snapshotMs]);
 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
