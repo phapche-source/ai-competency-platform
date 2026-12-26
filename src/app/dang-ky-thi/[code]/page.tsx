@@ -73,7 +73,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
       </section>
 
-      {waiting && (
+      {waiting && !b.transfer_reference && (
+        <section className="card space-y-2 text-sm"><h2 className="font-semibold">{t("book.payTitle")}</h2><p>{t("pt.payBySchool")}</p><Row k={t("book.holdUntil")} v={holdUntil} /></section>
+      )}
+      {waiting && b.transfer_reference && (
         <section className="card space-y-4">
           <h2 className="font-semibold">{t("book.payTitle")}</h2>
           <div className="grid gap-6 sm:grid-cols-[auto_1fr]">

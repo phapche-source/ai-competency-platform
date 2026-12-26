@@ -70,6 +70,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div className="space-y-2 text-sm">
                 <p className="font-semibold text-white">{t("site.footCandidates")}</p>
                 <Link href="/dang-ky-thi" className="block hover:text-white">{t("book.nav")}</Link>
+                <Link href="/thong-tin-thi" className="block hover:text-white">{t("pub.nav")}</Link>
+                <Link href="/lich-thi" className="block hover:text-white">{t("pub.schedule")}</Link>
+                <Link href="/cau-hoi-thuong-gap" className="block hover:text-white">{t("pub.faq")}</Link>
                 <Link href="/thi" className="block hover:text-white">{t("nav.theory")}</Link>
                 <Link href="/hoc-tap" className="block hover:text-white">{t("ln.nav")}</Link>
                 <Link href="/xac-minh" className="block hover:text-white">{t("cred.verifyNav")}</Link>

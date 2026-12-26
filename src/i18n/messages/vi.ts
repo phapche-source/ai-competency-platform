@@ -6,6 +6,7 @@ import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
 import learnVi from "./learn.vi";
 import reportVi from "./report.vi";
+import publicVi from "./public.vi";
 import partnerVi from "./partner.vi";
 
 const vi = {
@@ -18,6 +19,7 @@ const vi = {
   ...partnerVi,
   ...learnVi,
   ...reportVi,
+  ...publicVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",

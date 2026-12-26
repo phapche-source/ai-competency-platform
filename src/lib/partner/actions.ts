@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { formatVnd } from "@/lib/booking/types";
@@ -51,6 +52,8 @@ export const setVoucherAction = async (f: FormData) => act("app_voucher_set_stat
 export async function applyVoucherAction(f: FormData): Promise<ActionResult> {
   const { data, error } = await rpc<{ amount_after: number }>("app_voucher_apply", { p_code: field(f, "code"), p_booking_id: field(f, "booking_id") || null, p_batch_id: field(f, "batch_id") || null });
   if (error || !data) return { error: error ?? undefined };
+  // The amount and the QR code on the page must change at once, or the old amount could be paid.
+  revalidatePath("/", "layout");
   return { ok: (await getT()).t("pt.vApplied", { amount: formatVnd(data.amount_after) }) };
 }
 
