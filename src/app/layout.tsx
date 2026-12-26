@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
-import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
+import { getSessionUser, hasAnyRole, STAFF_ROLES, VENUE_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               { href: "/tin-tuc", label: t("site.navNews") },
               { href: "/thi", label: t("nav.theory") },
               ...(user ? [{ href: "/thuc-hanh", label: t("prac.nav") }] : []),
-              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
+              ...(hasAnyRole(user, [...STAFF_ROLES, ...VENUE_ROLES]) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
             ]}
             account={user ? {
               email: user.email ?? "",

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { itemCounts } from "@/lib/bank/coverage";
 import { createUserClient } from "@/lib/supabase/server";
 import { PIPELINE, STAGES } from "@/lib/review/stages";
+import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
 import { SendDrafts } from "./send-drafts";
@@ -13,6 +14,7 @@ export async function generateMetadata() {
 const PAGE = 50;
 
 export default async function ReviewQueue({ searchParams }: { searchParams: Promise<{ s?: string; f?: string; p?: string }> }) {
+  await requireRole(STAFF_ROLES);
   const sp = await searchParams;
   const { t } = await getT();
   const stageName = (s: string) => t(`adm.stage.${s}` as MessageKey);
