@@ -7,6 +7,8 @@ const roomVi = {
     trialTitle: "Thi thử", trialLead: "Làm quen với bài thi trên đề thử nghiệm. Kết quả thi thử không dùng để cấp chứng chỉ.",
     trialNone: "Hiện không có đợt thi thử nào đang mở.", register: "Đăng ký thi chính thức", round: "Đợt thi thử", accessCode: "Mã vào đợt thi", accessCodeHint: "Đơn vị tổ chức gửi mã này cho bạn.", closes: "đóng lúc {time}",
     guardianTitle: "Người giám hộ", guardianLead: "Bạn chưa đủ 18 tuổi. Cha mẹ hoặc người giám hộ điền và đồng ý trước khi bạn vào thi, vì bài thi có camera và lưu ảnh.",
+    pbTitle: "Lịch thi thực hành", pbLead: "Bạn đã đủ điểm lý thuyết để thi thực hành. Chọn ngày và điểm thi. Lệ phí đã gồm phần thực hành.", pbYours: "Bạn đã đặt lịch thực hành", pbPick: "Chọn ca thi thực hành", pbBook: "Đặt lịch", pbMove: "Đổi sang ca khác", pbCancel: "Hủy lịch này", pbCancelAsk: "Hủy lịch thực hành này?",
+    pbNone: "Hiện chưa có ca nào còn chỗ. Hãy quay lại sau.", pbSeat: "Ghế số {n}", pbLeft: "còn {n} chỗ", pbSaved: "Đã lưu lịch thực hành.", pbSameDay: "Nếu điểm thi còn mở, bạn cũng có thể thi thực hành ngay trong ngày thi lý thuyết.",
     startTrial: "Bắt đầu thi thử", officialMode: "Thi chính thức",
   },
   xo: {

@@ -71,6 +71,7 @@ const bookingVi = {
     bring3: "Xuất trình mã QR check-in (trong thư hoặc trên trang này). Cán bộ chụp ảnh khuôn mặt và đối chiếu với ảnh bạn đã nộp.",
     bring4: "Không mang tài liệu, thiết bị ghi âm hay ghi hình vào phòng thi.",
     errors: {
+      RETAKE_TOO_SOON: "Theo quy định thi lại, bạn cần đợi thêm trước khi thi lại nhóm này. Hãy chọn ngày thi muộn hơn.", RETAKE_LIMIT: "Bạn đã thi nhóm này đủ số lần cho phép trong một năm.",
       NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.", BAD_FILE: "Ảnh phải là JPG, PNG hoặc WEBP và nhỏ hơn 8 MB.",
       PHOTOS_REQUIRED: "Cần đủ 3 ảnh: chân dung, CCCD mặt trước và mặt sau.",
       PHOTO_NO_FACE: "Không thấy rõ khuôn mặt trong ảnh chân dung. Vui lòng chụp lại.", PHOTO_MULTI_FACE: "Ảnh chân dung có nhiều hơn một người.",
