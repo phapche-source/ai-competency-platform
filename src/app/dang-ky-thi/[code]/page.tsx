@@ -7,6 +7,9 @@ import { getT } from "@/i18n/server";
 import { myBookings, signedRef } from "@/lib/booking/server";
 import { checkinQrText } from "@/lib/email/booking-emails";
 import { formatExamDate, formatVnd, mapsUrl, vietQrUrl } from "@/lib/booking/types";
+import { ActionForm } from "@/app/quan-tri/action-form";
+import { BASE_SECTIONS, Messages } from "@/i18n/sections";
+import { applyVoucherAction } from "@/lib/partner/actions";
 import { AutoRefresh } from "./auto-refresh";
 
 export async function generateMetadata() {
@@ -85,6 +88,15 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <p className="pt-2 text-slate-600">{t("book.payNote")}</p>
             </div>
           </div>
+          <details className="text-sm">
+            <summary className="cursor-pointer text-[var(--brand)]">{t("pt.vHave")}</summary>
+            <Messages sections={[...BASE_SECTIONS, "desk"]}>
+              <ActionForm action={applyVoucherAction} ghost submit={t("pt.vApply")} className="mt-2 flex flex-wrap items-center gap-2">
+                <input type="hidden" name="booking_id" value={b.id} /><input name="code" required maxLength={30} aria-label={t("pt.vCode")} className="input !w-48" />
+              </ActionForm>
+            </Messages>
+            <p className="mt-1 text-xs text-slate-500">{t("pt.vNotStack")}</p>
+          </details>
           <AutoRefresh seconds={20} label={t("book.autoRefresh")} />
         </section>
       )}

@@ -1,7 +1,7 @@
 import { getT } from "@/i18n/server";
 import { requireRole } from "@/lib/auth";
 import { loadSchedule } from "@/lib/booking/server";
-import { centerText, formatExamDate } from "@/lib/booking/types";
+import { slotOptions } from "@/lib/partner/slots";
 import Link from "next/link";
 import { Badge, vnDate } from "@/components/fields";
 import type { MessageKey } from "@/i18n/config";
@@ -49,10 +49,7 @@ export default async function Page() {
       <OrgForm open={!orgs.length} />
       <ImportRoster
         orgs={orgs.map((o) => ({ id: o.id, label: `${o.code} · ${o.name}` }))}
-        slots={slots.map((s) => ({
-          id: s.id, remaining: s.remaining,
-          label: `${formatExamDate(s.exam_date, locale)} ${s.start_time} · ${centerText(s.center_code, s.center_name, s.center_address, locale).name} · ${t("ops.slotLeft", { n: s.remaining })}`,
-        }))}
+        slots={slotOptions(slots, locale, t)}
       />
     </div>
   );

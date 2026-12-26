@@ -43,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { href: "/ho-so", label: t("profile.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
+                ...(hasAnyRole(user, ["PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"]) ? [{ href: "/doi-tac", label: t("pt.portal") }] : []),
               ],
             } : null}
             login={{ href: "/dang-nhap", label: t("nav.login") }}
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
                 <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
+                <Link href="/doi-tac" className="block hover:text-white">{t("pt.portal")}</Link>
               </div>
               <div className="space-y-2 text-sm">
                 <p className="font-semibold text-white">{t("site.footCandidates")}</p>
