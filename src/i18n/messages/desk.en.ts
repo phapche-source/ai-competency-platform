@@ -1,5 +1,6 @@
 const deskEn = {
   desk: {
+    noCamera: "The camera did not open. Allow the browser to use the camera and close other apps that use it, then try again.",
     save: "Save", saving: "Saving…", saved: "Saved.", close: "Close", cancel: "Cancel", search: "Search", reason: "Reason", working: "Working…", more: "Show more", all: "All", prevPage: "Previous page", nextPage: "Next page", pageOf: "Page {n}/{m}", noRight: "You can view this page but not change it.",
     e: {
       GENERIC: "That did not work. Error code: {msg}", NOT_AUTHORIZED: "Your account is not allowed to do this.", NO_ROLE: "Your account is not allowed to do this.", BAD_RANGE: "The date range is not valid.",

@@ -86,8 +86,8 @@ const copyFor = (m: DueEmail): Copy => {
         : { subject: `Exam in 3 days for ${batch}`, lead: "Candidates registered by your organisation sit their exam in 3 days. Please remind them of the following.", notes: bring, button: "Contact AIVAC", path: "mailto" };
     case "PARTNER_RESULTS_READY":
       return vi
-        ? { subject: `Đợt ${batch} đã có đủ kết quả`, lead: "Hội đồng thi đã phê duyệt kết quả của tất cả thí sinh trong đợt này. Từng thí sinh đã được báo để đăng nhập xem kết quả của mình.", notes: ["Quý đơn vị cần bảng tổng hợp, vui lòng trả lời thư này. AIVAC chỉ cung cấp kết quả cá nhân khi thí sinh hoặc phụ huynh đồng ý."], button: "Liên hệ AIVAC", path: "mailto" }
-        : { subject: `Results are complete for ${batch}`, lead: "The Exam Board has approved the results of every candidate in this registration. Each candidate has been told to sign in and view their own result.", notes: ["For a summary report, please reply to this email. AIVAC shares individual results only with the candidate's or parent's consent."], button: "Contact AIVAC", path: "mailto" };
+        ? { subject: `Đợt ${batch} đã có đủ kết quả`, lead: "Hội đồng thi đã phê duyệt kết quả của tất cả thí sinh đã dự thi trong đợt này. Từng thí sinh đã được báo để đăng nhập xem kết quả của mình.", notes: ["Quý đơn vị cần bảng tổng hợp, vui lòng trả lời thư này. AIVAC chỉ cung cấp kết quả cá nhân khi thí sinh hoặc phụ huynh đồng ý."], button: "Liên hệ AIVAC", path: "mailto" }
+        : { subject: `Results are complete for ${batch}`, lead: "The Exam Board has approved the results of every candidate in this registration who sat the exam. Each candidate has been told to sign in and view their own result.", notes: ["For a summary report, please reply to this email. AIVAC shares individual results only with the candidate's or parent's consent."], button: "Contact AIVAC", path: "mailto" };
   }
 };
 

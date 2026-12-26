@@ -9,6 +9,8 @@ export type PracticalTask = {
 export type PracticalOptions = {
   theory_session_id: string | null; M: number | null; max_level: string | null; selectable_levels: string[];
   population: string | null; tasks: PracticalTask[];
+  /** The practical exam already started from this theory result, if any. */
+  practical?: { session_id: string; level: string; open: boolean } | null;
 };
 export type Submission = { text: string; files: string[]; ai_log: string; declaration: boolean; saved_at?: string | null; submitted_at?: string | null };
 export type TaskContent = {

@@ -15,6 +15,8 @@ const opsEn: typeof opsVi = {
     errorCode: "Error code to give the organizers: {code}", notFoundTitle: "Page not found", notFoundText: "The address is wrong or the page has moved.", offline: "Your device is offline.",
   },
   ops: {
+    pracOpen: "You have a level {level} practical exam that is not submitted yet. The clock is still running, so go back in now.", pracContinue: "Continue the practical exam",
+    pracUsed: "You have submitted a level {level} practical exam with this theory result. Each theory result can be used for one practical exam. To sit again, register for a new exam.", pracBookAgain: "Register for a new exam",
     nav: "Organisation lists", title: "Import candidates by organisation",
     lead: "Choose the organisation and session, upload the Excel file, check every row, then confirm. Only valid rows get a seat.",
     org: "Organisation", orgPick: "Choose an organisation", orgNew: "Add an organisation", orgCode: "Organisation code", orgName: "Organisation name", orgEmail: "Contact email", orgPhone: "Phone", orgSave: "Save organisation", orgSaved: "Organisation saved.",

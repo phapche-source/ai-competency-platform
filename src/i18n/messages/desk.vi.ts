@@ -1,6 +1,7 @@
 /** Lịch ca thi, hồ sơ đăng ký, chấm nháp, trả bài, chứng chỉ, nhiệm vụ thực hành, xem trước đề, nhật ký. */
 const deskVi = {
   desk: {
+    noCamera: "Không mở được camera. Hãy cho phép trình duyệt dùng camera và đóng ứng dụng khác đang dùng camera, rồi thử lại.",
     save: "Lưu", saving: "Đang lưu…", saved: "Đã lưu.", close: "Đóng", cancel: "Thôi", search: "Tìm", reason: "Lý do", working: "Đang xử lý…", more: "Xem thêm", all: "Tất cả", prevPage: "Trang trước", nextPage: "Trang sau", pageOf: "Trang {n}/{m}", noRight: "Bạn chỉ xem, không sửa được ở trang này.",
     e: {
       GENERIC: "Chưa thực hiện được. Mã lỗi: {msg}", NOT_AUTHORIZED: "Tài khoản của bạn không có quyền làm việc này.", NO_ROLE: "Tài khoản của bạn không có quyền làm việc này.", BAD_RANGE: "Khoảng ngày chưa đúng.",

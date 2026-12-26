@@ -14,6 +14,8 @@ const opsVi = {
     errorCode: "Mã lỗi để báo cho ban tổ chức: {code}", notFoundTitle: "Không tìm thấy trang", notFoundText: "Đường dẫn không đúng hoặc trang đã được chuyển đi.", offline: "Máy của bạn đang mất kết nối mạng.",
   },
   ops: {
+    pracOpen: "Bạn đang có một bài thực hành cấp {level} chưa nộp. Đồng hồ vẫn chạy, hãy vào làm tiếp.", pracContinue: "Làm tiếp bài thực hành",
+    pracUsed: "Bạn đã nộp bài thực hành cấp {level} theo kết quả lý thuyết này. Mỗi kết quả lý thuyết dùng cho một bài thực hành. Muốn thi lại, bạn đăng ký một lượt thi mới.", pracBookAgain: "Đăng ký lượt thi mới",
     nav: "Danh sách theo đơn vị", title: "Nhập danh sách thí sinh theo đơn vị",
     lead: "Chọn đơn vị và ca thi, tải tệp Excel, kiểm tra từng dòng rồi mới xác nhận. Chỉ các dòng hợp lệ được giữ chỗ.",
     org: "Đơn vị", orgPick: "Chọn đơn vị", orgNew: "Thêm đơn vị mới", orgCode: "Mã đơn vị", orgName: "Tên đơn vị", orgEmail: "Email liên hệ", orgPhone: "Điện thoại", orgSave: "Lưu đơn vị", orgSaved: "Đã lưu đơn vị.",
