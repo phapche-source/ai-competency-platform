@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { examErrorText, getT } from "@/i18n/server";
 import { validSeq } from "@/lib/exam/validate";
-import { assignLevel, practicalOptions, requestDefense, startPractical } from "@/lib/exam/practical";
+import { openPractical } from "@/lib/exam/open-practical";
+import { assignLevel, beginPractical, practicalOptions, requestDefense, startPractical } from "@/lib/exam/practical";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +25,19 @@ export async function startPracticalAction(_prev: { error?: string } | undefined
     return { error: await examErrorText(e, "exam.errStart") };
   }
   redirect(`/thuc-hanh/${id}`);
+}
+
+/** Starts the clock once check-in is done and hands the paper over in the same answer. */
+export async function beginPracticalAction(sessionId: string) {
+  const { t } = await getT();
+  if (!UUID.test(sessionId)) return { error: t("exam.errParam") };
+  try {
+    await beginPractical(sessionId);
+    const paper = await openPractical(sessionId);
+    return paper ? { session: paper } : { error: t("exam.errOpen") };
+  } catch (e) {
+    return { error: await examErrorText(e, "exam.errStart") };
+  }
 }
 
 export async function requestDefenseAction(sessionId: string, seq: number, preferredAt: string) {

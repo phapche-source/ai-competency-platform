@@ -24,7 +24,7 @@ export async function sandboxAction(sessionId: string, history: unknown): Promis
   if (!s || s.submission?.submitted_at || new Date(s.deadline).getTime() < Date.now()) return { ok: false, error: t("prac.sbClosed") };
   const used = calls.get(sessionId) ?? 0;
   if (used >= MAX_CALLS) return { ok: false, error: t("prac.sbLimit", { n: MAX_CALLS }) };
-  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: t("prac.sbNoKey") };
+  if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: t("prac.sbError") };
   calls.set(sessionId, used + 1);
   try {
     const r = await sandboxReply(history);
@@ -38,6 +38,8 @@ export async function sandboxAction(sessionId: string, history: unknown): Promis
     return { ok: true, text: r.text, left: MAX_CALLS - used - 1 };
   } catch (e) {
     calls.set(sessionId, used);
-    return { ok: false, error: t("prac.sbError", { msg: e instanceof Error ? e.message.slice(0, 160) : "?" }) };
+    // The reason (credit, limits, outage) is for the organizers, not for a candidate in the middle of an exam.
+    console.error("[sandbox]", e instanceof Error ? e.message : e);
+    return { ok: false, error: t("prac.sbError") };
   }
 }

@@ -4,7 +4,7 @@ import { useT } from "@/i18n/client";
 import { SlowNote } from "@/components/slow-note";
 import { startPracticalAction } from "./actions";
 
-type Level = { code: string; tasks: number; duration: string | null };
+type Level = { code: string; tasks: number; minutes: number | null };
 
 /**
  * The system proposes the highest level the theory score allows (Blueprint §5); the candidate may
@@ -27,7 +27,7 @@ export function PracticalStartForm({ proposed, levels }: { proposed: string; lev
           </label>
         ))}
       </fieldset>
-      <p className="text-xs text-slate-500">{t("prac.taskDraw", { n: cur?.tasks ?? 0 })}{cur?.duration ? ` · ${cur.duration}` : ""}</p>
+      <p className="text-xs text-slate-500">{t("prac.taskDraw", { n: cur?.tasks ?? 0 })}{cur?.minutes ? ` · ${t("prac.totalTime", { n: cur.minutes })}` : ""}</p>
       <ol className="list-decimal space-y-1 pl-5 text-sm text-slate-600">
         <li>{t("prac.flow1")}</li><li>{t("prac.flow2")}</li><li>{t("prac.flow3")}</li><li>{t("prac.flow4")}</li>
       </ol>

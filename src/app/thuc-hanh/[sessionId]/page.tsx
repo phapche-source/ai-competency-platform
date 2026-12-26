@@ -1,11 +1,9 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { examErrorText, getT, getLocale } from "@/i18n/server";
-import { overlayPractical, sessionTranslations } from "@/lib/exam/translations";
-import { loadPractical, taskSlots } from "@/lib/exam/practical";
-import { Proctored } from "@/app/thi/[sessionId]/proctored-exam";
-import { PracticalRunner } from "./practical-runner";
+import { examErrorText, getT } from "@/i18n/server";
+import { openPractical } from "@/lib/exam/open-practical";
+import { PracticalRoom } from "./practical-room";
 import { checkinIdentity } from "@/lib/candidate/profile";
 import { myPracticalResults, type MyPracticalResult } from "@/lib/exam/results";
 import { PracticalResult } from "../practical-result";
@@ -19,13 +17,14 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
   const { partial } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(sessionId)) notFound();
   const { t } = await getT();
-  let s;
+  let paper;
   try {
-    s = await loadPractical(sessionId);
+    paper = await openPractical(sessionId);
   } catch (e) {
     return <p className="card text-red-700">{await examErrorText(e, "exam.errOpen")}</p>;
   }
-  if (!s) notFound();
+  if (!paper) notFound();
+  const s = paper.session;
   if (s.submission?.submitted_at || s.status === "submitted") {
     let r: MyPracticalResult | undefined;
     let notReady = false;
@@ -37,7 +36,7 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
     // Until the results RPC is live, show what the session itself knows: every part is waiting for raters.
     r ??= {
       session_id: s.session_id, level: s.level, test_only: s.test_only, submitted_at: s.submission?.submitted_at ?? null,
-      final: { state: "AWAITING_RATERS", tasks: taskSlots(s).map((x) => ({ seq: x.seq, marks: x.marks, status: "submitted", state: "AWAITING_RATERS" })) },
+      final: { state: "AWAITING_RATERS", tasks: paper.slots.map((x) => ({ seq: x.seq, marks: x.marks, status: "submitted", state: "AWAITING_RATERS" })) },
     };
     return (
       <div className="mx-auto max-w-2xl space-y-4">
@@ -54,13 +53,11 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
       </div>
     );
   }
-  overlayPractical(s, await sessionTranslations(sessionId, await getLocale()));
   const identity = await checkinIdentity();
-  const resume = (await cookies()).has(`ci_${sessionId}`);
+  const resume = Boolean(s.started_at && (await cookies()).has(`ci_${sessionId}`));
   return (
-    <Proctored sessionId={s.session_id} mode="practical" identity={identity} serverNow={Date.now()} resume={resume}>
+    <PracticalRoom paper={paper} identity={identity} serverNow={Date.now()} resume={resume}>
       {partial && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t("prac.partialDone")}</p>}
-      <PracticalRunner session={s} slots={taskSlots(s)} />
-    </Proctored>
+    </PracticalRoom>
   );
 }

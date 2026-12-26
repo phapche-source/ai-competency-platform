@@ -24,22 +24,24 @@ export function ProctoredExam({ session, serverNow, identity, resume }: { sessio
   const current = begun ?? session;
   return (
     <Proctored sessionId={session.session_id} mode="theory" identity={identity} serverNow={serverNow} resume={resume}>
-      {current.started_at ? <ExamRunner session={current} /> : <StartClock sessionId={session.session_id} onStarted={setBegun} />}
+      {current.started_at ? <ExamRunner session={current} /> : <StartClock sessionId={session.session_id} begin={beginAction} onStarted={setBegun} />}
     </Proctored>
   );
 }
 
 /** Shown once check-in is done: starts the clock and opens the paper. */
-function StartClock({ sessionId, onStarted }: { sessionId: string; onStarted: (s: ExamSession) => void }) {
+export function StartClock<S>({ sessionId, begin: start, onStarted }: {
+  sessionId: string; begin: (id: string) => Promise<{ session?: S; error?: string }>; onStarted: (s: S) => void;
+}) {
   const { t } = useT();
   const asked = useRef(false);
   const [err, setErr] = useState<string | null>(null);
   const begin = useCallback(async () => {
     setErr(null);
-    const r = await beginAction(sessionId).catch(() => ({ error: t("room.startOffline") }));
-    if ("session" in r && r.session) onStarted(r.session);
+    const r = await start(sessionId).catch((): { session?: S; error?: string } => ({ error: t("room.startOffline") }));
+    if (r.session) onStarted(r.session);
     else setErr(r.error ?? t("room.startOffline"));
-  }, [sessionId, onStarted, t]);
+  }, [sessionId, start, onStarted, t]);
   useEffect(() => {
     if (asked.current) return; // one request, however often the page redraws
     asked.current = true;
@@ -386,9 +388,10 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
     <>
-      <div className="fixed bottom-3 right-3 z-30 w-28 sm:w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
-        <video ref={video} muted playsInline className="aspect-[4/3] w-full -scale-x-100 bg-slate-900 object-cover" />
-        <div className="flex items-center justify-between px-2 py-1 text-[11px]">
+      {/* Practical exam on a phone: a strip along the bottom edge, so the camera never covers the text. */}
+      <div className={`fixed z-30 overflow-hidden border-slate-200 bg-white shadow-lg sm:bottom-3 sm:left-auto sm:right-3 sm:block sm:w-44 sm:rounded-xl sm:border ${mode === "practical" ? "inset-x-0 bottom-0 flex items-center border-t" : "bottom-3 right-3 w-28 rounded-xl border"}`}>
+        <video ref={video} muted playsInline className={`aspect-[4/3] -scale-x-100 bg-slate-900 object-cover sm:w-full ${mode === "practical" ? "w-14" : "w-full"}`} />
+        <div className="flex flex-1 items-center justify-between px-2 py-1 text-[11px]">
           <span className="flex items-center gap-1"><span className={`h-2 w-2 rounded-full ${ok ? "bg-emerald-500" : "bg-amber-500"}`} />{t("proctor.monitoring")}</span>
           {count > 0 && <span className="text-red-600">{t("proctor.warnings", { n: count })}</span>}
         </div>

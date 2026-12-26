@@ -12,6 +12,8 @@ export type PracticalOptions = {
   population: string | null; tasks: PracticalTask[];
   /** The practical exam already started from this theory result, if any. */
   practical?: { session_id: string; level: string; open: boolean } | null;
+  /** Length of the supervised part per level, as the clock will count it. */
+  minutes?: Record<string, number> | null;
 };
 export type Submission = { text: string; files: string[]; ai_log: string; declaration: boolean; saved_at?: string | null; submitted_at?: string | null };
 export type TaskContent = {
@@ -27,8 +29,10 @@ export type TaskSlot = {
   defense: { scheduled_at: string | null; meeting_url: string | null; status: string; preferred_at?: string | null } | null;
 };
 export type PracticalSession = {
-  session_id: string; status?: string; level: string; started_at?: string; deadline: string; test_only: boolean;
-  task: TaskContent;
+  session_id: string; status?: string; level: string;
+  /** Null until check-in is done: the clock has not started and no question is sent yet. */
+  started_at?: string | null; deadline: string; test_only: boolean;
+  task: TaskContent | null;
   tasks?: TaskSlot[] | null;
   mcq: ExamItem[];
   submission: (Partial<Submission> & { saved_at?: string | null; submitted_at?: string | null }) | null;
@@ -50,6 +54,9 @@ const call = <T,>(fn: string, args: Record<string, unknown> = {}) => examCall<T>
 export const practicalOptions = () => call<PracticalOptions>("app_practical_options");
 export const startPractical = (level: string, taskId: string) =>
   inTurn("start", 4, () => call<{ session_id: string; deadline: string }>("app_practical_start", { p_level: level, p_task_id: taskId }));
+/** Starts the clock after check-in and draws the questions; calling it again changes nothing. */
+export const beginPractical = (sessionId: string) =>
+  inTurn("start", 4, () => call<{ started_at: string; deadline: string }>("app_practical_begin", { p_session_id: sessionId }));
 export const loadPractical = (sessionId: string) => call<PracticalSession | null>("app_practical_session", { p_session_id: sessionId });
 export type SavePayload = { declaration?: boolean; seq?: number } & Partial<TaskWork>;
 export const savePractical = (sessionId: string, payload: SavePayload) => call<unknown>("app_practical_save", { p_session_id: sessionId, p_payload: payload });

@@ -46,8 +46,7 @@ export default async function PracticalHome() {
           <p className="rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{t("prac.yourM", { m: opts.M ?? "—", level: opts.max_level ?? "—" })}</p>
           {!id.complete && <p className="card text-amber-800">{t("prac.needProfile")} <Link className="font-semibold underline" href="/ho-so">{t("profile.nav")}</Link></p>}
           {level ? <PracticalStartForm proposed={level} levels={opts.selectable_levels.map((code) => {
-              const pool = opts.tasks.filter((x) => x.level_code === code);
-              return { code, tasks: pool.length, duration: pool[0]?.duration_text ?? null };
+              return { code, tasks: opts.tasks.filter((x) => x.level_code === code).length, minutes: opts.minutes?.[code] ?? null };
             })} />
             : <p className="card text-slate-600">{t("prac.noTasks")}</p>}
         </>

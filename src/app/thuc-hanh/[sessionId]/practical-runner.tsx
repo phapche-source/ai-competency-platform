@@ -25,6 +25,7 @@ const pick = (o: unknown, lang: "vi" | "en"): string => {
 const isProject = (s: TaskSlot) => !!s.component_type?.endsWith("PROJECT_DEFENSE");
 const FREE = new Set(["short_response", "extended_response"]);
 const TYPING_MS = 2500;
+const partKey = (id: string) => `aivac-part:${id}`;
 
 type Change = { answer: ExamAnswer | null; flagged: boolean };
 type TaskChange = { seq?: number; declaration?: boolean } & Partial<TaskWork>;
@@ -52,6 +53,17 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   const [err, setErr] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [asking, setAsking] = useState(false);
+  // Each part is its own screen; a reload comes back to the one that was open.
+  const [part, setPart] = useState<1 | 2>(() => {
+    if (!session.mcq.length) return 2;
+    try { return sessionStorage.getItem(partKey(id)) === "2" ? 2 : 1; } catch { return 1; }
+  });
+  const openPart = (p: 1 | 2) => {
+    setPart(p);
+    try { sessionStorage.setItem(partKey(id), String(p)); } catch { /* storage blocked */ }
+    window.scrollTo(0, 0);
+  };
   const [mcq, setMcq] = useState<Record<string, string[]>>(() => Object.fromEntries(session.mcq.map((i) => {
     const a = unsent.answers[i.item_id] ? unsent.answers[i.item_id].answer : i.answer;
     return [i.item_id, a && "selected" in a ? a.selected : []];
@@ -184,31 +196,64 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   const slotOpen = !closed[slot.seq] && due[slot.seq] > now;
   const anyOpen = slots.some((s) => !closed[s.seq] && due[s.seq] > now);
   const projectLater = slots.some((s) => isProject(s) && !closed[s.seq] && due[s.seq] > now) && part1Due <= now + 60_000;
+  const answered = session.mcq.filter((i) => mcq[i.item_id]?.length || texts[i.item_id]?.trim()).length;
+  const empty = slots.filter((s) => !closed[s.seq] && !work[s.seq].text.trim() && !work[s.seq].files.length);
   const total = slots.reduce((a, s) => a + (Number(s.marks) || 0), 0);
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <span className="badge">{session.level}</span>
         {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
         <SaveStatus state={save} />
         <div className="ml-auto flex items-center gap-3">
-          <span className="text-xs text-slate-500">{nextDue < deadline ? t("prac.nextDue") : t("prac.timeLeft")}</span>
+          <span className="hidden text-xs text-slate-500 sm:inline">{nextDue < deadline ? t("prac.nextDue") : t("prac.timeLeft")}</span>
           <span className={`font-mono text-lg font-semibold ${nextDue - now < 10 * 60_000 ? "text-red-600" : ""}`} role="timer" aria-label={t("prac.timeLeft")}>{fmt(nextDue - now)}</span>
           <button type="button" className="btn-ghost" onClick={() => void saveAll()}>{t("prac.saveNow")}</button>
           <button type="button" className="btn" disabled={submitting}
-            onClick={() => {
-              if (!declaration) { setErr(t("prac.needDeclaration")); return; }
-              if (window.confirm(t(projectLater ? "prac.confirmPartial" : "prac.confirm"))) void doSubmit(true, false);
-            }}>
-            {submitting ? t("prac.submitting") : t(projectLater ? "prac.submitPartial" : "prac.submit")}
+            onClick={() => { setErr(null); setAsking(true); }}>
+            {submitting ? t("prac.submitting") : t(projectLater ? "prac.submitPartial" : "exam.submit")}
           </button>
         </div>
+        {session.mcq.length > 0 && (
+          <div role="tablist" aria-label={t("prac.title")} className="grid w-full grid-cols-2 gap-2">
+            {([1, 2] as const).map((p) => (
+              <button key={p} type="button" role="tab" aria-selected={part === p} onClick={() => openPart(p)}
+                className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold sm:text-sm ${part === p ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200 bg-white"}`}>
+                {t(p === 1 ? "prac.partA" : "prac.partB")}
+                <span className="ml-2 whitespace-nowrap font-normal text-slate-500">{p === 1 ? `${answered}/${session.mcq.length}` : `${slots.length - empty.length}/${slots.length}`}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {err && !asking && <p role="alert" className="w-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
       </div>
       <ConnectionNotice state={save} />
-      {err && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
 
-      {session.mcq.length > 0 && (
+      {asking && (
+        <SubmitDialog onClose={() => { if (!submitting) setAsking(false); }}>
+          <h2 id="submit-title" className="text-lg font-bold">{t(projectLater ? "prac.submitPartial" : "prac.submit")}</h2>
+          <ul className="space-y-1 rounded-lg bg-slate-50 px-3 py-2 text-sm">
+            {session.mcq.length > 0 && <li className={answered < session.mcq.length ? "font-medium text-amber-800" : ""}>{t("prac.partA")}: {answered}/{session.mcq.length}</li>}
+            {empty.map((s) => <li key={s.seq} className="font-medium text-amber-800">{t("prac.taskN", { n: s.seq })}: {t("prac.taskEmpty")}</li>)}
+          </ul>
+          <p className="text-sm text-slate-600">{t(projectLater ? "prac.confirmPartial" : "prac.confirm")}</p>
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={declaration} disabled={submitting} onChange={(e) => { setErr(null); saveDeclaration(e.target.checked); }} />
+            <span>{t("prac.declaration")}</span>
+          </label>
+          {err && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+          <div className="flex justify-end gap-2">
+            <button type="button" className="btn-ghost" disabled={submitting} onClick={() => setAsking(false)}>{t("common.cancel")}</button>
+            <button type="button" className="btn" disabled={submitting} onClick={() => {
+              if (!declaration) { setErr(t("prac.needDeclaration")); return; }
+              void doSubmit(true, false);
+            }}>{submitting ? t("prac.submitting") : t("exam.submit")}</button>
+          </div>
+        </SubmitDialog>
+      )}
+
+      {session.mcq.length > 0 && part === 1 && (
         <section className="card space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 className="font-semibold">{t("prac.partA")}</h2>
@@ -254,9 +299,12 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
               </div>
             );
           })}
+          <button type="button" className="btn w-full justify-center sm:w-auto" onClick={() => openPart(2)}>{t("prac.toPart2")}</button>
         </section>
       )}
 
+      {/* Hidden, not removed: the AI chat must survive a look back at Part 1. */}
+      <div className={part === 2 ? "space-y-4" : "hidden"}>
       <div className="flex flex-wrap items-baseline justify-between gap-2 pt-2">
         <h2 className="text-lg font-bold">{t("prac.partB")}</h2>
         {total > 0 && <span className="text-xs text-slate-500">{t("prac.tasksTotal", { n: slots.length, marks: total })}</span>}
@@ -280,7 +328,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
 
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-4">
-          <TaskBrief task={slot.task ?? session.task} lang={lang} />
+          {(slot.task ?? session.task) && <TaskBrief task={(slot.task ?? session.task)!} lang={lang} />}
           {isProject(slot) && <DefensePanel sessionId={session.session_id} slot={slot} onError={setErr} />}
         </div>
 
@@ -346,7 +394,21 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
           <span>{t("prac.declaration")}</span>
         </label>
       </div>
+      {session.mcq.length > 0 && <button type="button" className="btn-ghost" onClick={() => openPart(1)}>{t("prac.toPart1")}</button>}
+      </div>
     </div>
+  );
+}
+
+/** Native dialog: keeps the keyboard inside and closes with Esc. */
+function SubmitDialog({ onClose, children }: { onClose: () => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); }, []);
+  return (
+    <dialog ref={ref} aria-labelledby="submit-title" onCancel={(e) => { e.preventDefault(); onClose(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl p-5 shadow-xl backdrop:bg-slate-900/60">
+      <div className="space-y-4">{children}</div>
+    </dialog>
   );
 }
 
