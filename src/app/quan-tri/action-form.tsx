@@ -27,7 +27,7 @@ export function ActionForm({ action, submit, ghost, disabled, confirm, onDone, c
     }}>
       {children}
       {state && <p role="status" className={`rounded-lg px-3 py-2 text-sm ${state.error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`}>{state.error ?? state.ok}</p>}
-      {submit && <button className={ghost ? "btn-ghost disabled:opacity-50" : "btn"} disabled={pending || disabled}>{pending ? t("desk.working") : submit}</button>}
+      {submit && <button className={ghost ? "btn-ghost justify-self-start disabled:opacity-50" : "btn justify-self-start"} disabled={pending || disabled}>{pending ? t("desk.working") : submit}</button>}
     </form>
   );
 }

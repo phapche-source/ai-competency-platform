@@ -44,8 +44,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               menuLabel: t("acct.menu"), signedInLabel: t("acct.signedInAs"), logoutLabel: t("nav.logout"), logout: signOut,
               items: [
                 { href: "/ho-so", label: t("profile.nav") },
+                { href: "/hoc-tap", label: t("ln.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
+                ...(hasAnyRole(user, ["PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"]) ? [{ href: "/doi-tac", label: t("pt.portal") }] : []),
                 { href: "/nang-luc-so", label: t("nl.title") },
               ],
             } : null}
@@ -67,11 +69,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <Link href="/nacat" className="block hover:text-white">{t("nacat.nav")}</Link>
                 <Link href="/nang-luc-so" className="block hover:text-white">{t("nl.title")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
+                <Link href="/doi-tac" className="block hover:text-white">{t("pt.portal")}</Link>
               </div>
               <div className="space-y-2 text-sm">
                 <p className="font-semibold text-white">{t("site.footCandidates")}</p>
                 <Link href="/dang-ky-thi" className="block hover:text-white">{t("book.nav")}</Link>
+                <Link href="/thong-tin-thi" className="block hover:text-white">{t("pub.nav")}</Link>
+                <Link href="/lich-thi" className="block hover:text-white">{t("pub.schedule")}</Link>
+                <Link href="/cau-hoi-thuong-gap" className="block hover:text-white">{t("pub.faq")}</Link>
                 <Link href="/thi" className="block hover:text-white">{t("nav.theory")}</Link>
+                <Link href="/hoc-tap" className="block hover:text-white">{t("ln.nav")}</Link>
                 <Link href="/xac-minh" className="block hover:text-white">{t("cred.verifyNav")}</Link>
               </div>
               <div className="space-y-2 text-sm">

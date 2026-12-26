@@ -1,0 +1,14 @@
+/** Public information pages and the staff page that manages them (pub.a*). */
+const publicEn = {
+  pub: {
+    nav: "Exam information", title: "Exam information", lead: "Specifications, sample questions, handbook, regulations and schedule. Free to read, no sign-in needed.",
+    spec: "Exam specification by group", samples: "Sample questions and tasks", samplesLead: "Written separately for familiarisation, not taken from the exam.", handbook: "Candidate handbook", rules: "Exam regulations", faq: "Frequently asked questions", schedule: "Exam schedule", scheduleLead: "Sessions open for registration.",
+    soon: "This content is being reviewed and will be published soon.", version: "Version {v}, published {d}", facts: "Theory exam", items: "{n} questions", minutes: "{n} minutes", domains: "Questions by domain", domain: "Domain {d}", bands: "Theory score and practical level", bandRow: "From {n} correct: practical up to {l}", levels: "Practical exam", level: "Level", duration: "Duration", pass: "To pass", over: "over {n}%", provisional: "These thresholds are provisional and may be adjusted by USAII.",
+    showKey: "Show answer", key: "Answer {k}", tasks: "Sample practical tasks", questions: "Sample multiple-choice questions", register: "Register for the exam", date: "Date", session: "Session", venue: "Venue", seats: "Seats left", noSlots: "No sessions are open for registration right now.", city: "Province", all: "All", filter: "Filter", search: "Search questions", ask: "Can't find the answer? Write to admin@aivac.vn.",
+    aNav: "Public pages", aTitle: "Public content", aLead: "Edits here change the working copy. The public page changes only when another person presses Publish.", aKind: "Type", kSPEC: "Specification", kSAMPLE_TASK: "Sample task", kHANDBOOK: "Handbook", kREGULATION: "Regulations", kFAQ: "FAQ",
+    aNew: "Add content", aSlug: "Address", aSlugHint: "Lowercase letters without accents, digits and hyphens.", aTitleVi: "Vietnamese title", aTitleEn: "English title", aBodyVi: "Vietnamese text", aBodyEn: "English text", aBodyHint: "Use ## for a small heading and - for a bullet.", aSort: "Order", aSave: "Save working copy", aPreview: "Preview", aVersions: "Published versions", aRestore: "Bring this version back", aPublish: "Publish", aPublishNote: "What changed", aRetire: "Remove from the public page", aRetireAsk: "Remove this from the public page?", aSelf: "You made the last edit, so another person has to publish it.", aNoEn: "No English yet", aSamples: "Sample multiple-choice questions are managed under Learning content.", aOpen: "Open the public page", aBy: "{u} edited {d}",
+    sDRAFT: "Not published", sLIVE: "Published", sDIRTY: "Unpublished edits", sRETIRED: "Removed",
+    e: { BAD_SLUG: "The address may contain only lowercase letters, digits and hyphens.", SLUG_TAKEN: "This address is already used.", NOTHING_NEW: "There is nothing new to publish." },
+  },
+};
+export default publicEn;

@@ -34,6 +34,8 @@ export const STAFF_SECTIONS = [
   "acad",
   "nacat",
   "nlm",
+  "pt",
+  "rpt",
 ] as const;
 
 type Tree = { [k: string]: string | Tree };
@@ -51,8 +53,8 @@ export function flatten(obj: object, prefix = "", out: Record<string, string> = 
 export function candidateMessages(): Record<string, string> {
   const all = flatten(en);
   const staff = new Set<string>(STAFF_SECTIONS);
-  // Keep news admin strings out too (news.adm*).
-  return Object.fromEntries(Object.entries(all).filter(([k]) => !staff.has(k.split(".")[0]) && !/^news\.adm/.test(k)));
+  // Keep admin strings out too (news.adm*, pub.a* / pub.k* / pub.s* labels of the staff page).
+  return Object.fromEntries(Object.entries(all).filter(([k]) => !staff.has(k.split(".")[0]) && !/^(news\.adm|pub\.(a[A-Z]|k[A-Z]|s[A-Z]|e\.))/.test(k)));
 }
 
 export const UI_TAG = (l: Locale) => `ui-${l}`;

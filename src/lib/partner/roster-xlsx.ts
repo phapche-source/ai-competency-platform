@@ -95,3 +95,12 @@ export async function rosterTemplate(): Promise<ArrayBuffer> {
   for (const i of [3, 4, 7]) ws.getColumn(i).numFmt = "@";
   return wb.xlsx.writeBuffer() as Promise<ArrayBuffer>;
 }
+
+export async function rosterResponse() {
+  return new Response(await rosterTemplate(), {
+    headers: {
+      "content-type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "content-disposition": 'attachment; filename="mau-danh-sach-thi-sinh.xlsx"',
+    },
+  });
+}

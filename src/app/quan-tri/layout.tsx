@@ -3,7 +3,10 @@ import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
+import { LEARN_EDITORS, RPL_ROLES } from "@/lib/learn/types";
+import { REPORT_ROLES } from "@/lib/report/types";
 import { ROLE_ADMINS } from "@/lib/roles";
+import { SITE_EDITORS } from "@/lib/site/docs";
 import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
 import { REG_VIEW } from "./dang-ky/shared";
@@ -24,6 +27,8 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/de-thi", label: "admin.forms", roles: STAFF_ROLES },
   { href: "/quan-tri/ma-tran", label: "acad.bp.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/nhiem-vu", label: "tk.nav", roles: TASK_VIEW },
+  { href: "/quan-tri/hoc-lieu", label: "ln.admNav", roles: LEARN_EDITORS },
+  { href: "/quan-tri/cong-nhan", label: "ln.raNav", roles: RPL_ROLES },
   { href: "/quan-tri/ca-thi", label: "sch.nav", roles: SCHEDULE_ROLES },
   { href: "/quan-tri/dieu-hanh", label: "eo.nav", roles: [...CHECKIN_ROLES, ...VENUE_ROLES] },
   { href: "/quan-tri/quy-dinh-thi", label: "eo.ruNav", roles: CHECKIN_ROLES },
@@ -31,6 +36,9 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/quan-tri/don-vi", label: "ops.nav", roles: PARTNER_ROLES },
+  { href: "/quan-tri/ho-so-thi-sinh", label: "pt.fNav", roles: PARTNER_ROLES },
+  { href: "/quan-tri/diem-thi", label: "pt.cNav", roles: PARTNER_ROLES },
+  { href: "/quan-tri/uu-dai", label: "pt.vNav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/nacat/lam-viec", label: "nacat.nav", roles: ["PRODUCT_OWNER"] },
   { href: "/quan-tri/check-in", label: "ci.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri#cam-ket", label: "dc.nav", roles: CHECKIN_ROLES },
@@ -41,8 +49,10 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tong-hop", label: "sum.nav", roles: SUMMARY_ROLES },
+  { href: "/quan-tri/bao-cao", label: "rpt.nav", roles: REPORT_ROLES },
   { href: "/quan-tri/nang-luc-so", label: "nlm.nav", roles: NLS_ROLES },
   { href: "/quan-tri/luu-tru-anh", label: "ret.nav", roles: ["DPO", "PRODUCT_OWNER"] },
+  { href: "/quan-tri/cong-khai", label: "pub.aNav", roles: SITE_EDITORS },
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/nguoi-dung", label: "admin.users", roles: [...ROLE_ADMINS, "DPO"] },
