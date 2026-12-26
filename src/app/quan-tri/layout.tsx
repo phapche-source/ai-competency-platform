@@ -3,6 +3,7 @@ import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
+import { LEARN_EDITORS, RPL_ROLES } from "@/lib/learn/types";
 import { ROLE_ADMINS } from "@/lib/roles";
 import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
@@ -20,6 +21,8 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/duyet-cau", label: "admin.review", roles: STAFF_ROLES },
   { href: "/quan-tri/de-thi", label: "admin.forms", roles: STAFF_ROLES },
   { href: "/quan-tri/nhiem-vu", label: "tk.nav", roles: TASK_VIEW },
+  { href: "/quan-tri/hoc-lieu", label: "ln.admNav", roles: LEARN_EDITORS },
+  { href: "/quan-tri/cong-nhan", label: "ln.raNav", roles: RPL_ROLES },
   { href: "/quan-tri/ca-thi", label: "sch.nav", roles: SCHEDULE_ROLES },
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },

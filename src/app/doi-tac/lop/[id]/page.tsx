@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ActionForm } from "@/app/quan-tri/action-form";
 import { Badge, vnDate } from "@/components/fields";
 import { getT } from "@/i18n/server";
-import { removeCohortMemberAction, saveCohortAction } from "@/lib/partner/actions";
+import { pick } from "@/lib/learn/types";
+import { enrolCohortAction, removeCohortMemberAction, saveCohortAction } from "@/lib/partner/actions";
 import { importCohortAction } from "@/lib/partner/cohort-import";
 import { requirePartner } from "@/lib/partner/me";
 import { rpc } from "@/lib/rpc";
@@ -15,10 +16,12 @@ type Member = {
   booking: { code: string | null; exam_date: string; hold_status: string; checked_in: boolean } | null;
 };
 
+type Learning = { paths: { id: string; name_vi: string; name_en: string | null; framework_code: string }[]; rows: { path_vi: string; path_en: string | null; name: string; has_account: boolean; progress: number }[] };
+
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!UUID.test(id)) notFound();
-  const [me, { t }, { data }] = await Promise.all([requirePartner(), getT(), rpc<{ cohort: Cohort; members: Member[] }>("app_partner_cohorts", { p_id: id })]);
+  const [me, { t, locale }, { data }, learning] = await Promise.all([requirePartner(), getT(), rpc<{ cohort: Cohort; members: Member[] }>("app_partner_cohorts", { p_id: id }), rpc<Learning>("app_partner_cohort_learning", { p_cohort: id })]);
   if (!data) notFound();
   const c = data.cohort;
   return (
@@ -54,6 +57,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </table>
         )}
       </section>
+      {learning.data && data.members.length > 0 && (learning.data.paths.length > 0 || learning.data.rows.length > 0) && (
+        <section className="card space-y-3 overflow-x-auto text-sm">
+          <h2 className="font-semibold">{t("ln.clLearn")}</h2>
+          <p className="text-xs text-slate-500">{t("ln.clNote")}</p>
+          <ActionForm action={enrolCohortAction} submit={t("ln.clEnrol")} className="flex flex-wrap items-center gap-2">
+            <input type="hidden" name="cohort_id" value={c.id} />
+            <select name="path_id" aria-label={t("ln.clPath")} className="input !w-auto max-w-full">{learning.data.paths.map((p) => <option key={p.id} value={p.id}>{p.framework_code} · {pick(locale, p.name_vi, p.name_en)}</option>)}</select>
+          </ActionForm>
+          {learning.data.rows.length > 0 && <table className="tbl"><tbody>{learning.data.rows.map((r) => <tr key={r.path_vi + r.name}><td>{r.name}</td><td>{pick(locale, r.path_vi, r.path_en)}</td><td>{r.has_account ? t("ln.progress", { n: r.progress }) : t("pt.mACCOUNT")}</td></tr>)}</tbody></table>}
+        </section>
+      )}
       <details className="card">
         <summary className="cursor-pointer font-semibold">{t("pt.navProfile")}</summary>
         <CohortForm campuses={me.campuses} c={c} />

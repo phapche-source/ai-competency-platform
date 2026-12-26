@@ -8,12 +8,18 @@ import { createUserClient } from "@/lib/supabase/server";
 type T = (key: MessageKey, vars?: Vars) => string;
 type DbError = { message: string; details?: string | null };
 
-/** A database error in words: the given message section first (its "e" group), then the shared desk texts. */
-export function errorText(t: T, error: DbError, section: "pt" = "pt"): string {
+/** Message sections of the newer areas; each may have an "e" group for the database's error codes. */
+const ERROR_SECTIONS = ["pt", "ln", "rpt", "pub"];
+
+/** A database error in words: the area's own text first, then the shared desk texts. */
+export function errorText(t: T, error: DbError): string {
   const code = error.message.match(/\b[A-Z][A-Z]+(?:_[A-Z]+)+\b/)?.[0];
-  const key = `${section}.e.${code}`;
-  const text = code ? t(key as MessageKey) : key;
-  return text === key ? rpcError(t, error) : text;
+  for (const section of code ? ERROR_SECTIONS : []) {
+    const key = `${section}.e.${code}`;
+    const text = t(key as MessageKey);
+    if (text !== key) return text;
+  }
+  return rpcError(t, error);
 }
 
 /** Calls a database function as the signed-in user. The function itself checks who may call it. */

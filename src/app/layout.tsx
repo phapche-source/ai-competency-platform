@@ -7,6 +7,7 @@ import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
+import { ScreenRefresher } from "@/components/screen-refresher";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <body className={font.className}>
         <I18nProvider locale={locale} messages={pickSections(messages, BASE_SECTIONS)}>
+          <ScreenRefresher />
           <SiteHeader
             menuLabel={t("nav.menu")}
             items={[
@@ -41,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               menuLabel: t("acct.menu"), signedInLabel: t("acct.signedInAs"), logoutLabel: t("nav.logout"), logout: signOut,
               items: [
                 { href: "/ho-so", label: t("profile.nav") },
+                { href: "/hoc-tap", label: t("ln.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
                 ...(hasAnyRole(user, ["PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"]) ? [{ href: "/doi-tac", label: t("pt.portal") }] : []),
@@ -68,6 +71,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="font-semibold text-white">{t("site.footCandidates")}</p>
                 <Link href="/dang-ky-thi" className="block hover:text-white">{t("book.nav")}</Link>
                 <Link href="/thi" className="block hover:text-white">{t("nav.theory")}</Link>
+                <Link href="/hoc-tap" className="block hover:text-white">{t("ln.nav")}</Link>
                 <Link href="/xac-minh" className="block hover:text-white">{t("cred.verifyNav")}</Link>
               </div>
               <div className="space-y-2 text-sm">

@@ -71,6 +71,8 @@ export async function saveCohortAction(f: FormData) {
 }
 export const removeCohortMemberAction = async (f: FormData) => act("app_partner_cohort_remove", { p_member: field(f, "id") }, PORTAL);
 
+export const enrolCohortAction = async (f: FormData) => act("app_partner_cohort_enrol", { p_cohort: field(f, "cohort_id"), p_path: field(f, "path_id") }, PORTAL);
+
 export async function saveBrandingAction(f: FormData): Promise<ActionResult> {
   const { t } = await getT();
   const file = f.get("logo");
