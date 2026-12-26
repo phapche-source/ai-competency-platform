@@ -2,7 +2,7 @@
 const partnerVi = {
   pt: {
     portal: "Cổng đối tác", portalLead: "Dành cho trường và đơn vị phối hợp tổ chức thi với AIVAC.", open: "Mở", all: "Tất cả", none: "Chưa có dữ liệu.", choose: "Chọn", add: "Thêm", save: "Lưu", yes: "Có", no: "Không", note: "Ghi chú", from: "Từ ngày", to: "Đến ngày", status: "Trạng thái", active: "Đang hoạt động", inactive: "Tạm khóa", lock: "Tạm khóa", unlock: "Mở lại", framework: "Nhóm", search: "Tìm", unlimited: "Mọi nhóm", sent: "Đã gửi.",
-    navHome: "Tổng quan", navProfile: "Hồ sơ đơn vị", navClasses: "Lớp, đoàn", navRegister: "Đăng ký thi", navFiles: "Kiểm tra hồ sơ", navPay: "Thanh toán", navCenters: "Điểm thi", navPeople: "Người dùng", navBrand: "Nhận diện báo cáo", navReport: "Báo cáo kết quả",
+    navHome: "Tổng quan", navProfile: "Hồ sơ đơn vị", navClasses: "Lớp, đoàn", navRegister: "Đăng ký thi", navFiles: "Kiểm tra hồ sơ", navConsent: "Đồng ý của phụ huynh", navPay: "Thanh toán", navCenters: "Điểm thi", navPeople: "Người dùng", navBrand: "Nhận diện báo cáo", navReport: "Báo cáo kết quả",
     admOrgs: "Đơn vị đối tác", admList: "Danh sách đơn vị", admApps: "Đăng ký chờ duyệt", admAppsNone: "Không có đăng ký nào chờ duyệt.", admDecided: "Đã xử lý gần đây", approve: "Duyệt", reject: "Từ chối", rejectWhy: "Lý do từ chối hoặc ghi chú", by: "Người gửi: {email}", approved: "Đã duyệt", rejected: "Đã từ chối", pending: "Chờ duyệt", withdrawn: "Đã rút",
     members: "{n} người dùng", bookings: "{n} lượt đăng ký", contractTo: "Hợp đồng đến {date}", noContract: "Chưa có hợp đồng hiệu lực",
     kSCHOOL: "Trường, đơn vị", kCAMPUS: "Cơ sở, phân hiệu", kEXAM_CENTER: "Điểm thi",

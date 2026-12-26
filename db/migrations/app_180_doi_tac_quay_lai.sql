@@ -2,6 +2,8 @@
 -- Bookings, payments, organisations and venues themselves stay.
 drop trigger if exists partner_booking_guard on aivac_core.exam_bookings;
 drop trigger if exists partner_batch_guard on aivac_core.exam_booking_batches;
+drop trigger if exists partner_payment_guard on aivac_core.payment_obligations;
+drop function if exists aivac_core.partner_payment_guard();
 do $$ declare f record; begin
   for f in select p.oid::regprocedure s from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where (n.nspname = 'public' and (p.proname in ('app_vouchers','app_voucher_save','app_voucher_set_status','app_voucher_apply','app_centers_admin','app_candidate_compliance') or p.proname like 'app\_partner\_%' or p.proname like 'app\_center\_%'))

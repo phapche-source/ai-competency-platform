@@ -1,7 +1,7 @@
 const partnerEn = {
   pt: {
     portal: "Partner portal", portalLead: "For schools and organisations that run exams with AIVAC.", open: "Open", all: "All", none: "Nothing here yet.", choose: "Choose", add: "Add", save: "Save", yes: "Yes", no: "No", note: "Note", from: "From", to: "To", status: "Status", active: "Active", inactive: "Suspended", lock: "Suspend", unlock: "Reopen", framework: "Group", search: "Search", unlimited: "Every group", sent: "Sent.",
-    navHome: "Overview", navProfile: "Organisation", navClasses: "Classes", navRegister: "Exam registration", navFiles: "File check", navPay: "Payments", navCenters: "Venues", navPeople: "People", navBrand: "Report branding", navReport: "Results report",
+    navHome: "Overview", navProfile: "Organisation", navClasses: "Classes", navRegister: "Exam registration", navFiles: "File check", navConsent: "Guardian consent", navPay: "Payments", navCenters: "Venues", navPeople: "People", navBrand: "Report branding", navReport: "Results report",
     admOrgs: "Partner organisations", admList: "Organisations", admApps: "Applications to review", admAppsNone: "No application is waiting.", admDecided: "Recently decided", approve: "Approve", reject: "Reject", rejectWhy: "Reason for rejecting, or a note", by: "Sent by: {email}", approved: "Approved", rejected: "Rejected", pending: "Waiting", withdrawn: "Withdrawn",
     members: "{n} people", bookings: "{n} registrations", contractTo: "Contract until {date}", noContract: "No contract in force",
     kSCHOOL: "School or organisation", kCAMPUS: "Campus", kEXAM_CENTER: "Exam venue",

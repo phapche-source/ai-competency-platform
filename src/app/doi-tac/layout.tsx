@@ -7,7 +7,7 @@ import { partnerMe } from "@/lib/partner/me";
 
 const NAV: { href: string; label: MessageKey }[] = [
   { href: "/doi-tac", label: "pt.navHome" }, { href: "/doi-tac/lop", label: "pt.navClasses" }, { href: "/doi-tac/dang-ky", label: "pt.navRegister" },
-  { href: "/doi-tac/kiem-tra", label: "pt.navFiles" }, { href: "/doi-tac/thanh-toan", label: "pt.navPay" },
+  { href: "/doi-tac/kiem-tra", label: "pt.navFiles" }, { href: "/doi-tac/dong-y", label: "pt.navConsent" }, { href: "/doi-tac/thanh-toan", label: "pt.navPay" },
   { href: "/doi-tac/diem-thi", label: "pt.navCenters" }, { href: "/doi-tac/ho-so", label: "pt.navProfile" }, { href: "/doi-tac/nguoi-dung", label: "pt.navPeople" }, { href: "/doi-tac/nhan-dien", label: "pt.navBrand" },
 ];
 

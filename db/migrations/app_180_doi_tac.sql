@@ -200,17 +200,32 @@ end $$;
 drop trigger if exists partner_booking_guard on aivac_core.exam_bookings;
 create trigger partner_booking_guard before insert on aivac_core.exam_bookings for each row execute function aivac_core.partner_booking_guard();
 
-/* Same contract rule while a list is only being checked, so the school learns it before confirming. */
+/* Same rules while a list is only being checked, so the school learns them before confirming and never gets half a class booked. */
 create or replace function aivac_core.partner_batch_guard() returns trigger language plpgsql security definer set search_path to '' as $$
+declare v_today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date; v_new int := coalesce((new.error_summary->>'valid')::int, 0);
 begin
+  if new.status not in ('DRAFT','PREVIEW_READY') then return new; end if;
   if new.framework_code is not null and not aivac_core.partner_contract_covers(new.org_id, new.framework_code)
      and (not aivac_core.is_partner_ops() or exists (select 1 from aivac_core.partner_contracts c where c.org_id = new.org_id)) then
     raise exception 'CONTRACT_NOT_COVERING' using errcode = '22023';
   end if;
+  if new.status = 'PREVIEW_READY' and v_new > 0 and exists (select 1 from aivac_core.partner_quotas q where q.org_id = new.org_id and q.is_active and v_today between q.valid_from and q.valid_to
+      and (q.framework_code is null or q.framework_code = new.framework_code) and aivac_core.partner_seats_used(q.org_id, q.framework_code, q.valid_from, q.valid_to) + v_new > q.seats) then
+    raise exception 'QUOTA_EXCEEDED' using errcode = '22023';
+  end if;
   return new;
 end $$;
 drop trigger if exists partner_batch_guard on aivac_core.exam_booking_batches;
-create trigger partner_batch_guard before insert or update of framework_code on aivac_core.exam_booking_batches for each row execute function aivac_core.partner_batch_guard();
+create trigger partner_batch_guard before insert or update of framework_code, status on aivac_core.exam_booking_batches for each row execute function aivac_core.partner_batch_guard();
+
+/* A school reporting a transfer again must not turn money the accountant already confirmed back into "reported". */
+create or replace function aivac_core.partner_payment_guard() returns trigger language plpgsql set search_path to '' as $$
+begin
+  raise exception 'NOT_WAITING_PAYMENT' using errcode = '22023';
+end $$;
+drop trigger if exists partner_payment_guard on aivac_core.payment_obligations;
+create trigger partner_payment_guard before update of reconciliation_status on aivac_core.payment_obligations
+  for each row when (old.reconciliation_status = 'VERIFIED' and new.reconciliation_status = 'REPORTED') execute function aivac_core.partner_payment_guard();
 
 create or replace function aivac_core.quota_rows(p_org uuid) returns jsonb language sql stable security definer set search_path to '' as $$
   select coalesce(jsonb_agg(jsonb_build_object('id', q.id, 'kind', q.kind, 'framework_code', q.framework_code, 'seats', q.seats,
