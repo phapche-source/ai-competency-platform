@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { theoryCoverage } from "@/lib/bank/coverage";
+import { readRpc } from "@/lib/admin-rpc";
 import { getT } from "@/i18n/server";
 import { CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES, VENUE_ROLES } from "@/lib/auth";
 import { loadSchedule } from "@/lib/booking/server";
@@ -9,10 +10,17 @@ import { formatExamDate, vnToday } from "@/lib/booking/types";
 export default async function Page({ searchParams }: { searchParams: Promise<{ ck?: string; d?: string }> }) {
   const user = await requireRole([...STAFF_ROLES, ...VENUE_ROLES]);
   if (!hasAnyRole(user, STAFF_ROLES)) redirect("/quan-tri/dieu-hanh");
-  const [rows, { t, locale }, { centers }, { ck, d = "" }] = await Promise.all([theoryCoverage(), getT(), loadSchedule(), searchParams]);
+  const [rows, { t, locale }, { centers }, { ck, d = "" }, reviews] = await Promise.all([theoryCoverage(), getT(), loadSchedule(), searchParams, readRpc<{ id: string; days: number; active: boolean }[]>("app_review_calendar")]);
+  const due = (reviews.data ?? []).filter((r) => r.active && r.days <= 30);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : vnToday();
   return (
     <div className="space-y-6">
+      {due.length > 0 && (
+        <section className="card border-amber-300 bg-amber-50 text-sm">
+          <h2 className="font-semibold">{t("acad.rv.due")}</h2>
+          <p>{t("acad.rv.dueLine", { n: due.length, m: due.filter((r) => r.days < 0).length })} <Link className="underline" href="/quan-tri/khung/ra-soat">{t("acad.rv.tab")}</Link></p>
+        </section>
+      )}
       <section id="cam-ket" className="card space-y-3">
         <h2 className="text-lg font-semibold">{t("dc.title")}</h2>
         <p className="text-sm text-slate-600">{t("dc.lead")}</p>

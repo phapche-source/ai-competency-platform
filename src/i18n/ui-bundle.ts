@@ -11,7 +11,28 @@ import en from "./messages/en";
  */
 
 /** Sections only staff see; they stay in English for the added languages. */
-export const STAFF_SECTIONS = ["rp", "sum", "adm", "admin", "fin", "ci", "ret", "tl", "desk", "sch", "reg", "rf", "mk", "bd", "tk", "fp", "lg", "xo", "eo"] as const;
+export const STAFF_SECTIONS = [
+  "rp",
+  "sum",
+  "adm",
+  "admin",
+  "fin",
+  "ci",
+  "ret",
+  "tl",
+  "desk",
+  "sch",
+  "reg",
+  "rf",
+  "mk",
+  "bd",
+  "tk",
+  "fp",
+  "lg",
+  "xo",
+  "eo",
+  "acad",
+] as const;
 
 type Tree = { [k: string]: string | Tree };
 
