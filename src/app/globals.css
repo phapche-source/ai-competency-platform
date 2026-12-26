@@ -53,3 +53,6 @@ html, body { overflow-x: clip; }
 /* Exam room: only the exam on screen, so nobody leaves it by touching the menu. */
 body:has([data-exam-room]) > header, body:has([data-exam-room]) > footer { display: none; }
 body:has([data-exam-room]) > main { padding-top: 1rem; padding-bottom: 1rem; }
+
+/* NACAT-O report: paper holds the report only. */
+@media print { body:has(.nacat-report) > :is(header, footer) { display: none; } body:has(.nacat-report) > main { max-width: none; padding: 0; } }

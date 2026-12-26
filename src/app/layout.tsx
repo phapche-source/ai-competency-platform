@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Be_Vietnam_Pro } from "next/font/google";
 import "./globals.css";
-import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
+import { getSessionUser, hasAnyRole, STAFF_ROLES, VENUE_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
@@ -33,10 +33,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             items={[
               { href: "/khung", label: t("nav.framework") },
               { href: "/khung-quoc-te", label: t("site.navIntl") },
+              { href: "/nacat", label: t("nacat.nav") },
               { href: "/tin-tuc", label: t("site.navNews") },
               { href: "/thi", label: t("nav.theory") },
               ...(user ? [{ href: "/thuc-hanh", label: t("prac.nav") }] : []),
-              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
+              ...(hasAnyRole(user, [...STAFF_ROLES, ...VENUE_ROLES]) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
             ]}
             account={user ? {
               email: user.email ?? "",
@@ -47,6 +48,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
                 ...(hasAnyRole(user, ["PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"]) ? [{ href: "/doi-tac", label: t("pt.portal") }] : []),
+                { href: "/nang-luc-so", label: t("nl.title") },
               ],
             } : null}
             login={{ href: "/dang-nhap", label: t("nav.login") }}
@@ -64,6 +66,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="font-semibold text-white">{t("site.footExplore")}</p>
                 <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
                 <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
+                <Link href="/nacat" className="block hover:text-white">{t("nacat.nav")}</Link>
+                <Link href="/nang-luc-so" className="block hover:text-white">{t("nl.title")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
                 <Link href="/doi-tac" className="block hover:text-white">{t("pt.portal")}</Link>
               </div>
