@@ -31,5 +31,5 @@ export async function runRpc(a: RpcAction | undefined, f: FormData): Promise<Act
   const { error } = await supabase.rpc(a.fn, args);
   if (error) return { error: rpcError(t, error) };
   for (const p of a.paths) revalidatePath(p, "page");
-  return { ok: t(a.ok ?? "desk.saved") };
+  return { ok: t(a.ok ?? "desk.saved"), refreshed: true };
 }

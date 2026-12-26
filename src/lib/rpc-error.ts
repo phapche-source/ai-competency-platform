@@ -16,4 +16,5 @@ export function rpcError(t: T, error: { message: string; details?: string | null
 }
 
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export type ActionResult = { ok?: string; error?: string };
+/** `refreshed`: the action also sent the page again, so the form can check that it arrived. */
+export type ActionResult = { ok?: string; error?: string; refreshed?: boolean };

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { rpcError } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -24,7 +25,7 @@ async function rpc(fn: string, args: Record<string, unknown>) {
         : m.includes("ALREADY_ASSIGNED_OTHER_PASS") ? t("rp.errOtherPass")
         : m.includes("PASS_ALREADY_COMPLETED") ? t("rp.errCompleted")
         : m.includes("RATER_NOT_ACTIVE") ? t("rp.errInactive")
-        : m.includes("NO_RUBRIC") ? t("rp.errRubric") : m,
+        : m.includes("NO_RUBRIC") ? t("rp.errRubric") : rpcError(t, error),
     };
   }
   revalidatePath("/quan-tri/phan-cong");

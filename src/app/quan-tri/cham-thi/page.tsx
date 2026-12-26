@@ -15,7 +15,7 @@ export default async function RaterQueue() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("adm.rtTitle")}</h1>
-      <p className="text-sm text-slate-600">{t("adm.rtLead")}</p>
+      <p className="text-sm text-slate-600">{t("adm.rtLead")} <Link className="text-[var(--brand)] underline" href="/quan-tri/cham-thi/hieu-chuan">{t("mr.mine")}</Link></p>
       {error ? <p className="card text-amber-800">{/does not exist|could not find/i.test(error.message) ? t("adm.rtNotReady") : error.message}</p>
         : !rows.length ? <p className="card text-slate-600">{t("adm.rtEmpty")}</p> : (
         <>

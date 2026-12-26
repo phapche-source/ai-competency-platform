@@ -19,6 +19,9 @@ const reviewEn: typeof vi = {
     yes: "Yes", no: "No", none: "Nothing here yet.", back: "← Back", open: "Open", save: "Save", by: "{name}, {at}", details: "Details",
     nav: { ap: "Appeals", an: "Exam anomalies" },
     e: {
+      RATER_AUTH_EXPIRED: "This rater's right to mark has expired.", RATER_WRONG_GROUP: "This rater may not mark this group or level.", RATER_NOT_CALIBRATED: "This rater has not passed calibration, or it has expired.", CANNOT_AUTHORISE_SELF: "You cannot give yourself marking rights.",
+      SAMPLE_NOT_APPROVED: "One of the sample papers is not approved.", OWN_SAMPLE: "You wrote or approved this sample, so it cannot calibrate you.", MISSING_CRITERION: "Choose a level for every criterion.", ALREADY_SCORED: "This paper has already been marked.", NOT_A_RATER: "Your account is not in the rater list.", RUBRIC_IN_USE: "This rubric has been used, so its wording is locked.",
+      AI_MARKING_OFF: "The AI suggestion is off, or you have not saved your marks yet.", BAD_PARAM: "A field is empty or not valid.",
       REASON_TOO_SHORT: "The text is too short. Please explain more.", NOT_FOUND: "This record was not found.", APPEAL_WINDOW_CLOSED: "The appeal period is over.", APPEAL_ALREADY_OPEN: "An appeal on this is already open.", APPEAL_USED: "This result has already been appealed once.",
       APPEAL_CLOSED: "This appeal is closed.", REPLY_CLOSED: "You have already answered, or the case is closed.", RECEIVE_FIRST: "Receive the appeal first, so the evidence is locked.", REVIEWER_NOT_INDEPENDENT: "This person marked or signed the exam, or has no suitable role.",
       INDEPENDENCE_REQUIRED: "Please confirm you have no interest in this exam.", ALREADY_PROPOSED: "The board has proposed a conclusion, so the opinion can no longer change.", OPINION_REQUIRED: "The independent reviewer's opinion is needed first.",

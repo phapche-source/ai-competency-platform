@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { ActionResult } from "@/lib/rpc-error";
 
@@ -13,17 +13,25 @@ export function ActionForm({ action, submit, ghost, disabled, confirm, onDone, c
 }) {
   const { t } = useT();
   const [state, setState] = useState<ActionResult | null>(null);
-  const [pending, start] = useTransition();
+  const [pending, setPending] = useState(false);
+  // The content is a new object every time the server sends this page again.
+  const shown = useRef(children);
+  useEffect(() => { shown.current = children; }, [children]);
   return (
-    <form className={className} onSubmit={(e) => {
+    <form className={className} onSubmit={async (e) => {
       e.preventDefault();
       if (confirm && !window.confirm(confirm)) return;
-      const data = new FormData(e.currentTarget);
-      start(async () => {
-        const r = await action(data).catch(() => ({ error: t("common.error") }) as ActionResult);
-        setState(r);
-        if (r.ok) onDone?.();
-      });
+      const form = e.currentTarget;
+      const data = new FormData(form);
+      const before = shown.current;
+      setPending(true);
+      const r = await action(data).catch(() => ({ error: t("common.error") }) as ActionResult);
+      setPending(false);
+      setState(r);
+      if (r.ok) onDone?.();
+      // About one time in three on long pages the browser receives the refreshed page but never shows it (Next 15.5).
+      // The change is saved, so load the page again rather than leave old content on screen.
+      if (r.refreshed) setTimeout(() => { if (shown.current === before && document.contains(form)) window.location.reload(); }, 1200);
     }}>
       {children}
       {state && <p role="status" className={`rounded-lg px-3 py-2 text-sm ${state.error ? "bg-red-50 text-red-700" : "bg-emerald-50 text-emerald-800"}`}>{state.error ?? state.ok}</p>}

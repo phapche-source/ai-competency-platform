@@ -31,7 +31,7 @@ export default async function RatingAdmin({ searchParams }: { searchParams: Prom
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold">{t("rp.title")}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t("rp.lead")}</p>
+        <p className="mt-1 text-sm text-slate-600">{t("rp.lead")} <Link className="text-[var(--brand)] underline" href="/quan-tri/phan-cong/ho-so">{t("mr.files")}</Link></p>
       </div>
       {notReady && <p className="card text-amber-800">{t("rp.notReady")}</p>}
 

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { suggestMarks } from "@/lib/ai/mark";
 import { rpcError, UUID, type ActionResult } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -84,4 +85,29 @@ export async function returnRatingAction(f: FormData): Promise<ActionResult> {
   });
   if (error) return { error: rpcError(t, error) };
   return { ok: t("bd.retOk") };
+}
+
+/** The AI's opinion on a paper this rater has already marked. Off by default: every call costs money. */
+export async function aiMarkAction(f: FormData): Promise<ActionResult> {
+  await requireRole(["RATER", "CHIEF_RATER", "MODERATOR"]);
+  const { t } = await getT();
+  const id = String(f.get("id") ?? "");
+  if (!UUID.test(id)) return { error: t("adm.err.BAD_PARAM") };
+  const supabase = await createUserClient();
+  const [paper, aids] = await Promise.all([supabase.rpc("app_rater_paper", { p_assignment_id: id }), supabase.rpc("app_rater_aids", { p_assignment_id: id })]);
+  const error = paper.error ?? aids.error;
+  if (error) return { error: rpcError(t, error) };
+  if (!aids.data.ai_on || paper.data.status !== "COMPLETED" || paper.data.kind !== "TASK") return { error: t("wk.e.AI_MARKING_OFF") };
+  if (!process.env.ANTHROPIC_API_KEY) return { error: t("mr.aiFail") };
+  try {
+    const { task, submission, rubric } = paper.data;
+    const { result, model } = await suggestMarks([task?.title_vi ?? task?.title_en, task?.scenario_vi ?? task?.scenario_en, task?.expected_outputs].filter(Boolean).join("\n\n"), submission?.text ?? "", rubric?.criteria ?? []);
+    const saved = await supabase.rpc("app_ai_mark_save", { p_assignment_id: id, p_model: model, p_result: result });
+    if (saved.error) return { error: rpcError(t, saved.error) };
+  } catch (e) {
+    console.error("ai marking", e instanceof Error ? e.message : e);
+    return { error: t("mr.aiFail") };
+  }
+  revalidatePath("/quan-tri/cham-thi/[assignmentId]", "page");
+  return { ok: t("desk.saved"), refreshed: true };
 }

@@ -18,6 +18,9 @@ const reviewVi = {
     yes: "Có", no: "Không", none: "Chưa có mục nào.", back: "← Quay lại", open: "Mở", save: "Lưu", by: "{name}, {at}", details: "Chi tiết",
     nav: { ap: "Phúc khảo", an: "Bất thường kỳ thi" },
     e: {
+      RATER_AUTH_EXPIRED: "Giám khảo này đã hết hạn được phép chấm.", RATER_WRONG_GROUP: "Giám khảo này không được phân chấm nhóm hoặc bậc của bài.", RATER_NOT_CALIBRATED: "Giám khảo này chưa đạt hiệu chuẩn hoặc hiệu chuẩn đã hết hạn.", CANNOT_AUTHORISE_SELF: "Bạn không tự cấp quyền chấm cho chính mình được.",
+      SAMPLE_NOT_APPROVED: "Có bài mẫu chưa được duyệt.", OWN_SAMPLE: "Bạn đã soạn hoặc duyệt bài mẫu này nên không dùng nó để hiệu chuẩn cho bạn được.", MISSING_CRITERION: "Hãy chọn bậc cho mọi tiêu chí.", ALREADY_SCORED: "Bài này đã được chấm.", NOT_A_RATER: "Tài khoản của bạn chưa có trong danh sách giám khảo.", RUBRIC_IN_USE: "Bảng chấm này đã được dùng nên lời văn đã khóa.",
+      AI_MARKING_OFF: "Gợi ý của AI đang tắt, hoặc bạn chưa lưu điểm bài này.", BAD_PARAM: "Còn ô chưa điền hoặc điền chưa đúng.",
       REASON_TOO_SHORT: "Nội dung còn quá ngắn, hãy viết rõ hơn.", NOT_FOUND: "Không tìm thấy hồ sơ này.", APPEAL_WINDOW_CLOSED: "Đã quá hạn nộp đơn.", APPEAL_ALREADY_OPEN: "Đã có đơn đang xử lý cho mục này.", APPEAL_USED: "Kết quả này đã được phúc khảo một lần.",
       APPEAL_CLOSED: "Đơn này đã kết thúc.", REPLY_CLOSED: "Bạn đã phản hồi, hoặc vụ việc đã có kết luận.", RECEIVE_FIRST: "Hãy tiếp nhận đơn để đóng băng bằng chứng trước.", REVIEWER_NOT_INDEPENDENT: "Người này đã chấm hoặc ký bài, hoặc không có vai trò phù hợp.",
       INDEPENDENCE_REQUIRED: "Hãy xác nhận bạn không có lợi ích liên quan tới bài này.", ALREADY_PROPOSED: "Hội đồng đã đề xuất kết luận nên không sửa ý kiến được nữa.", OPINION_REQUIRED: "Cần có ý kiến của người xem xét độc lập trước.",
