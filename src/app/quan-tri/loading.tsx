@@ -1,7 +1,8 @@
-import { getT } from "@/i18n/server";
+"use client";
+import { useT } from "@/i18n/client";
 
-export default async function Loading() {
-  const { t } = await getT();
+export default function Loading() {
+  const { t } = useT();
   return (
     <div className="space-y-4" role="status" aria-label={t("sys.loading")}>
       <div className="skeleton h-8 w-1/2" />
