@@ -18,6 +18,7 @@
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "exceljs": "^4.4.0",
+    "fast-xml-parser": "^5.12.2",
     "jszip": "^3.10.2",
     "next": "15.5.29",
     "pdf-lib": "^1.17.1",

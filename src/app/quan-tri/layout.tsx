@@ -9,6 +9,7 @@ import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
 import { REG_VIEW } from "./dang-ky/shared";
 import { PARTNER_ROLES } from "./don-vi/shared";
+import { ANY_ROLE as NLS_ROLES } from "./nang-luc-so/shared";
 import { TASK_VIEW } from "./nhiem-vu/shared";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
 
@@ -17,6 +18,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri", label: "admin.overview", roles: STAFF_ROLES },
   { href: "/quan-tri/khung", label: "acad.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/ngan-hang", label: "admin.bank", roles: STAFF_ROLES },
+  { href: "/quan-tri/kho-cau", label: "acad.bk.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/ngan-hang/nhap", label: "admin.import", roles: BANK_EDITORS },
   { href: "/quan-tri/ai-ra-de", label: "admin.ai", roles: BANK_EDITORS },
   { href: "/quan-tri/duyet-cau", label: "admin.review", roles: STAFF_ROLES },
@@ -29,6 +31,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/quan-tri/don-vi", label: "ops.nav", roles: PARTNER_ROLES },
+  { href: "/nacat/lam-viec", label: "nacat.nav", roles: ["PRODUCT_OWNER"] },
   { href: "/quan-tri/check-in", label: "ci.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri#cam-ket", label: "dc.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri/giam-sat", label: "admin.proctoring", roles: CHECKIN_ROLES },
@@ -44,6 +47,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/bat-thuong", label: "wk.nav.an", roles: INCIDENT_VIEW },
   { href: "/quan-tri/an-toan", label: "sc.navStaff", roles: ["EXAM_OPS", "EXAM_BOARD", "DPO", "PRODUCT_OWNER", "PROCTOR"] },
   { href: "/quan-tri/tong-hop", label: "sum.nav", roles: SUMMARY_ROLES },
+  { href: "/quan-tri/nang-luc-so", label: "nlm.nav", roles: NLS_ROLES },
   { href: "/quan-tri/luu-tru-anh", label: "ret.nav", roles: ["DPO", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },

@@ -12,6 +12,10 @@ export function validAnswer(a: unknown): a is ExamAnswer | null {
   return false;
 }
 
+/** Files a candidate may attach to a practical task. */
+export const MAX_FILE = 20 * 1024 * 1024;
+export const FILE_TYPES = /^(application\/(pdf|zip|x-zip-compressed|msword|vnd\.openxmlformats-officedocument\.[\w.]+|vnd\.ms-excel|vnd\.ms-powerpoint)|image\/(png|jpeg|webp)|text\/(plain|csv|markdown)|video\/(mp4|webm|quicktime))$/;
+
 export const validSeq = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 20;
 
 export function validPayload(x: unknown): x is SavePayload {

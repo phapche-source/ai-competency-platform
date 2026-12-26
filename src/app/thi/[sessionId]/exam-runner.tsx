@@ -45,7 +45,8 @@ type Change = { answer: ExamAnswer | null; flagged: boolean };
 type SubmitReply = { ok: boolean; next?: string; outcome?: string; error?: string };
 const posKey = (id: string) => `aivac-pos:${id}`;
 
-export function ExamRunner({ session }: { session: ExamSession }) {
+/** `api` = where answers are saved and handed in; other programmes use their own address. */
+export function ExamRunner({ session, api = "/api/thi" }: { session: ExamSession; api?: string }) {
   const { t, locale } = useT();
   const clock = useExamClock();
   const id = session.session_id;
@@ -69,7 +70,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
   const [submitting, setSubmitting] = useState(false);
   const submitRef = useRef<(auto: boolean) => void>(() => {});
 
-  const { box, state: save } = useOutbox<Change>(id, `/api/thi/${id}/luu`, {
+  const { box, state: save } = useOutbox<Change>(id, `${api}/${id}/luu`, {
     onServerTime: clock.sync,
     onResult: (r) => { if (r.outcome === "closed") submitRef.current(true); },
   });
@@ -96,7 +97,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
       // After the deadline the server accepts no more answers, so there is no point in waiting for them.
       const sent = await box.drain(deadline > clock.now() ? 12_000 : 3_000);
       if (!sent && deadline > clock.now()) { setSubmitErr(t("room.submitWaiting", { n: box.size })); continue; }
-      const r = await postJson<SubmitReply>(`/api/thi/${id}/nop`, {}, 60_000).catch((): SubmitReply => ({ ok: false, error: t("room.submitOffline") }));
+      const r = await postJson<SubmitReply>(`${api}/${id}/nop`, {}, 60_000).catch((): SubmitReply => ({ ok: false, error: t("room.submitOffline") }));
       if (r.ok && r.next) {
         box.clear();
         try { sessionStorage.removeItem(posKey(id)); } catch { /* storage blocked */ }
@@ -107,7 +108,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
     }
     busy.current = false;
     if (alive.current) setSubmitting(false);
-  }, [box, clock, deadline, id, t]);
+  }, [api, box, clock, deadline, id, t]);
   useEffect(() => { submitRef.current = (auto) => void doSubmit(auto); }, [doSubmit]);
 
   const autoSubmitted = useRef(false);
