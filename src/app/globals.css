@@ -42,3 +42,8 @@ html, body { overflow-x: clip; }
 .auth-label { @apply block text-sm font-medium text-slate-700; }
 .auth-input { @apply mt-1.5 px-4 py-3 text-base font-normal; }
 .auth-btn { @apply w-full justify-center py-3 text-base; }
+
+/* Placeholder blocks while a page is loading. */
+.skeleton { border-radius: 0.5rem; background: linear-gradient(90deg, #e8eef7 25%, #f4f8fd 50%, #e8eef7 75%); background-size: 200% 100%; animation: skeleton 1.4s ease-in-out infinite; }
+@keyframes skeleton { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }

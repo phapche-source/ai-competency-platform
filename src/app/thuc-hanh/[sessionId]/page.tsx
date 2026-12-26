@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { examErrorText, getT, getLocale } from "@/i18n/server";
@@ -54,10 +55,12 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
     );
   }
   overlayPractical(s, await sessionTranslations(sessionId, await getLocale()));
+  const identity = await checkinIdentity();
+  const resume = (await cookies()).has(`ci_${sessionId}`);
   return (
-    <Proctored sessionId={s.session_id} mode="practical" identity={await checkinIdentity()}>
+    <Proctored sessionId={s.session_id} mode="practical" identity={identity} serverNow={Date.now()} resume={resume}>
       {partial && <p className="mb-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{t("prac.partialDone")}</p>}
-      <PracticalRunner session={s} slots={taskSlots(s)} serverNow={Date.now()} />
+      <PracticalRunner session={s} slots={taskSlots(s)} />
     </Proctored>
   );
 }

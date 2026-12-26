@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth";
-import { getT } from "@/i18n/server";
+import { friendlyDetail, getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -26,7 +26,7 @@ export async function saveProfileAction(_prev: State, form: FormData): Promise<S
     const ext = f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
     const path = `${user.id}/${key}-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("candidate-documents").upload(path, f, { contentType: f.type, upsert: false });
-    if (error) return /Bucket not found|row-level security/i.test(error.message) ? err("NOT_READY") : err("OTHER", error.message);
+    if (error) return /Bucket not found|row-level security/i.test(error.message) ? err("NOT_READY") : err("OTHER", await friendlyDetail(error.message));
     paths[key] = path;
   }
 
@@ -47,7 +47,7 @@ export async function saveProfileAction(_prev: State, form: FormData): Promise<S
   if (error) {
     if (/does not exist|could not find the function/i.test(error.message)) return err("NOT_READY");
     const code = ERR.find((c) => error.message.includes(c));
-    return code ? err(code) : err("OTHER", error.message);
+    return code ? err(code) : err("OTHER", await friendlyDetail(error.message));
   }
   revalidatePath("/ho-so");
   return { ok: true };

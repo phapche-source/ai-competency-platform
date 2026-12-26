@@ -5,6 +5,7 @@ import "./globals.css";
 import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
+import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -23,7 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <body className={font.className}>
-        <I18nProvider locale={locale} messages={messages}>
+        <I18nProvider locale={locale} messages={pickSections(messages, BASE_SECTIONS)}>
           <SiteHeader
             menuLabel={t("nav.menu")}
             items={[

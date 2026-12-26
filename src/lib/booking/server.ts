@@ -1,15 +1,22 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import { publicClient } from "@/lib/supabase/public";
+import { ttlCache } from "@/lib/ttl-cache";
 import { sendBookingConfirmed } from "@/lib/email/booking-emails";
 import { bookableDate, type BookingCard, type Center, type Slot } from "./types";
 
 export const notReady = (msg: string) => /does not exist|could not find the function|schema cache/i.test(msg);
 
 /** Open exam slots (next weeks) and active centers, from the existing public RPCs. */
-export async function loadSchedule(): Promise<{ slots: Slot[]; centers: Center[] }> {
+export function loadSchedule(): Promise<{ slots: Slot[]; centers: Center[] }> {
+  // Seats may be up to 15 seconds old here; the booking itself counts them again in the database.
+  return ttlCache("schedule", 15_000, readSchedule).catch(() => ({ slots: [], centers: [] }));
+}
+
+async function readSchedule(): Promise<{ slots: Slot[]; centers: Center[] }> {
   const db = publicClient();
   const [s, c] = await Promise.all([db.rpc("aivac_public_slots"), db.rpc("aivac_public_centers")]);
+  if (s.error) throw new Error(s.error.message);
   const slots = ((s.data as Slot[] | null) ?? []).filter((x) => x.remaining > 0 && bookableDate(x.exam_date));
   const centers = ((c.data as Center[] | null) ?? []);
   return { slots, centers };

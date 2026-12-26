@@ -1,5 +1,18 @@
 /** Vận hành: danh sách theo đơn vị, sửa câu hỏi, khoá tài khoản, trang ký, đồng hồ thi. */
 const opsVi = {
+  room: {
+    startingClock: "Đang mở đề thi và bắt đầu tính giờ…", retry: "Thử lại",
+    waiting: "Còn {n} thay đổi chưa gửi", offlineTitle: "Mất kết nối mạng.", offlineText: "Bạn cứ làm bài tiếp. Bài làm được giữ trên máy này và tự gửi lên khi có mạng lại. Đừng xóa dữ liệu trình duyệt.",
+    authTitle: "Phiên đăng nhập đã hết.", authText: "Bài làm vẫn được giữ trên máy này. Hãy đăng nhập lại ở tab mới rồi quay về đây, bài sẽ tự gửi.", keptHere: "Bài làm vẫn được giữ trên máy này và sẽ được gửi lại.",
+    submitWaiting: "Còn {n} thay đổi chưa gửi được lên hệ thống nên chưa nộp bài. Hãy kiểm tra mạng rồi nộp lại.", submitOffline: "Chưa kết nối được tới hệ thống. Bài làm vẫn còn nguyên, hãy kiểm tra mạng rồi thử lại.", retrying: "Hệ thống đang tự thử lại, đừng đóng trang này.",
+    resumeTitle: "Tiếp tục bài thi", resumeText: "Các câu trả lời của bạn vẫn còn nguyên. Đồng hồ vẫn đang chạy, hãy bấm nút dưới đây để mở lại camera và làm tiếp.", resumeButton: "Làm tiếp bài thi", resuming: "Đang mở lại…",
+    startOffline: "Chưa kết nối được tới hệ thống nên đồng hồ chưa chạy. Hãy kiểm tra mạng rồi bấm thử lại.", photoFailed: "Chưa gửi được ảnh lên hệ thống. Hãy kiểm tra mạng rồi chụp lại. Nếu vẫn chưa được, hãy báo cán bộ coi thi.", uploadFailed: "Chưa tải được tệp {name}. Hãy kiểm tra mạng rồi chọn lại tệp.", sandboxOffline: "Chưa gửi được câu hỏi. Hãy kiểm tra mạng rồi gửi lại.",
+  },
+  sys: {
+    busy: "hệ thống đang bận, hãy thử lại sau ít giây (mã {code})",
+    loading: "Đang tải…", errorTitle: "Trang này chưa tải được", errorText: "Có thể mạng vừa chập chờn hoặc hệ thống đang bận. Hãy thử lại sau ít giây.", retry: "Thử lại", home: "Về trang chủ",
+    errorCode: "Mã lỗi để báo cho ban tổ chức: {code}", notFoundTitle: "Không tìm thấy trang", notFoundText: "Đường dẫn không đúng hoặc trang đã được chuyển đi.", offline: "Máy của bạn đang mất kết nối mạng.",
+  },
   ops: {
     nav: "Danh sách theo đơn vị", title: "Nhập danh sách thí sinh theo đơn vị",
     lead: "Chọn đơn vị và ca thi, tải tệp Excel, kiểm tra từng dòng rồi mới xác nhận. Chỉ các dòng hợp lệ được giữ chỗ.",
@@ -32,7 +45,7 @@ const opsVi = {
     lock: "Khóa", unlock: "Mở khóa", locked: "Đã khóa", lockReason: "Lý do khóa tài khoản {email}. Người này sẽ bị đăng xuất và không đăng nhập lại được.",
     dcIncomplete: "Thiếu nhiệm vụ, chưa kết luận được", dcStale: "{n} chữ ký cũ không còn tính vì điểm đã đổi hoặc người ký không còn vai Hội đồng.", dcYouSigned: "Bạn đã ký, chờ người thứ hai", dcViewOnly: "Bạn chỉ xem. Việc ký dành cho Hội đồng thi.", dcScoreChanged: "Điểm vừa thay đổi. Hãy xem lại điểm mới rồi ký.",
     ciNotToday: "Thí sinh này thi ngày {date}. Chỉ xác nhận có mặt trong đúng ngày thi.",
-    kpiAttempts: "Lượt thi", startingClock: "Đang mở đề thi và bắt đầu tính giờ…", retry: "Thử lại",
+    kpiAttempts: "Lượt thi",
     holdNoPhotos: "Bạn đang giữ chỗ {code}, ngày {date} lúc {time}, nhưng ảnh chưa tải lên được. Hãy chọn lại đúng ca và khung đó rồi gửi lại ảnh.", holdExists: "Bạn đang giữ chỗ {code}, ngày {date} lúc {time}. Hãy mở đơn đó ở đầu trang để chuyển khoản.",
   },
 };
