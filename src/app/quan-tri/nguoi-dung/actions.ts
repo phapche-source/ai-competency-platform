@@ -11,6 +11,7 @@ const Code = z.string().refine((c) => c in ROLE_LABEL, "Vai trò không hợp l�
 async function vi(msg: string) {
   const { t } = await getT();
   if (/sod_violation/.test(msg)) return t("adm.err.SOD_ROLE");
+  if (/SOD_CONFLICT/.test(msg)) return t("sx.e.SOD_CONFLICT", { msg: "" });
   if (/insufficient_privilege/.test(msg)) return t("adm.err.ROLE_ADMIN_ONLY");
   return msg;
 }

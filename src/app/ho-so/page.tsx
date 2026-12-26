@@ -1,5 +1,6 @@
 import { getT } from "@/i18n/server";
 import { myCandidateProfile, signedImage } from "@/lib/candidate/profile";
+import { Consents } from "./consents";
 import { ProfileForm } from "./profile-form";
 
 export async function generateMetadata() {
@@ -30,6 +31,7 @@ export default async function ProfilePage() {
         initial={{ fullName: profile?.full_name ?? "", dob: profile?.dob ?? "", portraitUrl,
           consents: { bio: consent("BIOMETRIC_PROCESSING"), id: consent("ID_DOCUMENT"), rec: consent("PROCTORING_RECORDING") } }}
       />
+      <Consents />
     </div>
   );
 }

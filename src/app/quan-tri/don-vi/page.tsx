@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { requireRole } from "@/lib/auth";
 import { loadSchedule } from "@/lib/booking/server";
@@ -20,6 +21,7 @@ export default async function Page() {
       <div>
         <h1 className="text-2xl font-bold">{t("ops.title")}</h1>
         <p className="mt-1 text-sm text-slate-600">{t("ops.lead")}</p>
+        <Link className="mt-2 inline-block text-sm text-[var(--brand)] underline" href="/quan-tri/don-vi/dong-y">{t("gc.title")}</Link>
       </div>
       {error && <p className="card text-red-700">{error.message}</p>}
       <OrgForm open={!orgs.length} />

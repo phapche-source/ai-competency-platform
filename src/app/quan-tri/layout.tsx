@@ -1,4 +1,4 @@
-import { BANK_EDITORS, CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
+import { BANK_EDITORS, CENTER_ROLES, CHECKIN_ROLES, hasAnyRole, isDenied, requireRole, STAFF_ROLES, TRACK_ROLES } from "@/lib/auth";
 import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
@@ -10,12 +10,14 @@ import { REG_VIEW } from "./dang-ky/shared";
 import { PARTNER_ROLES } from "./don-vi/shared";
 import { TASK_VIEW } from "./nhiem-vu/shared";
 import { SECURITY_VIEW } from "./bao-mat/shared";
+import { DATA_VIEW } from "./du-lieu/shared";
+import { setSections } from "./sections";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
 
 /** Who sees which section. Each page checks the same roles again, so this list only keeps the menu short. */
 const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri", label: "admin.overview", roles: STAFF_ROLES },
-  { href: "/quan-tri/ngan-hang", label: "admin.bank", roles: STAFF_ROLES },
+  { href: "/quan-tri/ngan-hang", label: "admin.bank", roles: [...STAFF_ROLES, ...TRACK_ROLES] },
   { href: "/quan-tri/ngan-hang/nhap", label: "admin.import", roles: BANK_EDITORS },
   { href: "/quan-tri/ai-ra-de", label: "admin.ai", roles: BANK_EDITORS },
   { href: "/quan-tri/duyet-cau", label: "admin.review", roles: STAFF_ROLES },
@@ -26,7 +28,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/quan-tri/don-vi", label: "ops.nav", roles: PARTNER_ROLES },
-  { href: "/quan-tri/check-in", label: "ci.nav", roles: CHECKIN_ROLES },
+  { href: "/quan-tri/check-in", label: "ci.nav", roles: [...CHECKIN_ROLES, ...CENTER_ROLES] },
   { href: "/quan-tri#cam-ket", label: "dc.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri/giam-sat", label: "admin.proctoring", roles: CHECKIN_ROLES },
   { href: "/quan-tri/phan-cong", label: "rp.nav", roles: ["PRODUCT_OWNER", "CHIEF_RATER", "EXAM_OPS", "PSYCHOMETRIC_LEAD"] },
@@ -40,13 +42,16 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/nguoi-dung", label: "admin.users", roles: [...ROLE_ADMINS, "DPO"] },
   { href: "/quan-tri/bao-mat", label: "sx.navSecurity", roles: SECURITY_VIEW },
+  { href: "/quan-tri/du-lieu", label: "sx.navData", roles: DATA_VIEW },
   { href: "/quan-tri/nhat-ky", label: "lg.nav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "DPO"] },
 ];
 
+setSections(SECTIONS);
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireRole(STAFF_ROLES);
+  const user = await requireRole([...STAFF_ROLES, ...TRACK_ROLES, ...CENTER_ROLES]);
   const { t } = await getT();
-  const items = SECTIONS.filter((s) => hasAnyRole(user, s.roles)).map((s) => ({ href: s.href, label: t(s.label) }));
+  const items = SECTIONS.filter((s) => hasAnyRole(user, s.roles.filter((r) => !isDenied(user.denied, s.href.split("#")[0], r)))).map((s) => ({ href: s.href, label: t(s.label) }));
   return (
     <Messages sections="all">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">

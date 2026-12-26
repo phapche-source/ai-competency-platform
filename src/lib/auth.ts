@@ -7,8 +7,8 @@ import { createUserClient } from "@/lib/supabase/server";
 
 /** "challenge": two-step sign-in is on and the code was not entered yet. "setup": it is required and not set up yet. */
 export type MfaState = "ok" | "challenge" | "setup";
-export type SessionUser = { id: string; email: string | null; roles: string[]; mfa: MfaState; staff: boolean };
-type SessionInfo = { roles: string[]; staff: boolean; mfa: MfaState };
+export type SessionUser = { id: string; email: string | null; roles: string[]; mfa: MfaState; staff: boolean; denied?: [string, string][] };
+type SessionInfo = { roles: string[]; staff: boolean; mfa: MfaState; scoped?: string[]; denied?: [string, string][] };
 
 /** Staff roles allowed into the admin area (quản trị). */
 export const STAFF_ROLES = [
@@ -20,11 +20,20 @@ export const STAFF_ROLES = [
 
 const ALL_ROLES = [...STAFF_ROLES, "CANDIDATE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"];
 
+/** Roles held for one F group ("ITEM_AUTHOR:TRACK") or one exam centre only. The database limits what they see. */
+export const TRACK_ROLES = ["ITEM_AUTHOR", "ITEM_REVIEWER", "SME_REVIEWER", "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "LOCALIZATION_REVIEWER", "SECURITY_REVIEWER", "PSYCHOMETRIC_LEAD"].map((r) => `${r}:TRACK`);
+export const CENTER_ROLES = ["EXAM_OPS:CENTER"];
+
 /** Roles that run the check-in desk and may see confirmed candidates. */
 export const CHECKIN_ROLES = ["EXAM_OPS", "PRODUCT_OWNER", "EXAM_BOARD"];
 
 /** Roles that may import or edit the item bank. */
 export const BANK_EDITORS = ["PRODUCT_OWNER", "ITEM_AUTHOR", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD"];
+
+/** Whether an owner turned this role off for a page (Bảo mật > Tách nhiệm). The overview address does not cover the pages below it. */
+export function isDenied(denied: [string, string][] | undefined, path: string, role: string) {
+  return Boolean(denied?.some(([p, r]) => r === role && r !== "PRODUCT_OWNER" && (path === p || (p !== "/quan-tri" && path.startsWith(`${p}/`)))));
+}
 
 /** The signed-in user, asked once per request however many components need it. */
 export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
@@ -38,7 +47,11 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!data.user) return null;
 
   const info = mine.error ? null : (mine.data as SessionInfo | null);
-  if (info) return { id: data.user.id, email: data.user.email ?? null, roles: info.roles, mfa: info.mfa, staff: info.staff };
+  if (info) {
+    const path = (await headers()).get("x-path") ?? "";
+    const roles = info.roles.filter((r) => !isDenied(info.denied, path, r));
+    return { id: data.user.id, email: data.user.email ?? null, roles: [...roles, ...(info.scoped ?? [])], mfa: info.mfa, staff: info.staff, denied: info.denied };
+  }
 
   // The database has no app_session_info yet (or it failed): app_my_roles(), then has_any_role() per code (same rule).
   let roles: string[] = [];

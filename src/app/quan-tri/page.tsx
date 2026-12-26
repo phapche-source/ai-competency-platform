@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { theoryCoverage } from "@/lib/bank/coverage";
 import { getT } from "@/i18n/server";
-import { CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { CENTER_ROLES, TRACK_ROLES, CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import { loadSchedule } from "@/lib/booking/server";
 import { formatExamDate, vnToday } from "@/lib/booking/types";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ck?: string; d?: string }> }) {
-  const user = await requireRole(STAFF_ROLES);
+  const user = await requireRole([...STAFF_ROLES, ...TRACK_ROLES, ...CENTER_ROLES]);
+  // People limited to one exam centre or one F group go straight to their own desk.
+  if (!hasAnyRole(user, STAFF_ROLES)) redirect(hasAnyRole(user, CENTER_ROLES) ? "/quan-tri/check-in" : "/quan-tri/ngan-hang");
   const [rows, { t, locale }, { centers }, { ck, d = "" }] = await Promise.all([theoryCoverage(), getT(), loadSchedule(), searchParams]);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : vnToday();
   return (

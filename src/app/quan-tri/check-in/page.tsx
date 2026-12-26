@@ -1,4 +1,4 @@
-import { requireRole } from "@/lib/auth";
+import { CENTER_ROLES, requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { signedRef } from "@/lib/booking/server";
@@ -6,7 +6,7 @@ import { formatExamDate, type BookingCard } from "@/lib/booking/types";
 import { DeskCard, ScanBox } from "./desk";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; d?: string }> }) {
-  await requireRole(["EXAM_OPS", "PRODUCT_OWNER", "EXAM_BOARD"]);
+  await requireRole(["EXAM_OPS", "PRODUCT_OWNER", "EXAM_BOARD", ...CENTER_ROLES]);
   const { q = "", d = "" } = await searchParams;
   const [{ t, locale }, supabase] = await Promise.all([getT(), createUserClient()]);
   // QR text is VTHRIVE|<candidate code>|<booking code>.
