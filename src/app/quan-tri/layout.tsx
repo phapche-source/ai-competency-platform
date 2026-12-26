@@ -35,6 +35,8 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/phan-cong", label: "rp.nav", roles: ["PRODUCT_OWNER", "CHIEF_RATER", "EXAM_OPS", "PSYCHOMETRIC_LEAD"] },
   { href: "/quan-tri/cham-thi", label: "adm.rtNav", roles: ["RATER", "CHIEF_RATER", "MODERATOR"] },
   { href: "/quan-tri/bao-ve", label: "adm.dfNav", roles: CHECKIN_ROLES },
+  { href: "/quan-tri/tep", label: "pr.navFiles", roles: ["EXAM_OPS", "EXAM_BOARD", "TECH_LEAD", "PRODUCT_OWNER"] },
+  { href: "/quan-tri/nop-lai", label: "pr.navRedo", roles: ["EXAM_OPS", "EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/rubric", label: "mr.nav", roles: ["PRODUCT_OWNER", "CHIEF_RATER", "PSYCHOMETRIC_LEAD", "ITEM_AUTHOR", "SME_REVIEWER", "EXAM_BOARD", "FAIRNESS_REVIEWER"] },

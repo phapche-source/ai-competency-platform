@@ -15,7 +15,7 @@ export function PracticalRoom({ paper, identity, serverNow, resume, children }: 
   return (
     <Proctored sessionId={paper.session.session_id} mode="practical" identity={identity} serverNow={serverNow} resume={resume}>
       {children}
-      {cur.session.started_at ? <PracticalRunner session={cur.session} slots={cur.slots} />
+      {cur.session.started_at ? <PracticalRunner session={cur.session} slots={cur.slots} policy={cur.policy} />
         : <StartClock sessionId={paper.session.session_id} begin={beginPracticalAction} onStarted={setBegun} />}
     </Proctored>
   );

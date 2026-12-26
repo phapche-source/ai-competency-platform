@@ -1,8 +1,9 @@
 "use server";
 import { markingActions } from "@/lib/ops/marking";
+import { practicalActions } from "@/lib/ops/practical";
 import { runRpc, type RpcAction } from "@/lib/ops/run";
 
-const table: Record<string, RpcAction> = markingActions;
+const table: Record<string, RpcAction> = { ...markingActions, ...practicalActions };
 
 /** Every staff form of the marking, practical, level and certificate pages goes through here. */
 export async function ops(name: string, form: FormData) {

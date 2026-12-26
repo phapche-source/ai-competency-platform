@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { dateLocale } from "@/i18n/config";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
@@ -49,6 +50,7 @@ export default async function Defenses() {
                   {t("adm.dfProject", { due: fmt(r.due_at), state: r.status === "open" ? t("adm.dfProjOpen") : t("adm.dfProjDone", { at: fmt(r.submitted_at ?? null) }) })}
                   {d?.preferred_at ? ` · ${t("adm.dfPreferred", { at: fmt(d.preferred_at) })}` : ""}
                 </p>
+                <Link className="text-[var(--brand)] underline" href={`/quan-tri/bao-ve/${r.session_id}/${r.seq}`}>{t("pr.panelOpen")}</Link>
                 {canEdit ? <DefenseForm sessionId={r.session_id} seq={r.seq} scheduledAt={d?.scheduled_at ?? null} preferredAt={d?.preferred_at ?? null} meetingUrl={d?.meeting_url ?? null} status={d?.status ?? null} />
                   : <p className="text-xs text-slate-500">{t("adm.dfWait")}</p>}
               </section>

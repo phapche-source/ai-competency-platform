@@ -1,6 +1,7 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
 import { inTurn } from "@/lib/gate";
+import type { Scan } from "@/lib/work/scan";
 import { examCall, ExamError, type ExamItem } from "./theory";
 
 export type PracticalTask = {
@@ -74,12 +75,21 @@ export const submitPracticalTask = (sessionId: string, seq: number) =>
 export const requestDefense = (sessionId: string, seq: number, preferredAt: string) =>
   call<{ ok: boolean; status: string }>("app_defense_request", { p_session_id: sessionId, p_seq: seq, p_preferred_at: preferredAt });
 
-export async function uploadSubmissionFile(userId: string, sessionId: string, seq: number, file: File) {
+export type UploadPolicy = { max_mb: number; exts: string[]; retention_months: number };
+/** Limits set by the Exam Board; the built-in ones apply until app_162 has run on the database. */
+export async function uploadPolicy(): Promise<UploadPolicy> {
+  const { data } = await (await createUserClient()).rpc("app_upload_policy");
+  return (data as UploadPolicy | null) ?? { max_mb: 20, exts: ["pdf", "docx", "xlsx", "pptx", "doc", "xls", "ppt", "png", "jpg", "jpeg", "webp", "txt", "csv", "md", "zip", "mp4", "webm", "mov"], retention_months: 24 };
+}
+
+export async function uploadSubmissionFile(userId: string, sessionId: string, seq: number, file: File, checked: Scan) {
   const supabase = await createUserClient();
   const safe = file.name.normalize("NFKD").replace(/[^\w.-]+/g, "_").slice(-80) || "file";
   const path = `${userId}/${sessionId}/${seq}/${Date.now()}-${safe}`;
   const { error } = await supabase.storage.from("practical-submissions").upload(path, file, { contentType: file.type || "application/octet-stream" });
   if (error) throw new ExamError(/Bucket not found|row-level/i.test(error.message) ? "NOT_READY" : "OTHER", error.message);
+  // The receipt shows this checksum. A failure here must not lose the file: staff check it again when they open it.
+  await supabase.rpc("app_file_record", { p_path: path, p_size: checked.size, p_sha256: checked.sha256, p_verdict: checked.verdict, p_findings: checked.findings });
   return path;
 }
 

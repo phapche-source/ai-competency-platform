@@ -13,3 +13,10 @@ if (existsSync(src)) {
     [constants.BROTLI_PARAM_QUALITY]: 9, [constants.BROTLI_PARAM_LGWIN]: 22, [constants.BROTLI_PARAM_SIZE_HINT]: wasm.length,
   } }));
 }
+
+// Python for markers who re-run a candidate's code: runs in a sealed frame in the browser, never on the server.
+const py = "node_modules/pyodide", pyDst = "public/python";
+if (existsSync(py)) {
+  mkdirSync(pyDst, { recursive: true });
+  for (const f of ["pyodide.js", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]) cpSync(`${py}/${f}`, `${pyDst}/${f}`);
+}

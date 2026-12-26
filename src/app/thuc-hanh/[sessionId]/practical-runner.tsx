@@ -2,7 +2,7 @@
 import { dateLocale, contentLang } from "@/i18n/config";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
-import type { PracticalSession, TaskContent, TaskSlot, TaskWork } from "@/lib/exam/practical";
+import type { PracticalSession, TaskContent, TaskSlot, TaskWork, UploadPolicy } from "@/lib/exam/practical";
 import type { ExamAnswer } from "@/lib/exam/theory";
 import { postJson, readStored } from "@/lib/exam/outbox";
 import { useOutbox } from "@/lib/exam/use-outbox";
@@ -29,9 +29,9 @@ const partKey = (id: string) => `aivac-part:${id}`;
 
 type Change = { answer: ExamAnswer | null; flagged: boolean };
 type TaskChange = { seq?: number; declaration?: boolean } & Partial<TaskWork>;
-type Reply = { ok: boolean; at?: string; next?: string; path?: string; outcome?: string; error?: string };
+type Reply = { ok: boolean; at?: string; next?: string; path?: string; outcome?: string; error?: string; warn?: string };
 
-export function PracticalRunner({ session, slots }: { session: PracticalSession; slots: TaskSlot[] }) {
+export function PracticalRunner({ session, slots, policy }: { session: PracticalSession; slots: TaskSlot[]; policy: UploadPolicy }) {
   const { t, locale } = useT();
   const clock = useExamClock();
   const lang = contentLang(locale);
@@ -170,6 +170,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
         const r = (await res.json()) as Reply;
         if (r.ok && r.path) update(seq, { files: [...latest.current[seq].files, r.path] }, 0);
         else setErr(r.error ?? t("room.uploadFailed", { name: f.name }));
+        if (r.ok && r.warn) setErr(r.warn);
       } catch {
         setErr(t("room.uploadFailed", { name: f.name }));
       }
@@ -363,7 +364,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
                 <input type="file" multiple className="sr-only" disabled={uploading} onChange={(e) => void upload(slot.seq, e.target.files)} />
               </label>
             )}
-            <p className="text-xs text-slate-500">{t(isProject(slot) ? "prac.fileHintProject" : "prac.fileHint")}</p>
+            <p className="text-xs text-slate-500">{t("pf.hint", { exts: policy.exts.join(", ").toUpperCase(), mb: policy.max_mb })}</p>
           </div>
           {anyOpen && (
             <AiSandbox sessionId={session.session_id} onExchange={(q, a) => {

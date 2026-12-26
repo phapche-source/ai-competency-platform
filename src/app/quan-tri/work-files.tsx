@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useT } from "@/i18n/client";
+import { RunPython } from "./run-python";
 
 /** Submitted files, opened inside the page. `mark` is printed across the viewer so a photo of the screen can be traced. */
 export function WorkFiles({ sessionId, seq, files, mark }: { sessionId: string; seq: number | null; files: string[]; mark: string }) {
@@ -8,7 +9,9 @@ export function WorkFiles({ sessionId, seq, files, mark }: { sessionId: string; 
   const [open, setOpen] = useState<number | null>(null);
   if (!files.length) return null;
   const name = (f: string) => f.split("/").pop()?.replace(/^\d+-/, "") ?? f;
-  const src = `/api/bai-lam/${sessionId}/${seq ?? 0}/${open}`;
+  const url = (i: number | null) => `/api/bai-lam/${sessionId}/${seq ?? 0}/${i}`;
+  const src = url(open);
+  const data = files.map((f, i) => ({ name: name(f), url: url(i), i })).filter((f) => f.i !== open && /\.(csv|txt|json|tsv|md|py)$/i.test(f.name)).slice(0, 10);
   const kind = open === null ? "" : name(files[open]).toLowerCase().split(".").pop() ?? "";
   return (
     <div className="space-y-2 text-sm">
@@ -29,6 +32,7 @@ export function WorkFiles({ sessionId, seq, files, mark }: { sessionId: string; 
           <p aria-hidden className="pointer-events-none absolute bottom-3 right-6 select-none text-lg font-semibold text-slate-900/20">{mark}</p>
         </div>
       )}
+      {open !== null && ["py", "ipynb"].includes(kind) && <RunPython key={open} file={{ name: name(files[open]), url: src }} others={data} />}
       <p className="text-xs text-slate-500">{t("mr.fileNote")}</p>
     </div>
   );

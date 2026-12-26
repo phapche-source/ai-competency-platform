@@ -47,6 +47,7 @@ export default async function PracticalSessionPage({ params, searchParams }: { p
         <PracticalResult r={r} />
         {notReady && <p className="text-xs text-slate-500">{t("pres.notReady")}</p>}
         <div className="flex flex-wrap gap-2">
+          <Link className="btn-ghost" href={`/thuc-hanh/bien-nhan/${s.session_id}`}>{t("pf.receipt")}</Link>
           <Link className="btn-ghost" href="/ket-qua">{t("result.all")}</Link>
           <Link className="btn-ghost" href="/chung-chi">{t("cred.mine")}</Link>
         </div>

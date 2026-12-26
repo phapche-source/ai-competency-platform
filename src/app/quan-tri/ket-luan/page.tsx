@@ -9,7 +9,7 @@ import { SignButton } from "./sign-button";
 type RaterPass = { pass_number: number; status: string; percent?: number | null };
 type Final = {
   state?: string | null; percent?: number | null; pass_threshold_pct?: number | null; critical_failure?: boolean | null; proposed_level?: string | null;
-  points?: number | null; total_marks?: number | null; marks_status?: string | null; missing_task_slots?: number | null;
+  points?: number | null; total_marks?: number | null; marks_status?: string | null; missing_task_slots?: number | null; defense?: string | null;
   part1?: { points?: number | null; marks?: number | null; fr_max?: number | null; fr_state?: string | null } | null;
   tasks?: { seq: number; marks?: number | null; points?: number | null; state?: string | null; passes?: (RaterPass | null)[] | null }[] | null;
 };
@@ -82,8 +82,8 @@ export default async function Decisions({ searchParams }: { searchParams: Promis
                     </td>
                     <td>{f.pass_threshold_pct != null ? `> ${f.pass_threshold_pct}%` : "—"}</td>
                     <td className={!ready || incomplete ? "text-slate-500" : pass ? "font-semibold text-emerald-700" : "text-red-700"}>
-                      {!ready && !r.decided ? t(f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")
-                        : incomplete ? t("ops.dcIncomplete") : f.critical_failure ? t("adm.dcCriticalFail") : pass ? f.proposed_level : t("adm.dcFail")}
+                      {!ready && !r.decided ? t(f.state === "AWAITING_DEFENSE" ? "pr.waitDefense" : f.state === "AWAITING_THIRD_RATER" ? "adm.dcWaitThird" : "adm.dcWaitRaters")
+                        : incomplete ? t("ops.dcIncomplete") : f.defense === "FAIL" ? t("pr.failDefense") : f.critical_failure ? t("adm.dcCriticalFail") : pass ? f.proposed_level : t("adm.dcFail")}
                     </td>
                     <td title={r.signatures?.map((x) => x.name ?? x.signer).join(", ")}>{signed}/2{!r.decided && !!r.stale_signatures && <div className="max-w-48 text-xs text-amber-700">{t("ops.dcStale", { n: r.stale_signatures })}</div>}</td>
                     <td>
