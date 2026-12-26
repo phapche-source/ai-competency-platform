@@ -464,7 +464,7 @@
 "pres.outFail": "Nível {level} ainda não alcançado.",
 "pres.outPass": "Aprovado no nível {level} (aguardando as assinaturas da banca).",
 "pres.outPassDecided": "Aprovado no nível {level}. A banca decidiu.",
-"pres.outPending": "Dois avaliadores estão corrigindo seu trabalho de forma independente pela rubrica. O total aparece quando ambos terminarem.",
+"pres.outPending": "Dois avaliadores estão avaliando o seu trabalho de forma independente segundo a rubrica. Os pontos e o resultado aparecerão aqui depois da assinatura da comissão de exame.",
 "pres.outThird": "As notas dos dois avaliadores diferem; um terceiro avaliador está decidindo.",
 "pres.part1": "Parte 1 · Questões situacionais",
 "pres.part1Detail": "{c}/{t} de múltipla escolha corretas",

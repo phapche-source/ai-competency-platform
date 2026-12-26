@@ -464,7 +464,7 @@
 "pres.outFail": "아직 레벨 {level}에 도달하지 못했습니다.",
 "pres.outPass": "레벨 {level} 합격(시험위원회 서명 대기 중).",
 "pres.outPassDecided": "레벨 {level} 합격. 시험위원회가 결정했습니다.",
-"pres.outPending": "두 명의 채점자가 루브릭에 따라 각자 독립적으로 채점하고 있습니다. 두 사람 모두 끝나면 합계가 표시됩니다.",
+"pres.outPending": "두 명의 채점자가 평가 기준에 따라 독립적으로 채점하고 있습니다. 시험위원회가 서명한 뒤 점수와 결과가 여기에 표시됩니다.",
 "pres.outThird": "두 채점자의 점수가 달라 제3 채점자가 조정하고 있습니다.",
 "pres.part1": "파트 1 · 상황형 문항",
 "pres.part1Detail": "객관식 {c}/{t} 정답",

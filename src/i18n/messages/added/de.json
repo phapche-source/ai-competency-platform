@@ -464,7 +464,7 @@
 "pres.outFail": "Stufe {level} noch nicht erreicht.",
 "pres.outPass": "Stufe {level} bestanden (Unterschriften des Prüfungsausschusses ausstehend).",
 "pres.outPassDecided": "Stufe {level} bestanden. Der Prüfungsausschuss hat entschieden.",
-"pres.outPending": "Zwei Bewerter beurteilen Ihre Arbeit unabhängig voneinander anhand des Bewertungsrasters. Die Gesamtpunktzahl erscheint, sobald beide fertig sind.",
+"pres.outPending": "Zwei Prüfende bewerten Ihre Arbeit unabhängig voneinander nach dem Bewertungsraster. Punkte und Ergebnis erscheinen hier, sobald der Prüfungsausschuss unterschrieben hat.",
 "pres.outThird": "Die Bewertungen der beiden Bewerter weichen voneinander ab; ein Drittbewerter entscheidet.",
 "pres.part1": "Teil 1 · Situationsfragen",
 "pres.part1Detail": "{c}/{t} Multiple-Choice richtig",

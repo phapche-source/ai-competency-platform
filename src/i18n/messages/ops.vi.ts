@@ -15,6 +15,7 @@ const opsVi = {
     errorCode: "Mã lỗi để báo cho ban tổ chức: {code}", notFoundTitle: "Không tìm thấy trang", notFoundText: "Đường dẫn không đúng hoặc trang đã được chuyển đi.", offline: "Máy của bạn đang mất kết nối mạng.",
   },
   ops: {
+    pracMarked: "Đã chấm xong", pracWaitBoard: "Bài của bạn đã chấm xong. Điểm và kết quả sẽ hiện ở đây sau khi hai thành viên Hội đồng thi ký.",
     pracOpen: "Bạn đang có một bài thực hành cấp {level} chưa nộp. Đồng hồ vẫn chạy, hãy vào làm tiếp.", pracContinue: "Làm tiếp bài thực hành",
     pracUsed: "Bạn đã nộp bài thực hành cấp {level} theo kết quả lý thuyết này. Mỗi kết quả lý thuyết dùng cho một bài thực hành. Muốn thi lại, bạn đăng ký một lượt thi mới.", pracBookAgain: "Đăng ký lượt thi mới",
     nav: "Danh sách theo đơn vị", title: "Nhập danh sách thí sinh theo đơn vị",

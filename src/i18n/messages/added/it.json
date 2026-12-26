@@ -464,7 +464,7 @@
 "pres.outFail": "Livello {level} non ancora raggiunto.",
 "pres.outPass": "Livello {level} superato (in attesa delle firme della commissione).",
 "pres.outPassDecided": "Livello {level} superato. La commissione ha deciso.",
-"pres.outPending": "Due valutatori stanno valutando il tuo lavoro in modo indipendente secondo la griglia. Il totale apparirà quando entrambi avranno finito.",
+"pres.outPending": "Due valutatori stanno valutando il suo lavoro in modo indipendente secondo la griglia. Punti e risultato appariranno qui dopo la firma della commissione d’esame.",
 "pres.outThird": "I punteggi dei due valutatori differiscono; un terzo valutatore sta decidendo.",
 "pres.part1": "Parte 1 · Domande situazionali",
 "pres.part1Detail": "{c}/{t} risposte a scelta multipla corrette",

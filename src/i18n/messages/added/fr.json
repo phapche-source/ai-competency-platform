@@ -464,7 +464,7 @@
 "pres.outFail": "Niveau {level} pas encore atteint.",
 "pres.outPass": "Niveau {level} réussi (en attente des signatures du jury).",
 "pres.outPassDecided": "Niveau {level} réussi. Le jury a statué.",
-"pres.outPending": "Deux correcteurs évaluent votre travail de façon indépendante selon la grille. Le total s'affiche quand les deux ont terminé.",
+"pres.outPending": "Deux examinateurs évaluent votre travail indépendamment selon la grille. Vos points et votre résultat s'afficheront ici après la signature du jury d'examen.",
 "pres.outThird": "Les notes des deux correcteurs diffèrent ; un troisième correcteur arbitre.",
 "pres.part1": "Partie 1 · Questions de mise en situation",
 "pres.part1Detail": "{c}/{t} réponses correctes aux QCM",

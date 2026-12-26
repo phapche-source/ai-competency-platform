@@ -4,6 +4,7 @@ const deskVi = {
     noCamera: "Không mở được camera. Hãy cho phép trình duyệt dùng camera và đóng ứng dụng khác đang dùng camera, rồi thử lại.",
     save: "Lưu", saving: "Đang lưu…", saved: "Đã lưu.", close: "Đóng", cancel: "Thôi", search: "Tìm", reason: "Lý do", working: "Đang xử lý…", more: "Xem thêm", all: "Tất cả", prevPage: "Trang trước", nextPage: "Trang sau", pageOf: "Trang {n}/{m}", noRight: "Bạn chỉ xem, không sửa được ở trang này.",
     e: {
+      CANNOT_SIGN_MARKED_PAPER: "Bạn đã chấm bài này nên không ký kết quả của bài. Hãy nhờ thành viên Hội đồng khác ký.",
       GENERIC: "Chưa thực hiện được. Mã lỗi: {msg}", NOT_AUTHORIZED: "Tài khoản của bạn không có quyền làm việc này.", NO_ROLE: "Tài khoản của bạn không có quyền làm việc này.", BAD_RANGE: "Khoảng ngày chưa đúng.",
       MISSING_REQUIRED_FIELDS: "Còn ô bắt buộc chưa điền.", INVALID_TIME_RANGE: "Giờ chưa đúng: giờ kết thúc phải sau giờ bắt đầu, giờ làm thủ tục không muộn hơn giờ bắt đầu.", INVALID_CAPACITY: "Số chỗ phải từ 1 đến 2.000.",
       SESSION_IN_PAST: "Ca thi này đã qua.", SESSION_NOT_FOUND: "Không tìm thấy ca thi.", CENTER_NOT_FOUND: "Điểm thi không còn hoạt động.", ROOM_NOT_FOUND: "Phòng thi không thuộc điểm này.", CAPACITY_EXCEEDS_ROOM: "Số chỗ lớn hơn sức chứa của phòng.",

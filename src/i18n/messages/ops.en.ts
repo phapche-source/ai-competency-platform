@@ -16,6 +16,7 @@ const opsEn: typeof opsVi = {
     errorCode: "Error code to give the organizers: {code}", notFoundTitle: "Page not found", notFoundText: "The address is wrong or the page has moved.", offline: "Your device is offline.",
   },
   ops: {
+    pracMarked: "Marked", pracWaitBoard: "Your work has been marked. Your marks and result appear here once two Exam Board members have signed.",
     pracOpen: "You have a level {level} practical exam that is not submitted yet. The clock is still running, so go back in now.", pracContinue: "Continue the practical exam",
     pracUsed: "You have submitted a level {level} practical exam with this theory result. Each theory result can be used for one practical exam. To sit again, register for a new exam.", pracBookAgain: "Register for a new exam",
     nav: "Organisation lists", title: "Import candidates by organisation",

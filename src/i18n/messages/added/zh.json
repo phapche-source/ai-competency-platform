@@ -464,7 +464,7 @@
 "pres.outFail": "尚未达到 {level} 级。",
 "pres.outPass": "已通过 {level} 级（等待考试委员会签名）。",
 "pres.outPassDecided": "已通过 {level} 级。考试委员会已作出决定。",
-"pres.outPending": "两位评分员正根据评分标准独立评阅您的作品。两人都完成后将显示总分。",
+"pres.outPending": "两位评分员正根据评分标准独立评阅您的作品。考试委员会签署后，您的分数和结果将显示在此处。",
 "pres.outThird": "两位评分员的分数存在差异，第三位评分员正在仲裁。",
 "pres.part1": "第 1 部分 · 情境题",
 "pres.part1Detail": "选择题答对 {c}/{t}",

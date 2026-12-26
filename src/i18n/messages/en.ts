@@ -225,7 +225,7 @@ const en: Shape<typeof vi> = {
     part1: "Part 1 · Situational questions", part1Detail: "{c}/{t} multiple-choice correct", part1Free: "Free response: {p}/{m}", part1FreeWait: "Free response: being rated",
     task: "Task {n}", pending: "Being rated", third: "Third rater adjudicating", points: "{p}/{m} marks",
     total: "Total", pct: "{pct}%", threshold: "Pass mark: above {pct}%",
-    outPending: "Two raters are marking your work independently against the rubric. The total appears once both have finished.",
+    outPending: "Two raters are marking your work independently against the rubric. Your marks and result appear once the Exam Board has signed.",
     outThird: "The two raters' marks differ; a third rater is adjudicating.",
     outPass: "Passed level {level} (awaiting the exam board's signatures).", outPassDecided: "Passed level {level}. The exam board has decided.",
     outFail: "Level {level} not yet achieved.", outCritical: "Not passed because of a rubric critical failure.",

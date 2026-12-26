@@ -3,6 +3,7 @@ const deskEn = {
     noCamera: "The camera did not open. Allow the browser to use the camera and close other apps that use it, then try again.",
     save: "Save", saving: "Saving…", saved: "Saved.", close: "Close", cancel: "Cancel", search: "Search", reason: "Reason", working: "Working…", more: "Show more", all: "All", prevPage: "Previous page", nextPage: "Next page", pageOf: "Page {n}/{m}", noRight: "You can view this page but not change it.",
     e: {
+      CANNOT_SIGN_MARKED_PAPER: "You marked this paper, so you cannot sign its result. Ask another board member to sign.",
       GENERIC: "That did not work. Error code: {msg}", NOT_AUTHORIZED: "Your account is not allowed to do this.", NO_ROLE: "Your account is not allowed to do this.", BAD_RANGE: "The date range is not valid.",
       MISSING_REQUIRED_FIELDS: "Some required fields are empty.", INVALID_TIME_RANGE: "Check the times: the end must be after the start, and check-in no later than the start.", INVALID_CAPACITY: "Seats must be between 1 and 2,000.",
       SESSION_IN_PAST: "This session is in the past.", SESSION_NOT_FOUND: "Exam session not found.", CENTER_NOT_FOUND: "This venue is no longer active.", ROOM_NOT_FOUND: "The room does not belong to this venue.", CAPACITY_EXCEEDS_ROOM: "More seats than the room can hold.",

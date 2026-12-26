@@ -222,7 +222,7 @@ const vi = {
     part1: "Phần 1 · Câu hỏi tình huống", part1Detail: "{c}/{t} câu trắc nghiệm đúng", part1Free: "Tự luận: {p}/{m}", part1FreeWait: "Tự luận: đang chấm",
     task: "Nhiệm vụ {n}", pending: "Đang chấm", third: "Giám khảo thứ ba đang phân xử", points: "{p}/{m} điểm",
     total: "Tổng điểm", pct: "{pct}%", threshold: "Ngưỡng đạt: trên {pct}%",
-    outPending: "Bài của bạn đang được 2 giám khảo chấm độc lập theo rubric. Điểm tổng sẽ hiện khi cả hai chấm xong.",
+    outPending: "Bài của bạn đang được 2 giám khảo chấm độc lập theo rubric. Điểm và kết quả hiện sau khi Hội đồng thi ký.",
     outThird: "Điểm của hai giám khảo lệch nhau; giám khảo thứ ba đang chấm phân xử.",
     outPass: "Đạt cấp {level} (chờ Hội đồng thi ký kết luận).", outPassDecided: "Đạt cấp {level}. Hội đồng thi đã kết luận.",
     outFail: "Chưa đạt cấp {level}.", outCritical: "Không đạt do vi phạm điều kiện loại của rubric.",

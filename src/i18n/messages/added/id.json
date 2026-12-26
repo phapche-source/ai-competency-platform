@@ -464,7 +464,7 @@
 "pres.outFail": "Level {level} belum tercapai.",
 "pres.outPass": "Lulus level {level} (menunggu tanda tangan dewan ujian).",
 "pres.outPassDecided": "Lulus level {level}. Dewan ujian telah memutuskan.",
-"pres.outPending": "Dua penilai sedang menilai karya Anda secara independen berdasarkan rubrik. Total akan muncul setelah keduanya selesai.",
+"pres.outPending": "Dua penilai sedang menilai pekerjaan Anda secara terpisah berdasarkan rubrik. Nilai dan hasil akan muncul di sini setelah Dewan Ujian menandatangani.",
 "pres.outThird": "Nilai kedua penilai berbeda; penilai ketiga sedang memutuskan.",
 "pres.part1": "Bagian 1 · Soal situasional",
 "pres.part1Detail": "{c}/{t} pilihan ganda benar",

@@ -464,7 +464,7 @@
 "pres.outFail": "Aún no ha alcanzado el nivel {level}.",
 "pres.outPass": "Nivel {level} aprobado (a la espera de las firmas del tribunal).",
 "pres.outPassDecided": "Nivel {level} aprobado. El tribunal ha decidido.",
-"pres.outPending": "Dos evaluadores califican su trabajo de forma independiente según la rúbrica. El total aparecerá cuando ambos terminen.",
+"pres.outPending": "Dos evaluadores califican su trabajo de forma independiente según la rúbrica. Sus puntos y su resultado aparecerán aquí cuando firme el comité de examen.",
 "pres.outThird": "Las notas de los dos evaluadores difieren; un tercer evaluador está dirimiendo.",
 "pres.part1": "Parte 1 · Preguntas situacionales",
 "pres.part1Detail": "{c}/{t} preguntas de opción múltiple correctas",
