@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
-import { getLocale, getT } from "@/i18n/server";
+import { friendlyDetail, getLocale, getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
 import { createUserClient } from "@/lib/supabase/server";
 import { readCccdFront, type CccdFields } from "@/lib/ai/cccd-ocr";
@@ -70,9 +70,9 @@ type State = { error?: string } | undefined;
 export async function submitBookingAction(_prev: State, form: FormData): Promise<State> {
   const { t } = await getT();
   const locale = await getLocale();
-  const err = (code: string, msg = "") => {
+  const err = async (code: string, detail = "") => {
     const key = `book.errors.${code}` as MessageKey;
-    const s = t(key, { msg });
+    const s = t(key, { msg: detail && (code === "OTHER" || code === "UPLOAD_FAILED") ? await friendlyDetail(detail) : "" });
     return { error: s === key ? t("book.errors.OTHER", { msg: code }) : s };
   };
   const user = await getSessionUser();

@@ -1,4 +1,5 @@
 import { requireRole, STAFF_ROLES } from "@/lib/auth";
+import { Messages } from "@/i18n/sections";
 import { getT } from "@/i18n/server";
 import { AdminNav } from "./admin-nav";
 
@@ -28,9 +29,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/quan-tri/nguoi-dung", label: t("admin.users") },
   ];
   return (
+    <Messages sections="all">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <AdminNav title={t("admin.section")} items={items} />
       <div>{children}</div>
     </div>
+    </Messages>
   );
 }

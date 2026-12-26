@@ -11,7 +11,7 @@ export default async function VerifyCode({ params }: { params: Promise<{ code: s
   const code = decodeURIComponent((await params).code).slice(0, 80);
   const { t, locale } = await getT();
   const r = await verifyCredential(code, locale);
-  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale)) : "—");
+  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "—");
   const active = r.found && /^active$/i.test(r.status ?? "");
   return (
     <div className="mx-auto max-w-xl space-y-4">

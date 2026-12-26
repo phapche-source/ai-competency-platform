@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { forget } from "@/lib/ttl-cache";
 import { requireRole } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { runNewsIngest, type IngestResult } from "@/lib/news/ingest";
@@ -11,6 +12,7 @@ export async function runNowAction(): Promise<{ result?: IngestResult; error?: s
   try {
     const result = await runNewsIngest("manual");
     revalidatePath("/quan-tri/tin-tuc");
+  forget("news:");
     return { result };
   } catch (e) {
     return { error: String(e instanceof Error ? e.message : e).slice(0, 300) };
@@ -22,6 +24,7 @@ export async function setStatusAction(id: string, status: "PUBLISHED" | "HIDDEN"
   const db = await createUserClient();
   const { error } = await db.rpc("app_news_set_status", { p_id: id, p_status: status, p_pinned: pinned });
   revalidatePath("/quan-tri/tin-tuc");
+  forget("news:");
   return error ? { error: error.message } : {};
 }
 
@@ -40,6 +43,7 @@ export async function saveNewsAction(f: NewsForm): Promise<{ id?: string; error?
   });
   if (error) return { error: error.message };
   revalidatePath("/quan-tri/tin-tuc");
+  forget("news:");
   revalidatePath("/tin-tuc");
   return { id: data as string };
 }

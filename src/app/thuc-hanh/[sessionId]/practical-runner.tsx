@@ -1,12 +1,15 @@
 "use client";
 import { dateLocale, contentLang } from "@/i18n/config";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { PracticalSession, TaskContent, TaskSlot, TaskWork } from "@/lib/exam/practical";
 import type { ExamAnswer } from "@/lib/exam/theory";
-import { saveAction } from "@/app/thi/actions";
+import { postJson, readStored } from "@/lib/exam/outbox";
+import { useOutbox } from "@/lib/exam/use-outbox";
+import { useExamClock } from "@/components/exam-clock";
+import { ConnectionNotice, SaveStatus } from "@/components/save-status";
 import { AiSandbox } from "./ai-sandbox";
-import { requestDefenseAction, savePracticalAction, submitPracticalAction, submitTaskAction, uploadPracticalFileAction } from "../actions";
+import { requestDefenseAction } from "../actions";
 
 function fmt(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -21,130 +24,159 @@ const pick = (o: unknown, lang: "vi" | "en"): string => {
 };
 const isProject = (s: TaskSlot) => !!s.component_type?.endsWith("PROJECT_DEFENSE");
 const FREE = new Set(["short_response", "extended_response"]);
+const TYPING_MS = 2500;
 
-export function PracticalRunner({ session, slots, serverNow }: { session: PracticalSession; slots: TaskSlot[]; serverNow: number }) {
+type Change = { answer: ExamAnswer | null; flagged: boolean };
+type TaskChange = { seq?: number; declaration?: boolean } & Partial<TaskWork>;
+type Reply = { ok: boolean; at?: string; next?: string; path?: string; outcome?: string; error?: string };
+
+export function PracticalRunner({ session, slots }: { session: PracticalSession; slots: TaskSlot[] }) {
   const { t, locale } = useT();
+  const clock = useExamClock();
   const lang = contentLang(locale);
   const dl = dateLocale(locale);
+  const id = session.session_id;
 
-  const [work, setWork] = useState<Record<number, TaskWork>>(() => Object.fromEntries(slots.map((s) => [s.seq, {
-    text: s.submission?.text ?? "", files: s.submission?.files ?? [], ai_log: s.submission?.ai_log ?? "",
-  }])));
+  // Work the server has not confirmed yet (after a reload or a lost connection) wins over the saved version.
+  const [unsent] = useState(() => ({ answers: readStored<Change>(id), tasks: readStored<TaskChange>(`${id}:tasks`) }));
+  const [work, setWork] = useState<Record<number, TaskWork>>(() => Object.fromEntries(slots.map((s) => {
+    const u = s.status === "submitted" ? undefined : unsent.tasks[`task-${s.seq}`];
+    return [s.seq, {
+      text: u?.text ?? s.submission?.text ?? "", files: u?.files ?? s.submission?.files ?? [], ai_log: u?.ai_log ?? s.submission?.ai_log ?? "",
+    }];
+  })));
   const [closed, setClosed] = useState<Record<number, string>>(() =>
     Object.fromEntries(slots.filter((s) => s.status === "submitted").map((s) => [s.seq, s.submission?.submitted_at ?? "1"])));
   const [active, setActive] = useState(() => slots.find((s) => s.status !== "submitted")?.seq ?? slots[0]?.seq ?? 1);
-  const [declaration, setDeclaration] = useState(!!session.submission?.declaration);
-  const [savedAt, setSavedAt] = useState<string | null>(session.submission?.saved_at ?? null);
-  const [saving, setSaving] = useState(false);
+  const [declaration, setDeclaration] = useState(unsent.tasks.declaration?.declaration ?? !!session.submission?.declaration);
   const [err, setErr] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [submitting, startSubmit] = useTransition();
-  const [mcq, setMcq] = useState<Record<string, string[]>>(() =>
-    Object.fromEntries(session.mcq.map((i) => [i.item_id, i.answer && "selected" in i.answer ? i.answer.selected : []])));
-  const [texts, setTexts] = useState<Record<string, string>>(() =>
-    Object.fromEntries(session.mcq.map((i) => [i.item_id, i.answer && "text" in i.answer ? i.answer.text : ""])));
+  const [submitting, setSubmitting] = useState(false);
+  const [mcq, setMcq] = useState<Record<string, string[]>>(() => Object.fromEntries(session.mcq.map((i) => {
+    const a = unsent.answers[i.item_id] ? unsent.answers[i.item_id].answer : i.answer;
+    return [i.item_id, a && "selected" in a ? a.selected : []];
+  })));
+  const [texts, setTexts] = useState<Record<string, string>>(() => Object.fromEntries(session.mcq.map((i) => {
+    const a = unsent.answers[i.item_id] ? unsent.answers[i.item_id].answer : i.answer;
+    return [i.item_id, a && "text" in a ? a.text : ""];
+  })));
 
-  const dirty = useRef(new Set<number>());
+  const { box: part1, state: part1State } = useOutbox<Change>(id, `/api/thi/${id}/luu`, { onServerTime: clock.sync });
+  const { box: tasks, state: tasksState } = useOutbox<TaskChange>(`${id}:tasks`, `/api/thuc-hanh/${id}/luu`, { onServerTime: clock.sync });
+  const rank = { auth: 5, offline: 4, error: 3, saving: 2, saved: 1, idle: 0 } as const;
+  const worst = rank[part1State.status] > rank[tasksState.status] ? part1State : tasksState;
+  const save = { ...worst, pending: part1State.pending + tasksState.pending };
+
   const latest = useRef(work);
   const closedRef = useRef(closed);
-  closedRef.current = closed;
+  useEffect(() => { closedRef.current = closed; }, [closed]);
 
-  const skew = useRef(serverNow - Date.now());
-  const [now, setNow] = useState(() => Date.now() + skew.current);
   const deadline = new Date(session.deadline).getTime();
+  const [now, setNow] = useState(() => clock.now());
   const due = useMemo(() => Object.fromEntries(slots.map((s) => [s.seq, new Date(s.due_at).getTime()])), [slots]);
-  const isOpen = useCallback((seq: number) => !closedRef.current[seq] && (due[seq] ?? deadline) > Date.now() + skew.current, [due, deadline]);
+  const isOpen = useCallback((seq: number) => !closedRef.current[seq] && (due[seq] ?? deadline) > clock.now(), [due, deadline, clock]);
   // Part 1 shares the window of the 2-hour tasks; only the L4/L5 project runs longer.
   const part1Due = Math.min(deadline, ...slots.filter((s) => !isProject(s)).map((s) => due[s.seq]));
   const part1Open = part1Due > now;
   const nextDue = slots.filter((s) => !closed[s.seq] && due[s.seq] > now).map((s) => due[s.seq]).sort((a, b) => a - b)[0] ?? deadline;
 
-  const saveSeq = useCallback(async (seq: number) => {
-    if (!dirty.current.has(seq) || !isOpen(seq)) return true;
-    dirty.current.delete(seq);
-    setSaving(true);
-    const r = await savePracticalAction(session.session_id, { seq, ...latest.current[seq] });
-    setSaving(false);
-    if (r.ok) { setSavedAt(r.at); setErr(null); return true; }
-    dirty.current.add(seq); setErr(r.error); return false;
-  }, [session.session_id, isOpen]);
-  const saveAll = useCallback(async () => { for (const seq of Array.from(dirty.current)) await saveSeq(seq); }, [saveSeq]);
+  const saveAll = useCallback(() => Promise.all([part1.flushAll(), tasks.flushAll()]), [part1, tasks]);
 
-  const doSubmit = useCallback((decl: boolean) => {
-    startSubmit(async () => {
-      const pending = slots.filter((s) => isOpen(s.seq)).map((s) => ({ seq: s.seq, ...latest.current[s.seq] }));
-      const r = await submitPracticalAction(session.session_id, decl, pending);
-      if (r?.error) setErr(r.error);
-    });
-  }, [session.session_id, slots, isOpen]);
+  /** Everything unsent first, then the submit. At the deadline it keeps trying; after a click it gives up and says so. */
+  const busy = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const doSubmit = useCallback(async (decl: boolean, auto: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    setSubmitting(true); setErr(null);
+    for (let n = 0; alive.current && (auto || n < 3); n++) {
+      if (n) await new Promise((r) => setTimeout(r, Math.min(10_000, 1000 * 2 ** Math.min(n, 4)) * (0.7 + Math.random() * 0.6)));
+      const open = deadline > clock.now();
+      const sent = (await Promise.all([part1.drain(open ? 12_000 : 3_000), tasks.drain(open ? 12_000 : 3_000)])).every(Boolean);
+      if (!sent && open) { setErr(t("room.submitWaiting", { n: part1.size + tasks.size })); continue; }
+      const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { declaration: decl }, 30_000).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
+      if (r.ok && r.next) {
+        part1.clear(); tasks.clear();
+        window.location.assign(r.next);
+        return;
+      }
+      setErr(r.error ?? t("exam.errSubmit"));
+      if (r.outcome === "drop") break;
+    }
+    busy.current = false;
+    if (alive.current) setSubmitting(false);
+  }, [id, deadline, clock, part1, tasks, t]);
 
   const closeTask = useCallback(async (seq: number, auto = false) => {
-    const r = await submitTaskAction(session.session_id, { seq, ...latest.current[seq] });
-    if (r.ok) { dirty.current.delete(seq); setClosed((c) => ({ ...c, [seq]: r.at })); }
-    else if (!auto) setErr(r.error);
-  }, [session.session_id]);
+    if (!auto && !(await tasks.drain(12_000))) { setErr(t("room.submitWaiting", { n: tasks.size })); return; }
+    const r = await postJson<Reply>(`/api/thuc-hanh/${id}/nop`, { seq }).catch((): Reply => ({ ok: false, error: t("room.submitOffline") }));
+    if (r.ok) setClosed((c) => ({ ...c, [seq]: r.at ?? "1" }));
+    else if (!auto) setErr(r.error ?? t("exam.errSubmit"));
+  }, [id, tasks, t]);
 
   const declRef = useRef(declaration);
-  declRef.current = declaration;
+  useEffect(() => { declRef.current = declaration; }, [declaration]);
   useEffect(() => {
     const autoClosed = new Set<number>();
     const flushed = new Set<number>();
-    const id = setInterval(() => {
-      const n = Date.now() + skew.current;
+    const timer = setInterval(() => {
+      const n = clock.now();
       setNow(n);
       // A task whose window has ended is closed so its raters can start; the session itself closes at the overall deadline.
       for (const s of slots) if (!closedRef.current[s.seq] && !autoClosed.has(s.seq) && due[s.seq] <= n && due[s.seq] < deadline) {
         autoClosed.add(s.seq); void closeTask(s.seq, true);
       }
       // Last save just before each window ends, because nothing can be saved after it.
-      for (const s of slots) if (!flushed.has(s.seq) && due[s.seq] - n < 5000) { flushed.add(s.seq); void saveSeq(s.seq); }
-      if (n >= deadline) { clearInterval(id); doSubmit(declRef.current); }
+      for (const s of slots) if (!flushed.has(s.seq) && due[s.seq] - n < 5000) { flushed.add(s.seq); void saveAll(); }
+      if (n >= deadline) { clearInterval(timer); void doSubmit(declRef.current, true); }
     }, 1000);
-    const autosave = setInterval(() => void saveAll(), 20_000);
-    return () => { clearInterval(id); clearInterval(autosave); };
-  }, [deadline, due, slots, saveAll, saveSeq, doSubmit, closeTask]);
+    return () => clearInterval(timer);
+  }, [deadline, due, slots, clock, saveAll, doSubmit, closeTask]);
 
-  const update = (seq: number, patch: Partial<TaskWork>) => {
-    dirty.current.add(seq);
-    // Written now, not on the next render: a save that follows immediately must already see this change.
+  const update = (seq: number, patch: Partial<TaskWork>, delay = TYPING_MS) => {
+    if (!isOpen(seq)) return;
+    // Written now, not on the next render: two changes in a row must both be kept.
     latest.current = { ...latest.current, [seq]: { ...latest.current[seq], ...patch } };
     setWork(latest.current);
+    tasks.put(`task-${seq}`, { seq, ...latest.current[seq] }, delay);
   };
 
-  const saveDeclaration = async (v: boolean) => {
+  const saveDeclaration = (v: boolean) => {
     setDeclaration(v);
-    const r = await savePracticalAction(session.session_id, { declaration: v });
-    if (!r.ok) setErr(r.error);
+    tasks.put("declaration", { declaration: v });
   };
 
   const upload = async (seq: number, files: FileList | null) => {
     if (!files?.length) return;
-    setUploading(true);
+    setUploading(true); setErr(null);
     for (const f of Array.from(files)) {
       const fd = new FormData();
-      fd.set("sessionId", session.session_id); fd.set("seq", String(seq)); fd.set("file", f);
-      const r = await uploadPracticalFileAction(fd);
-      if (r.ok) update(seq, { files: [...latest.current[seq].files, r.path] }); else setErr(r.error);
+      fd.set("seq", String(seq)); fd.set("file", f);
+      try {
+        const res = await fetch(`/api/thuc-hanh/${id}/tep`, { method: "POST", body: fd, signal: AbortSignal.timeout(180_000) });
+        const r = (await res.json()) as Reply;
+        if (r.ok && r.path) update(seq, { files: [...latest.current[seq].files, r.path] }, 0);
+        else setErr(r.error ?? t("room.uploadFailed", { name: f.name }));
+      } catch {
+        setErr(t("room.uploadFailed", { name: f.name }));
+      }
     }
     setUploading(false);
-    void saveSeq(seq);
   };
 
-  const choose = async (itemId: string, key: string, multi: boolean) => {
+  const choose = (itemId: string, key: string, multi: boolean) => {
     if (!part1Open) return;
     const cur = mcq[itemId] ?? [];
     const next = multi ? (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()) : cur[0] === key ? [] : [key];
     setMcq((m) => ({ ...m, [itemId]: next }));
-    const answer: ExamAnswer | null = next.length ? { selected: next } : null;
-    const r = await saveAction(session.session_id, itemId, answer, false);
-    if (!r.ok) setErr(r.error ?? null);
+    part1.put(itemId, { answer: next.length ? { selected: next } : null, flagged: false });
   };
 
-  const saveText = async (itemId: string, max: number) => {
+  const typeText = (itemId: string, value: string) => {
     if (!part1Open) return;
-    const v = (texts[itemId] ?? "").trim();
-    const r = await saveAction(session.session_id, itemId, v ? { text: v.slice(0, max) } : null, false);
-    if (!r.ok) setErr(r.error ?? null);
+    setTexts((x) => ({ ...x, [itemId]: value }));
+    part1.put(itemId, { answer: value.trim() ? { text: value } : null, flagged: false }, TYPING_MS);
   };
 
   const slot = slots.find((s) => s.seq === active) ?? slots[0];
@@ -159,21 +191,22 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <span className="badge">{session.level}</span>
         {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
-        <span className="text-xs text-slate-500">{saving ? t("prac.saving") : savedAt ? t("prac.saved", { time: new Date(savedAt).toLocaleTimeString(dl) }) : ""}</span>
+        <SaveStatus state={save} />
         <div className="ml-auto flex items-center gap-3">
           <span className="text-xs text-slate-500">{nextDue < deadline ? t("prac.nextDue") : t("prac.timeLeft")}</span>
           <span className={`font-mono text-lg font-semibold ${nextDue - now < 10 * 60_000 ? "text-red-600" : ""}`} role="timer" aria-label={t("prac.timeLeft")}>{fmt(nextDue - now)}</span>
-          <button type="button" className="btn-ghost" onClick={() => { slots.forEach((s) => dirty.current.add(s.seq)); void saveAll(); }}>{t("prac.saveNow")}</button>
+          <button type="button" className="btn-ghost" onClick={() => void saveAll()}>{t("prac.saveNow")}</button>
           <button type="button" className="btn" disabled={submitting}
             onClick={() => {
               if (!declaration) { setErr(t("prac.needDeclaration")); return; }
-              if (window.confirm(t(projectLater ? "prac.confirmPartial" : "prac.confirm"))) doSubmit(true);
+              if (window.confirm(t(projectLater ? "prac.confirmPartial" : "prac.confirm"))) void doSubmit(true, false);
             }}>
             {submitting ? t("prac.submitting") : t(projectLater ? "prac.submitPartial" : "prac.submit")}
           </button>
         </div>
       </div>
-      {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
+      <ConnectionNotice state={save} />
+      {err && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
 
       {session.mcq.length > 0 && (
         <section className="card space-y-4">
@@ -199,18 +232,18 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
                   <>
                     <textarea className={`input text-sm ${it.item_type === "extended_response" ? "min-h-48" : "min-h-24"}`} placeholder={t("prac.freePh")}
                       value={texts[it.item_id] ?? ""} maxLength={max} disabled={!part1Open}
-                      onChange={(e) => setTexts((x) => ({ ...x, [it.item_id]: e.target.value }))} onBlur={() => void saveText(it.item_id, max)} />
+                      onChange={(e) => typeText(it.item_id, e.target.value)} onBlur={() => void part1.flushAll()} />
                     <p className="text-right text-xs text-slate-400">{(texts[it.item_id] ?? "").length}/{max}</p>
                   </>
                 ) : it.item_type === "fill_blank" || !it.options?.length ? (
                   <input className="input max-w-md text-sm" placeholder={t("prac.fillPh")} value={texts[it.item_id] ?? ""} maxLength={500} disabled={!part1Open}
-                    onChange={(e) => setTexts((x) => ({ ...x, [it.item_id]: e.target.value }))} onBlur={() => void saveText(it.item_id, 500)} />
+                    onChange={(e) => typeText(it.item_id, e.target.value)} onBlur={() => void part1.flushAll()} />
                 ) : (
                   <div className="grid gap-2 sm:grid-cols-2">
                     {it.options.map((o) => {
                       const on = mcq[it.item_id]?.includes(o.key);
                       return (
-                        <button key={o.key} type="button" disabled={!part1Open} onClick={() => void choose(it.item_id, o.key, multi)}
+                        <button key={o.key} type="button" disabled={!part1Open} onClick={() => choose(it.item_id, o.key, multi)}
                           className={`rounded-lg border px-3 py-2 text-left text-sm ${on ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200"}`}>
                           <b>{o.key}.</b> {pick(o.text, lang)}
                         </button>
@@ -234,7 +267,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
             const done = !!closed[s.seq];
             const late = !done && due[s.seq] <= now;
             return (
-              <button key={s.seq} type="button" role="tab" aria-selected={s.seq === slot.seq} onClick={() => { void saveSeq(active); setActive(s.seq); }}
+              <button key={s.seq} type="button" role="tab" aria-selected={s.seq === slot.seq} onClick={() => { void tasks.flushAll(); setActive(s.seq); }}
                 className={`rounded-lg border px-3 py-2 text-left text-sm ${s.seq === slot.seq ? "border-[var(--brand)] bg-[var(--brand-soft)]" : "border-slate-200 bg-white"}`}>
                 <span className="font-semibold">{t("prac.taskN", { n: s.seq })}</span>
                 {s.component_title && <span className="ml-1 text-xs text-slate-500">· {pick(s.component_title, lang)}</span>}
@@ -265,7 +298,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
           <div className="card space-y-2">
             <label className="block text-sm font-semibold" htmlFor={`answer-${slot.seq}`}>{t("prac.answer")}</label>
             <textarea id={`answer-${slot.seq}`} className="input min-h-72 font-mono text-sm" placeholder={t("prac.answerPh")} value={w.text} readOnly={!slotOpen}
-              onChange={(e) => update(slot.seq, { text: e.target.value })} onBlur={() => void saveSeq(slot.seq)} />
+              onChange={(e) => update(slot.seq, { text: e.target.value })} onBlur={() => void tasks.flushAll()} />
           </div>
           <div className="card space-y-2 text-sm">
             <p className="font-semibold">{t("prac.files")}</p>
@@ -273,7 +306,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
               {w.files.map((f) => (
                 <li key={f} className="flex items-center gap-2"><span className="truncate">{f.split("/").pop()?.replace(/^\d+-/, "")}</span>
                   {slotOpen && <button type="button" className="text-xs text-red-600" aria-label={t("prac.removeFile")}
-                    onClick={() => { update(slot.seq, { files: w.files.filter((x) => x !== f) }); void saveSeq(slot.seq); }}>✕</button>}</li>
+                    onClick={() => update(slot.seq, { files: w.files.filter((x) => x !== f) }, 0)}>✕</button>}</li>
               ))}
             </ul>
             {slotOpen && (
@@ -297,7 +330,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
           <div className="card space-y-2">
             <label className="block text-sm font-semibold" htmlFor={`ailog-${slot.seq}`}>{t("prac.aiLog")}</label>
             <textarea id={`ailog-${slot.seq}`} className="input min-h-32 text-sm" placeholder={t("prac.aiLogPh")} value={w.ai_log} readOnly={!slotOpen}
-              onChange={(e) => update(slot.seq, { ai_log: e.target.value })} onBlur={() => void saveSeq(slot.seq)} />
+              onChange={(e) => update(slot.seq, { ai_log: e.target.value })} onBlur={() => void tasks.flushAll()} />
           </div>
           {slots.length > 1 && slotOpen && (
             <button type="button" className="btn-ghost w-full" onClick={() => { if (window.confirm(t("prac.confirmTask"))) void closeTask(slot.seq); }}>
@@ -309,7 +342,7 @@ export function PracticalRunner({ session, slots, serverNow }: { session: Practi
 
       <div className="card">
         <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-1" checked={declaration} onChange={(e) => void saveDeclaration(e.target.checked)} />
+          <input type="checkbox" className="mt-1" checked={declaration} onChange={(e) => saveDeclaration(e.target.checked)} />
           <span>{t("prac.declaration")}</span>
         </label>
       </div>
@@ -359,7 +392,7 @@ function DefensePanel({ sessionId, slot, onError }: { sessionId: string; slot: T
             </label>
             <button type="button" className="btn-ghost" disabled={!when || busy} onClick={async () => {
               setBusy(true);
-              const r = await requestDefenseAction(sessionId, slot.seq, new Date(when).toISOString());
+              const r = await requestDefenseAction(sessionId, slot.seq, new Date(when).toISOString()).catch(() => ({ ok: false as const, error: t("room.submitOffline") }));
               setBusy(false);
               if (r.ok) setStatus(r.status); else onError(r.error);
             }}>{status === "requested" ? t("prac.dfChange") : t("prac.dfRequest")}</button>

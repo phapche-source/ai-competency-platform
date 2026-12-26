@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_JPEG = 1_500_000;
 const KINDS: SnapshotKind[] = ["checkin", "periodic", "event"];
 
-type Result = { ok: true; id?: string; score?: number | null } | { ok: false; error: string; notReady?: boolean };
+export type ProctorResult = { ok: true; id?: string; score?: number | null } | { ok: false; error: string; notReady?: boolean };
 
 function notReady(msg: string) {
   return /does not exist|could not find the function|Bucket not found|relation .* does not exist/i.test(msg);
@@ -24,7 +24,7 @@ async function uploadJpeg(userId: string, sessionId: string, kind: SnapshotKind,
 }
 
 /** Save a webcam photo (check-in, periodic or event evidence) for an exam session. */
-export async function proctorSnapshotAction(form: FormData): Promise<Result> {
+export async function recordSnapshot(form: FormData): Promise<ProctorResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "NOT_AUTHENTICATED" };
   const sessionId = String(form.get("sessionId") ?? "");
@@ -58,12 +58,13 @@ export async function proctorSnapshotAction(form: FormData): Promise<Result> {
       // DB side of proctoring not installed yet: let the candidate continue, but remember it.
       (await cookies()).set(`ci_${sessionId}`, "pending", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 6 });
     }
+    console.error("[proctor]", msg);
     return { ok: false, error: msg.slice(0, 200), notReady: notReady(msg) };
   }
 }
 
 /** Record one proctoring event, optionally with a photo as evidence. */
-export async function proctorEventAction(form: FormData): Promise<Result> {
+export async function recordEvent(form: FormData): Promise<ProctorResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "NOT_AUTHENTICATED" };
   const sessionId = String(form.get("sessionId") ?? "");
@@ -90,6 +91,7 @@ export async function proctorEventAction(form: FormData): Promise<Result> {
     return { ok: true, id: String(data ?? "") };
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
+    console.error("[proctor]", msg);
     return { ok: false, error: msg.slice(0, 200), notReady: notReady(msg) };
   }
 }

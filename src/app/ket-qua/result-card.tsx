@@ -16,7 +16,7 @@ export function ResultCard({ r, domains, detailed = false }: { r: TheoryResult; 
       <div className="flex flex-wrap items-baseline gap-3">
         <span className="badge">{r.population}</span>
         {r.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("result.testOnly")}</span>}
-        <span className="text-sm text-slate-500">{r.submitted_at ? new Date(r.submitted_at).toLocaleString(dateLocale(locale)) : ""}</span>
+        <span className="text-sm text-slate-500">{r.submitted_at ? new Date(r.submitted_at).toLocaleString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : ""}</span>
         {!detailed && <Link href={`/thi/${r.session_id}/ket-qua`} className="ml-auto text-sm text-[var(--brand)] underline">{t("result.details")}</Link>}
       </div>
       <div className="flex flex-wrap items-end gap-8">

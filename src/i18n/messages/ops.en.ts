@@ -1,6 +1,19 @@
 import type opsVi from "./ops.vi";
 
 const opsEn: typeof opsVi = {
+  room: {
+    startingClock: "Opening the exam and starting the clock…", retry: "Try again",
+    waiting: "{n} changes not sent yet", offlineTitle: "No internet connection.", offlineText: "Keep working. Your answers are kept on this computer and sent automatically when the connection returns. Do not clear your browser data.",
+    authTitle: "Your sign-in has expired.", authText: "Your answers are kept on this computer. Sign in again in a new tab, then come back here and they will be sent automatically.", keptHere: "Your work is kept on this computer and will be sent again.",
+    submitWaiting: "{n} changes have not reached the system, so the exam is not submitted yet. Check your connection and submit again.", submitOffline: "The system cannot be reached. Your work is safe. Check your connection and try again.", retrying: "Trying again automatically. Do not close this page.",
+    resumeTitle: "Continue your exam", resumeText: "Your answers are safe. The clock is still running, so press the button below to turn the camera back on and continue.", resumeButton: "Continue the exam", resuming: "Opening…",
+    startOffline: "The system cannot be reached, so the clock has not started. Check your connection and try again.", photoFailed: "The photo could not be sent. Check your connection and take it again. If it still fails, tell the exam staff.", uploadFailed: "The file {name} could not be uploaded. Check your connection and choose it again.", sandboxOffline: "Your question could not be sent. Check your connection and send it again.",
+  },
+  sys: {
+    busy: "the system is busy, please try again in a few seconds (code {code})",
+    loading: "Loading…", errorTitle: "This page could not be loaded", errorText: "The connection may have dropped or the system may be busy. Please try again in a few seconds.", retry: "Try again", home: "Back to home",
+    errorCode: "Error code to give the organizers: {code}", notFoundTitle: "Page not found", notFoundText: "The address is wrong or the page has moved.", offline: "Your device is offline.",
+  },
   ops: {
     nav: "Organisation lists", title: "Import candidates by organisation",
     lead: "Choose the organisation and session, upload the Excel file, check every row, then confirm. Only valid rows get a seat.",
@@ -33,7 +46,7 @@ const opsEn: typeof opsVi = {
     lock: "Lock", unlock: "Unlock", locked: "Locked", lockReason: "Reason for locking {email}. They will be signed out and unable to sign in.",
     dcIncomplete: "Tasks missing, cannot be decided yet", dcStale: "{n} earlier signature(s) no longer count because the score changed or the signer left the Exam Board.", dcYouSigned: "You have signed; waiting for the second member", dcViewOnly: "View only. Signing is for the Exam Board.", dcScoreChanged: "The score has just changed. Check the new score, then sign.",
     ciNotToday: "This candidate's exam is on {date}. Attendance can only be confirmed on the exam day.",
-    kpiAttempts: "Attempts", startingClock: "Opening the exam and starting the clock…", retry: "Try again",
+    kpiAttempts: "Attempts",
     holdNoPhotos: "You are holding seat {code} on {date} at {time}, but the photos were not uploaded. Choose the same session and population again and resend the photos.", holdExists: "You are holding seat {code} on {date} at {time}. Open it at the top of the page to pay.",
   },
 };

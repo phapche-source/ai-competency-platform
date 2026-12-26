@@ -327,7 +327,7 @@ export function BookingWizard(p: Props) {
             <div className="space-y-1 text-sm">
               <h2 className="mb-2 font-semibold">{t("book.summary")}</h2>
               <Line k={t("book.fullName")} v={fullName} />
-              <Line k={t("book.dob")} v={dob ? new Date(dob).toLocaleDateString(dateLocale(locale)) : ""} />
+              <Line k={t("book.dob")} v={dob ? new Date(dob).toLocaleDateString(dateLocale(locale), { timeZone: "UTC" }) : ""} />
               <Line k={t("book.idNumber")} v={`••••••••${idNumber.slice(-4)}`} />
               <Line k={t("book.phone")} v={phone} />
               <Line k={t("book.email")} v={p.email} />
