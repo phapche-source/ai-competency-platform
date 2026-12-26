@@ -314,7 +314,7 @@ const vi = {
     fmMeta: "{n} câu · {m} phút · ma trận {s}", fmReady: "Câu đã duyệt sẵn sàng: {have}/{total}", fmCode: "Mã đề", fmCount: "Số câu", fmActions: "Thao tác",
     fmSubmit: "Gửi duyệt", fmApprove: "Ký duyệt", fmReject: "Không duyệt", fmSeal: "Niêm phong", fmRejectReason: "Lý do không duyệt",
     fmAssemble: "Lắp đề tự động", fmAssembling: "Đang lắp đề…", fmAssembled: "Đã lắp {n}/{total} câu ({state}).", fmFull: "đủ", fmShort: "thiếu câu, xem bảng ô ma trận", fmLetter: "Mã đề",
-    usTitle: "Người dùng và vai trò", usLead: "Tích vào ô để giao vai trò. Câu hỏi muốn lên trạng thái dùng thi phải qua đủ các vai trò thẩm định (chuyên môn, đo lường, công bằng, tiếp cận, bản dịch, bảo mật) và Hội đồng thi; người soạn không được tự duyệt.",
+    usSearch: "Tìm tên hoặc email (tìm trong mọi tài khoản)", usShow: "Hiển thị", usStaff: "Người có vai trò", usAll: "Mọi tài khoản", pqSearch: "Tìm tên thí sinh hoặc mã bài thi", usTitle: "Người dùng và vai trò", usLead: "Tích vào ô để giao vai trò. Câu hỏi muốn lên trạng thái dùng thi phải qua đủ các vai trò thẩm định (chuyên môn, đo lường, công bằng, tiếp cận, bản dịch, bảo mật) và Hội đồng thi; người soạn không được tự duyệt.",
     usUser: "Người dùng", usYou: "bạn", usFor: "{role} cho {email}", usAudit: "Mỗi lần tích hoặc bỏ tích được ghi lại kèm người thực hiện và thời gian. Không ai tự cấp được vai trò quyền cao cho chính mình.",
     usInvite: "Mời người mới", usLabel: "Chức danh / ban (không bắt buộc)", usLabelPh: "Ví dụ: Ban thẩm định chuyên môn", usRolesOnSignup: "Vai trò sẽ được cấp khi người này đăng ký",
     usInviting: "Đang mời…", usSendInvite: "Gửi lời mời", usInvites: "Lời mời", usNoInvites: "Chưa có lời mời nào.", usRoles: "Vai trò",

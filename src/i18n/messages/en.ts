@@ -317,7 +317,7 @@ const en: Shape<typeof vi> = {
     fmMeta: "{n} items · {m} minutes · blueprint {s}", fmReady: "Approved items ready: {have}/{total}", fmCode: "Form code", fmCount: "Items", fmActions: "Actions",
     fmSubmit: "Submit", fmApprove: "Approve", fmReject: "Reject", fmSeal: "Seal", fmRejectReason: "Reason for rejection",
     fmAssemble: "Assemble automatically", fmAssembling: "Assembling…", fmAssembled: "Assembled {n}/{total} items ({state}).", fmFull: "complete", fmShort: "items missing, see blueprint cells", fmLetter: "Form letter",
-    usTitle: "Users and roles", usLead: "Tick a box to assign a role. Items reach exam use only after every review role (subject, psychometric, fairness, accessibility, localisation, security) and the exam board; authors cannot approve their own items.",
+    usSearch: "Search name or email (all accounts)", usShow: "Show", usStaff: "People with a role", usAll: "All accounts", pqSearch: "Search candidate name or session code", usTitle: "Users and roles", usLead: "Tick a box to assign a role. Items reach exam use only after every review role (subject, psychometric, fairness, accessibility, localisation, security) and the exam board; authors cannot approve their own items.",
     usUser: "User", usYou: "you", usFor: "{role} for {email}", usAudit: "Every change is logged with who made it and when. Nobody can grant themselves a high-authority role.",
     usInvite: "Invite someone", usLabel: "Title / team (optional)", usLabelPh: "E.g. Subject review panel", usRolesOnSignup: "Roles granted when this person signs up",
     usInviting: "Inviting…", usSendInvite: "Send invitation", usInvites: "Invitations", usNoInvites: "No invitations yet.", usRoles: "Roles",
