@@ -83,7 +83,7 @@ begin
         'mcq_correct', v_mcq_c, 'mcq_total', v_mcq_t, 'fr_points', v_fr->'points', 'fr_max', v_fr->'max',
         'fr_state', v_fr->>'state', 'by_component', v_p1->'by_component') end,
     'tasks', v_tasks);
-end $function$
+end $function$;
 drop function if exists public._app_role(text[]);
 drop function if exists public._app_long(text,int);
 drop function if exists public.app_upload_policy();
