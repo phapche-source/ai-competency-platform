@@ -201,7 +201,8 @@ create or replace function public.nacato_me() returns jsonb language sql stable 
       from (select * from nacato.orgs o where nacato.mgr() or nacato.org_role(o.id) is not null order by (o.status = 'PENDING') desc, o.created_at desc limit 300) o), '[]'),
     'rounds', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'code', r.code, 'org', o.legal_name, 'status', r.status, 'is_pilot', r.is_pilot, 'team_role', nacato.team_role(r.id), 'org_role', nacato.org_role(r.org_id),
         'period_from', r.period_from, 'period_to', r.period_to, 'evidence_due', r.evidence_due, 'outcome', case when r.status = 'CONCLUDED' then (select outcome from nacato.decisions d where d.round_id = r.id) end) order by r.created_at desc)
-      from (select * from nacato.rounds r where nacato.mgr() or nacato.team_role(r.id) is not null or (r.status <> 'DRAFT' and nacato.org_role(r.org_id) is not null) order by r.created_at desc limit 300) r join nacato.orgs o on o.id = r.org_id), '[]')) end
+      from (select * from nacato.rounds r where nacato.mgr() or nacato.team_role(r.id) is not null or (r.status <> 'DRAFT' and nacato.org_role(r.org_id) is not null)
+        or exists (select 1 from nacato.feedback f where f.round_id = r.id and f.handler = nacato.me()) order by r.created_at desc limit 300) r join nacato.orgs o on o.id = r.org_id), '[]')) end
 $$;
 
 -- ===== organisation (UC-440, 449) =====

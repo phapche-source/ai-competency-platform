@@ -25,6 +25,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/quan-tri/don-vi", label: "ops.nav", roles: PARTNER_ROLES },
+  { href: "/nacat/lam-viec", label: "nacat.nav", roles: ["PRODUCT_OWNER"] },
   { href: "/quan-tri/check-in", label: "ci.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri#cam-ket", label: "dc.nav", roles: CHECKIN_ROLES },
   { href: "/quan-tri/giam-sat", label: "admin.proctoring", roles: CHECKIN_ROLES },

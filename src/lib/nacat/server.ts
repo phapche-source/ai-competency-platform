@@ -32,6 +32,8 @@ export async function nacatText() {
     name: (n: { vi?: string; en?: string } | null) => (vi ? n?.vi : n?.en) || n?.vi || "",
     day: (d: string | null | undefined) => (d ? new Date(d.length === 10 ? `${d}T00:00:00+07:00` : d).toLocaleDateString(dateLocale(locale), { ...zone, day: "2-digit", month: "2-digit", year: "numeric" }) : "—"),
     time: (d: string | null | undefined) => (d ? new Date(d).toLocaleString(dateLocale(locale), { ...zone, day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—"),
+    /** Value for a datetime-local field, in Vietnam time. */
+    field: (d: string | null | undefined) => (d ? new Date(Date.parse(d) + 7 * 3600_000).toISOString().slice(0, 16) : ""),
     num: (n: number | null | undefined) => (n == null ? "—" : n.toLocaleString(dateLocale(locale), { maximumFractionDigits: 2 })),
   };
 }

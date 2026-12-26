@@ -26,7 +26,7 @@ export default async function Page() {
           <tr key={r.id}><td className="whitespace-nowrap font-medium">{r.code}</td><td>{r.org}</td>
             <td><Tag tone={r.status === "CONCLUDED" ? "good" : "info"}>{t(`nacat.stage.${r.status}` as MessageKey)}</Tag>{r.outcome && <> <Tag tone={toneOf(r.outcome)}>{t(`nacat.outcome.${r.outcome}` as MessageKey)}</Tag></>}{r.is_pilot && <> <Tag>{t("nacat.pilotBadge")}</Tag></>}</td>
             <td className="whitespace-nowrap">{day(r.period_from)} – {day(r.period_to)}</td>
-            <td>{r.team_role ? t(`nacat.teamRole.${r.team_role}` as MessageKey) : r.org_role ? t(`nacat.orgRole.${r.org_role}` as MessageKey) : t("nacat.manage")}</td>
+            <td>{r.team_role ? t(`nacat.teamRole.${r.team_role}` as MessageKey) : r.org_role ? t(`nacat.orgRole.${r.org_role}` as MessageKey) : t(me.manager ? "nacat.manage" : "nacat.handler")}</td>
             <td><Link className="text-[var(--blue)] underline" href={`/nacat/dot/${r.id}`}>{t("nacat.open")}</Link></td></tr>
         ))}</Table> : <Empty>{t("nacat.noRounds")}</Empty>}
         {me.manager && <Fold title={t("nacat.newRound")}>{orgs.length && versions.length ? (
