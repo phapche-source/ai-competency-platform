@@ -64,6 +64,9 @@ export function textOf(t: LocalText | undefined | null, lang: "vi" | "en" = "vi"
 
 /** Error codes from the exam RPCs; the UI translates them (messages exam.errors.*). */
 export const EXAM_ERROR_CODES = [
+  "NO_BOOKING", "PAYMENT_REQUIRED", "NOT_EXAM_DAY", "TOO_EARLY", "TOO_LATE", "CONSENT_WITHDRAWN", "SLOT_ENDED", "CHECKIN_REQUIRED", "PRIVACY_CONSENT_REQUIRED",
+  "BIRTH_DATE_REQUIRED", "GUARDIAN_CONSENT_REQUIRED", "GUARDIAN_DETAILS_REQUIRED", "OFFICIAL_ALREADY_TAKEN", "NO_OFFICIAL_FORM",
+  "OFFICIAL_IN_PROGRESS", "TRIAL_CLOSED", "WRONG_ACCESS_CODE", "TRIAL_ATTEMPTS_USED",
   "NOT_AUTHENTICATED", "UNKNOWN_POPULATION", "NO_THEORY_BLUEPRINT", "NO_APPROVED_FORM", "NOT_FOUND",
   "SESSION_CLOSED", "TIME_UP", "ITEM_NOT_IN_SESSION", "BAD_ANSWER_FORMAT", "UNKNOWN_OPTION",
   "ALREADY_SUBMITTED", "FORBIDDEN", "NOT_READY", "OTHER",
@@ -103,9 +106,24 @@ export async function examCall<T>(fn: string, args: Record<string, unknown>): Pr
 
 const call = examCall;
 
-export const startTheory = (population: string) =>
+export type OfficialExam = {
+  population: string; reason: string | null; candidate_code: string; booking_code: string; exam_date: string; start_time: string; end_time: string;
+  checkin_time: string; center_name: string; session_id: string | null;
+};
+export type TrialRound = { code: string; title: string; populations: string[]; needs_code: boolean; max_attempts: number | null; closes_at: string | null; needs_guardian: boolean };
+export type ExamAccess = { minor: boolean | null; guardian_ok: boolean; official: OfficialExam[]; trials: TrialRound[] };
+
+/** What the signed-in candidate may start: official bookings (with the reason if not yet) and open practice rounds. */
+export const examAccess = () => call<ExamAccess>("app_exam_access", {});
+
+export type StartRequest = {
+  population: string; mode: "OFFICIAL" | "TRIAL"; round?: string | null; accessCode?: string | null;
+  guardian?: { name: string; relation: string; phone: string; consent: boolean } | null;
+};
+/** Opens the paper without starting the clock. The database decides whether the candidate may enter. */
+export const startTheory = (r: StartRequest) =>
   inTurn("start", 4, () => call<{ session_id: string; duration_minutes: number; started_at: string; deadline: string; item_count: number }>(
-    "app_theory_start", { p_population: population, p_begin: false }));
+    "app_exam_start", { p_population: r.population, p_mode: r.mode, p_round: r.round ?? null, p_access_code: r.accessCode ?? null, p_guardian: r.guardian ?? null, p_begin: false }));
 
 /** Starts the clock, after the device test and check-in. Calling it again changes nothing. */
 export const beginTheory = (sessionId: string) => call<{ started_at: string; deadline: string }>("app_theory_begin", { p_session_id: sessionId });

@@ -74,6 +74,7 @@ const bookingEn: Shape<typeof bookingVi> = {
     bring3: "Show your check-in QR code (in the email or on this page). Staff take a photo of your face and compare it with the photo you submitted.",
     bring4: "Do not bring notes, recording or camera devices into the exam room.",
     errors: {
+      RETAKE_TOO_SOON: "Under the retake rules you need to wait longer before taking this exam again. Choose a later date.", RETAKE_LIMIT: "You have taken this exam the maximum number of times allowed in a year.",
       NOT_AUTHENTICATED: "Please sign in again.", BAD_FILE: "Photos must be JPG, PNG or WEBP and under 8 MB.",
       PHOTOS_REQUIRED: "All 3 photos are required: portrait, ID front and ID back.",
       PHOTO_NO_FACE: "No clear face in the portrait. Please retake it.", PHOTO_MULTI_FACE: "The portrait shows more than one person.",

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { examErrorText, getT } from "@/i18n/server";
-import { assignLevel, practicalOptions, type PracticalOptions } from "@/lib/exam/practical";
+import { assignLevel, practicalOptions, practicalSchedule, type PracticalOptions } from "@/lib/exam/practical";
 import { checkinIdentity } from "@/lib/candidate/profile";
+import { ScheduleCard } from "./schedule";
 import { PracticalStartForm } from "./start-form";
 import { myPracticalResults } from "@/lib/exam/results";
 import { PracticalResult } from "./practical-result";
@@ -26,6 +27,7 @@ export default async function PracticalHome() {
   const eligible = opts.selectable_levels?.length > 0;
   const level = eligible ? assignLevel(opts) : null;
   const id = await checkinIdentity();
+  const schedule = await practicalSchedule().catch(() => null);
   const past = await myPracticalResults().catch(() => []);
   return (
     <div className="space-y-6">
@@ -34,6 +36,7 @@ export default async function PracticalHome() {
         <p className="mt-2 max-w-3xl text-slate-600">{t("prac.lead")}</p>
       </div>
       {past?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
+      {schedule?.eligible && <ScheduleCard s={schedule} />}
       {opts.practical ? (
         <section className="card space-y-3">
           <p>{t(opts.practical.open ? "ops.pracOpen" : "ops.pracUsed", { level: opts.practical.level })}</p>

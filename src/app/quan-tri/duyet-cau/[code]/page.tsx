@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BANK_EDITORS, getSessionUser, hasAnyRole } from "@/lib/auth";
+import { BANK_EDITORS, getSessionUser, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { CHECKLIST, recommendedNext, STAGE_REVIEW } from "@/lib/review/stages";
 import { getT } from "@/i18n/server";
@@ -11,6 +11,7 @@ type L = { en?: string; vi?: string } | string | null | undefined;
 const tx = (x: L, lang: "vi" | "en") => (!x ? "" : typeof x === "string" ? x : (x[lang] ?? ""));
 
 export default async function ReviewItem({ params }: { params: Promise<{ code: string }> }) {
+  await requireRole(STAFF_ROLES);
   const code = decodeURIComponent((await params).code);
   const supabase = await createUserClient();
   const { t, locale } = await getT();

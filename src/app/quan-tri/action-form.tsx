@@ -7,9 +7,9 @@ import type { ActionResult } from "@/lib/rpc-error";
  * A form that calls a server action and shows its answer. Unlike `<form action>`, it keeps what the
  * person typed when the server refuses, so nothing has to be entered twice.
  */
-export function ActionForm({ action, submit, ghost, disabled, confirm, onDone, className = "space-y-3", children }: {
+export function ActionForm({ action, submit, ghost, disabled, confirm, onDone, className = "space-y-3", id, children }: {
   action: (form: FormData) => Promise<ActionResult>; submit?: string; ghost?: boolean; disabled?: boolean; confirm?: string;
-  onDone?: () => void; className?: string; children?: React.ReactNode;
+  onDone?: () => void; className?: string; id?: string; children?: React.ReactNode;
 }) {
   const { t } = useT();
   const [state, setState] = useState<ActionResult | null>(null);
@@ -18,7 +18,7 @@ export function ActionForm({ action, submit, ghost, disabled, confirm, onDone, c
   const shown = useRef(children);
   useEffect(() => { shown.current = children; }, [children]);
   return (
-    <form className={className} onSubmit={async (e) => {
+    <form id={id} className={className} onSubmit={async (e) => {
       e.preventDefault();
       if (confirm && !window.confirm(confirm)) return;
       const form = e.currentTarget;
