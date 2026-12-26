@@ -17,6 +17,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri", label: "admin.overview", roles: STAFF_ROLES },
   { href: "/quan-tri/khung", label: "acad.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/ngan-hang", label: "admin.bank", roles: STAFF_ROLES },
+  { href: "/quan-tri/kho-cau", label: "acad.bk.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/ngan-hang/nhap", label: "admin.import", roles: BANK_EDITORS },
   { href: "/quan-tri/ai-ra-de", label: "admin.ai", roles: BANK_EDITORS },
   { href: "/quan-tri/duyet-cau", label: "admin.review", roles: STAFF_ROLES },
