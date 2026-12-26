@@ -3,6 +3,7 @@ const deskEn = {
     noCamera: "The camera did not open. Allow the browser to use the camera and close other apps that use it, then try again.",
     save: "Save", saving: "Saving…", saved: "Saved.", close: "Close", cancel: "Cancel", search: "Search", reason: "Reason", working: "Working…", more: "Show more", all: "All", prevPage: "Previous page", nextPage: "Next page", pageOf: "Page {n}/{m}", noRight: "You can view this page but not change it.",
     e: {
+      POPULATION_REQUIRED: "Choose at least one group, F1 to F6.", TITLE_REQUIRED: "Enter a name of at least 3 characters.", BAD_ROUND_CODE: "The code may only have letters without accents, digits and hyphens, 3 to 40 characters.", ROUND_CODE_EXISTS: "This round code already exists.", BAD_TIME_RANGE: "The closing time must be after the opening time.",
       CANNOT_SIGN_MARKED_PAPER: "You marked this paper, so you cannot sign its result. Ask another board member to sign.",
       GENERIC: "That did not work. Error code: {msg}", NOT_AUTHORIZED: "Your account is not allowed to do this.", NO_ROLE: "Your account is not allowed to do this.", BAD_RANGE: "The date range is not valid.",
       MISSING_REQUIRED_FIELDS: "Some required fields are empty.", INVALID_TIME_RANGE: "Check the times: the end must be after the start, and check-in no later than the start.", INVALID_CAPACITY: "Seats must be between 1 and 2,000.",
