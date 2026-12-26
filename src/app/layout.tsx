@@ -7,6 +7,7 @@ import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
+import { ScreenRefresher } from "@/components/screen-refresher";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <body className={font.className}>
         <I18nProvider locale={locale} messages={pickSections(messages, BASE_SECTIONS)}>
+          <ScreenRefresher />
           <SiteHeader
             menuLabel={t("nav.menu")}
             items={[
