@@ -181,6 +181,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
         <span className="badge">{session.population}</span>
         {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
+        {session.test_only === false && <span className="badge !bg-blue-100 !text-blue-800">{t("gate.officialMode")}</span>}
         <span className="text-sm">{t("exam.answered", { n: answered, total: items.length })}{flagged ? <> · {t("exam.flaggedCount", { n: flagged })}</> : null}</span>
         <SaveStatus state={save} />
         <div className="ml-auto flex items-center gap-3">

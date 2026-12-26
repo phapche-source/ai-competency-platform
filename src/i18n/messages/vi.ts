@@ -4,6 +4,8 @@ import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
+import roomVi from "./room.vi";
+import examOpsVi from "./exam-ops.vi";
 import acadVi from "./acad.vi";
 
 const vi = {
@@ -13,6 +15,8 @@ const vi = {
   ...tlVi,
   ...opsVi,
   ...deskVi,
+  ...roomVi,
+  ...examOpsVi,
   ...acadVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
@@ -68,6 +72,13 @@ const vi = {
       NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.", UNKNOWN_POPULATION: "Khung đối tượng không hợp lệ.", NO_THEORY_BLUEPRINT: "Khung này chưa có ma trận đề lý thuyết.",
       NO_APPROVED_FORM: "Chưa có đề thi đã niêm phong cho khung này. Hội đồng thi đang chuẩn bị đề.", NOT_FOUND: "Không tìm thấy bài thi.", SESSION_CLOSED: "Bài thi đã kết thúc.",
       TIME_UP: "Đã hết giờ làm bài.", ITEM_NOT_IN_SESSION: "Câu hỏi không thuộc bài thi này.", BAD_ANSWER_FORMAT: "Định dạng câu trả lời không hợp lệ.", UNKNOWN_OPTION: "Lựa chọn không hợp lệ.",
+      NO_BOOKING: "Bạn chưa có đơn đăng ký thi chính thức cho nhóm này.", PAYMENT_REQUIRED: "Đơn đăng ký chưa được xác nhận đóng phí. Hãy hoàn tất thanh toán hoặc hỏi bàn check-in.",
+      NOT_EXAM_DAY: "Hôm nay chưa phải ngày thi ghi trên phiếu dự thi.", CONSENT_WITHDRAWN: "Bạn đã rút lại đồng ý cho dùng camera hoặc giấy tờ nên chưa vào thi được. Hãy bật lại trong hồ sơ của bạn nếu muốn thi.", TOO_LATE: "Đã quá giờ cho phép vào thi muộn. Hãy gặp trưởng điểm thi để được xem xét.", TOO_EARLY: "Chưa đến giờ check-in của ca thi.", SLOT_ENDED: "Ca thi của bạn đã kết thúc. Hãy liên hệ cán bộ tại điểm thi.",
+      CHECKIN_REQUIRED: "Bạn cần check-in với cán bộ tại bàn trước khi vào thi.", PRIVACY_CONSENT_REQUIRED: "Đơn đăng ký chưa có đồng ý xử lý dữ liệu cá nhân. Hãy báo cán bộ tại bàn.",
+      BIRTH_DATE_REQUIRED: "Hồ sơ của bạn chưa có họ tên hoặc ngày sinh. Hãy bổ sung ở trang Hồ sơ rồi quay lại.", GUARDIAN_CONSENT_REQUIRED: "Bạn chưa đủ 18 tuổi nên cần cha mẹ hoặc người giám hộ đồng ý trước khi vào thi.",
+      GUARDIAN_DETAILS_REQUIRED: "Hãy điền đủ họ tên, quan hệ và số điện thoại đúng của người giám hộ.", OFFICIAL_ALREADY_TAKEN: "Đơn đăng ký này đã dùng cho một bài thi. Muốn thi lại, bạn đăng ký lượt mới.",
+      NO_OFFICIAL_FORM: "Chưa có đề chính thức được duyệt cho nhóm này. Hãy báo cán bộ tại điểm thi.", OFFICIAL_IN_PROGRESS: "Bạn đang có bài thi chính thức chưa nộp. Hãy hoàn thành bài đó trước.",
+      TRIAL_CLOSED: "Đợt thi thử này không mở.", WRONG_ACCESS_CODE: "Mã vào đợt thi không đúng.", TRIAL_ATTEMPTS_USED: "Bạn đã dùng hết số lần thi của đợt này.",
       ALREADY_SUBMITTED: "Bài thi đã được nộp.", FORBIDDEN: "Bạn không có quyền với bài thi này.",
       NOT_READY: "Chức năng thi đang được hoàn thiện ở phía cơ sở dữ liệu. Vui lòng quay lại sau.", OTHER: "Có lỗi xảy ra: {msg}",
     },
@@ -283,7 +294,7 @@ const vi = {
     dcPoints: "{p}/{m} điểm", dcPart1: "Phần 1: {p}/{m}", dcMarksPending: "Thang điểm Phần 1 của cấp này đang chờ USAII xác nhận (tạm tính).", dcMissing: "Thiếu {n} nhiệm vụ so với cấu trúc đề của cấp",
     rtFree: "Tự luận Phần 1", rtFreeLead: "Chấm từng câu trả lời tự luận của Phần 1 theo thang điểm của câu. Bài được chấm mù; khi 2 giám khảo lệch quá ngưỡng, hệ thống giao giám khảo phân xử.",
     rtPoints: "Điểm", rtNoAnswer: "(Thí sinh không trả lời)", rtAlready: "Bạn đã chấm bài này.", rtDefenseStatus: "Trạng thái: {status}", rtRecording: "Xem bản ghi buổi bảo vệ",
-    rtModNone: "Điểm lệch nhưng chưa có giám khảo phân xử khả dụng; Trưởng ban chấm cần phân công.", dcAwaiting: "Đã ký, chờ thành viên thứ hai.", dcDecided: "Đã chốt kết quả.", dcIssued: "Đã cấp chứng chỉ.", dcBlocked: "Chứng chỉ bị chặn: cổng phát hành chính thức chưa mở (cần chị phê duyệt vận hành chính thức).",
+    rtModNone: "Điểm lệch nhưng chưa có giám khảo phân xử khả dụng; Trưởng ban chấm cần phân công.", dcAwaiting: "Đã ký, chờ thành viên thứ hai.", dcDecided: "Đã chốt kết quả.", dcIssued: "Đã cấp chứng chỉ.", dcBlocked: "Chứng chỉ bị chặn: cổng phát hành chính thức chưa mở (chờ lãnh đạo AIVAC phê duyệt vận hành chính thức).",
     rtTitle: "Chấm thi thực hành", rtLead: "Bài được chấm mù: giám khảo không thấy danh tính thí sinh và không thấy điểm của giám khảo kia. Khi 2 điểm lệch quá ngưỡng, hệ thống giao cho giám khảo phân xử.",
     rtNav: "Chấm thực hành", rtEmpty: "Bạn chưa được giao bài nào.", rtPass: "Vòng chấm", rtTask: "Nhiệm vụ", rtSubmitted: "Nộp lúc", rtOpen: "Chấm",
     rtSubmission: "Bài làm của thí sinh", rtFiles: "Tệp đính kèm", rtAiLog: "Nhật ký dùng AI (thí sinh khai)", rtSandbox: "Lịch sử hỏi AI trong khu thực hành (máy chủ ghi, thí sinh không sửa được)", rtPart1: "Phần 1 · Câu hỏi tình huống (chấm tự động)", rtPart1Score: "{c}/{n} câu đúng ({pct}%)", rtPart1Note: "Báo cáo riêng, chưa cộng vào điểm rubric cho đến khi có quyết định về trọng số.", rtRubric: "Rubric chấm", rtCritical: "Tiêu chí bắt buộc",
@@ -354,7 +365,7 @@ const vi = {
       PRODUCT_OWNER: "Quản trị sản phẩm", TECH_LEAD: "Quản trị kỹ thuật", DPO: "Bảo vệ dữ liệu cá nhân", EXECUTIVE: "Ban điều hành (chỉ xem báo cáo)", FRAMEWORK_OWNER: "Chủ khung năng lực",
       BLUEPRINT_OWNER: "Chủ ma trận đề", PSYCHOMETRIC_LEAD: "Trưởng nhóm đo lường", ITEM_AUTHOR: "Người soạn câu hỏi", ITEM_REVIEWER: "Người phản biện câu hỏi", SME_REVIEWER: "Thẩm định chuyên môn",
       FAIRNESS_REVIEWER: "Rà soát công bằng", ACCESSIBILITY_REVIEWER: "Rà soát tiếp cận", LOCALIZATION_REVIEWER: "Rà soát bản dịch", SECURITY_REVIEWER: "Phân loại bảo mật", EXAM_BOARD: "Hội đồng thi",
-      EXAM_OPS: "Vận hành thi", CHIEF_RATER: "Trưởng ban chấm", RATER: "Giám khảo", MODERATOR: "Giám khảo phân xử", FINANCE: "Kế toán", PARTNER: "Đối tác", PARTNER_ADMIN: "Quản trị đơn vị đối tác",
+      EXAM_OPS: "Vận hành thi", CHIEF_RATER: "Trưởng ban chấm", RATER: "Giám khảo", PROCTOR: "Giám thị", LAB_INSTRUCTOR: "Giảng viên phòng lab", MODERATOR: "Giám khảo phân xử", FINANCE: "Kế toán", PARTNER: "Đối tác", PARTNER_ADMIN: "Quản trị đơn vị đối tác",
       PARTNER_STAFF: "Nhân sự đơn vị đối tác", CANDIDATE: "Thí sinh",
     },
   },

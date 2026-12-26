@@ -51,6 +51,12 @@ export const isProjectTask = (t: Pick<TaskSlot, "component_type">) => !!t.compon
 
 const call = <T,>(fn: string, args: Record<string, unknown> = {}) => examCall<T>(fn, args);
 
+export type PracticalSchedule = {
+  eligible: boolean; framework?: string;
+  booking?: { id: string; date: string; start: string; end: string; center: string; address: string; room: string | null; seat_no: number | null; identity: string; can_change: boolean } | null;
+  slots: { id: string; date: string; start: string; end: string; center: string; address: string; remaining: number }[];
+};
+export const practicalSchedule = () => call<PracticalSchedule>("app_practical_schedule");
 export const practicalOptions = () => call<PracticalOptions>("app_practical_options");
 export const startPractical = (level: string, taskId: string) =>
   inTurn("start", 4, () => call<{ session_id: string; deadline: string }>("app_practical_start", { p_level: level, p_task_id: taskId }));

@@ -2,6 +2,8 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
 import { examErrorText, getT } from "@/i18n/server";
+import { rpcError } from "@/lib/rpc-error";
+import { createUserClient } from "@/lib/supabase/server";
 import { validSeq } from "@/lib/exam/validate";
 import { openPractical } from "@/lib/exam/open-practical";
 import { assignLevel, beginPractical, practicalOptions, requestDefense, startPractical } from "@/lib/exam/practical";
@@ -50,4 +52,13 @@ export async function requestDefenseAction(sessionId: string, seq: number, prefe
   } catch (e) {
     return { ok: false as const, error: await examErrorText(e, "exam.errSave") };
   }
+}
+
+/** Books, moves (new id) or cancels (null) the practical exam session. */
+export async function bookPracticalAction(slotId: string | null): Promise<{ ok?: string; error?: string }> {
+  const { t } = await getT();
+  if (!(await getSessionUser())) return { error: t("exam.errors.NOT_AUTHENTICATED") };
+  if (slotId !== null && !UUID.test(slotId)) return { error: t("desk.e.SESSION_NOT_FOUND") };
+  const { error } = await (await createUserClient()).rpc("app_practical_book", { p_slot: slotId });
+  return error ? { error: rpcError(t, error) } : { ok: t("gate.pbSaved") };
 }

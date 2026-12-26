@@ -21,7 +21,11 @@ export async function startAction(_prev: { error?: string } | undefined, form: F
   if (form.get("agree") !== "on") return { error: (await getT()).t("exam.errAgree") };
   let sessionId: string;
   try {
-    sessionId = (await startTheory(population)).session_id;
+    const text = (k: string) => String(form.get(k) ?? "").trim().slice(0, 160);
+    sessionId = (await startTheory({
+      population, mode: form.get("mode") === "OFFICIAL" ? "OFFICIAL" : "TRIAL", round: text("round") || null, accessCode: text("access_code") || null,
+      guardian: form.get("guardian_consent") === "on" ? { name: text("guardian_name"), relation: text("guardian_relation"), phone: text("guardian_phone"), consent: true } : null,
+    })).session_id;
   } catch (e) {
     return { error: await examErrorText(e, "exam.errStart") };
   }

@@ -1,4 +1,4 @@
-import { BANK_EDITORS, CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
+import { BANK_EDITORS, CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES, VENUE_ROLES } from "@/lib/auth";
 import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
@@ -24,6 +24,9 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/de-thi", label: "admin.forms", roles: STAFF_ROLES },
   { href: "/quan-tri/nhiem-vu", label: "tk.nav", roles: TASK_VIEW },
   { href: "/quan-tri/ca-thi", label: "sch.nav", roles: SCHEDULE_ROLES },
+  { href: "/quan-tri/dieu-hanh", label: "eo.nav", roles: [...CHECKIN_ROLES, ...VENUE_ROLES] },
+  { href: "/quan-tri/quy-dinh-thi", label: "eo.ruNav", roles: CHECKIN_ROLES },
+  { href: "/quan-tri/dot-thi-thu", label: "xo.trNav", roles: CHECKIN_ROLES.filter((r) => r !== "EXAM_BOARD") },
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
   { href: "/quan-tri/don-vi", label: "ops.nav", roles: PARTNER_ROLES },
@@ -44,7 +47,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireRole(STAFF_ROLES);
+  const user = await requireRole([...STAFF_ROLES, ...VENUE_ROLES]);
   const { t } = await getT();
   const items = SECTIONS.filter((s) => hasAnyRole(user, s.roles)).map((s) => ({ href: s.href, label: t(s.label) }));
   return (
