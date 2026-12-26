@@ -82,14 +82,14 @@ export async function uploadPolicy(): Promise<UploadPolicy> {
   return (data as UploadPolicy | null) ?? { max_mb: 20, exts: ["pdf", "docx", "xlsx", "pptx", "doc", "xls", "ppt", "png", "jpg", "jpeg", "webp", "txt", "csv", "md", "zip", "mp4", "webm", "mov"], retention_months: 24 };
 }
 
-export async function uploadSubmissionFile(userId: string, sessionId: string, seq: number, file: File, checked: Scan) {
+export async function uploadSubmissionFile(userId: string, sessionId: string, seq: number, file: File, checked?: Scan) {
   const supabase = await createUserClient();
   const safe = file.name.normalize("NFKD").replace(/[^\w.-]+/g, "_").slice(-80) || "file";
   const path = `${userId}/${sessionId}/${seq}/${Date.now()}-${safe}`;
   const { error } = await supabase.storage.from("practical-submissions").upload(path, file, { contentType: file.type || "application/octet-stream" });
   if (error) throw new ExamError(/Bucket not found|row-level/i.test(error.message) ? "NOT_READY" : "OTHER", error.message);
   // The receipt shows this checksum. A failure here must not lose the file: staff check it again when they open it.
-  await supabase.rpc("app_file_record", { p_path: path, p_size: checked.size, p_sha256: checked.sha256, p_verdict: checked.verdict, p_findings: checked.findings });
+  if (checked) await supabase.rpc("app_file_record", { p_path: path, p_size: checked.size, p_sha256: checked.sha256, p_verdict: checked.verdict, p_findings: checked.findings });
   return path;
 }
 
