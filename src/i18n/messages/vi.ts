@@ -6,6 +6,7 @@ import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
 import reviewVi from "./review.vi";
 import markingVi from "./marking.vi";
+import schoolVi from "./school.vi";
 import practicalOpsVi from "./practical-ops.vi";
 import roomVi from "./room.vi";
 import examOpsVi from "./exam-ops.vi";
@@ -21,6 +22,7 @@ const vi = {
   ...reviewVi,
   ...markingVi,
   ...practicalOpsVi,
+  ...schoolVi,
   ...roomVi,
   ...examOpsVi,
   ...acadVi,

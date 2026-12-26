@@ -7,6 +7,7 @@ import opsEn from "./ops.en";
 import deskEn from "./desk.en";
 import reviewEn from "./review.en";
 import markingEn from "./marking.en";
+import schoolEn from "./school.en";
 import practicalOpsEn from "./practical-ops.en";
 import roomEn from "./room.en";
 import examOpsEn from "./exam-ops.en";
@@ -24,6 +25,7 @@ const en: Shape<typeof vi> = {
   ...reviewEn,
   ...markingEn,
   ...practicalOpsEn,
+  ...schoolEn,
   ...roomEn,
   ...examOpsEn,
   ...acadEn,
