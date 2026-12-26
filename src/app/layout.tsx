@@ -43,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { href: "/ho-so", label: t("profile.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
+                { href: "/nang-luc-so", label: t("nl.title") },
               ],
             } : null}
             login={{ href: "/dang-nhap", label: t("nav.login") }}
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="font-semibold text-white">{t("site.footExplore")}</p>
                 <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
                 <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
+                <Link href="/nang-luc-so" className="block hover:text-white">{t("nl.title")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
               </div>
               <div className="space-y-2 text-sm">

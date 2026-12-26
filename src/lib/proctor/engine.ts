@@ -98,7 +98,8 @@ export class Proctor {
   private voiceMs = 0;
   private stopped = false;
 
-  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory") {}
+  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory",
+    private snapshotMs = SNAPSHOT_EVERY_MS) {}
 
   async start() {
     this.watchBrowser();
@@ -266,7 +267,7 @@ export class Proctor {
         if (jpeg) this.hooks.onSnapshot("periodic", jpeg, -1);
         else this.emit("SNAPSHOT_FAILED");
         next();
-      }, SNAPSHOT_EVERY_MS - 30_000 + Math.random() * 60_000); // every ~5 min (±30 s) for the face match against the registration photo
+      }, this.snapshotMs * (0.9 + Math.random() * 0.2)); // every ~5 min (±10%) unless the programme sets another interval, for the face match against the registration photo
     };
     next();
     this.stopFns.push(() => clearTimeout(t));
