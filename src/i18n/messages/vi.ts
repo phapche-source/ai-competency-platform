@@ -4,12 +4,9 @@ import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
-<<<<<<< HEAD
 import secureVi from "./secure.vi";
 import sysadminVi from "./sysadmin.vi";
-=======
 import roomVi from "./room.vi";
->>>>>>> origin/claude/project-thread-juazfn
 
 const vi = {
   ...accountVi,
@@ -18,12 +15,9 @@ const vi = {
   ...tlVi,
   ...opsVi,
   ...deskVi,
-<<<<<<< HEAD
   ...secureVi,
   ...sysadminVi,
-=======
   ...roomVi,
->>>>>>> origin/claude/project-thread-juazfn
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
