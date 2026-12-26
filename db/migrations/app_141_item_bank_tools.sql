@@ -95,6 +95,9 @@ language sql immutable set search_path to 'public' as $$
 $$;
 revoke execute on function public._app_text(jsonb) from public, anon, authenticated;
 
+-- Some codes end in lower-case letters, so codes typed or imported by people are matched without case.
+create index if not exists app_items_code_upper on public.items (upper(item_code));
+create index if not exists app_item_history_step on public.vthrive_item_status_history (item_id, to_status, created_at desc);
 create or replace function public.app_item_search(p jsonb) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 declare v_roles text[]; v_uid uuid := auth.uid(); v_q text[]; v jsonb;
@@ -207,7 +210,7 @@ language plpgsql security definer set search_path to 'public' as $$
 declare v_type text := public.vthrive_normalize_item_type(p->>'type'); v_track uuid; v_fv uuid; v_code text := upper(btrim(coalesce(p->>'code',''))); v_err text[]; v_id uuid; v_open boolean; v_dom text;
 begin
   if v_type is null then raise exception 'BAD_ITEM_TYPE' using errcode = '22023'; end if;
-  select t.id, (select fv.id from public.framework_versions fv where fv.track_id = t.id and fv.framework_type = 'ASSESSMENT' order by fv.created_at desc limit 1) into v_track, v_fv from public.tracks t where t.code = p->>'f';
+  select t.id, (select fv.id from public.framework_versions fv where fv.track_id = t.id and fv.framework_type = 'ASSESSMENT' order by fv.created_at desc limit 1) into v_track, v_fv from public.tracks t where t.code::text = p->>'f';
   if v_fv is null then raise exception 'BAD_POPULATION' using errcode = '22023'; end if;
   select domain_code into v_dom from public.vthrive_competencies where competency_code = p->>'c';
   if v_dom is null then raise exception 'BAD_COMPETENCY' using errcode = '22023'; end if;
@@ -221,7 +224,7 @@ begin
     v_code := v_code || lpad((coalesce((select max(substring(item_code from '\d+$')::int) from public.items where item_code ~ ('^' || v_code || 'S\d+$')), 0) + 1)::text, 4, '0');
     v_code := regexp_replace(v_code, '(\d{4})$', 'S\1');
   elsif v_code !~ '^[A-Z0-9][A-Z0-9_.-]{2,79}$' then raise exception 'BAD_CODE' using errcode = '22023';
-  elsif exists (select 1 from public.items where item_code = v_code) then raise exception 'CODE_EXISTS' using errcode = '22023'; end if;
+  elsif exists (select 1 from public.items where upper(item_code) = v_code) then raise exception 'CODE_EXISTS' using errcode = '22023'; end if;
   insert into public.items (item_code, track_id, framework_version_id, population_framework_code, domain_code, competency_code, target_level, item_type, stem, options, answer_key, rationale, scoring_method, max_score,
     difficulty_class, cognitive_demand, est_time_seconds, stage_code, stimulus_group_code, item_family_code, source_license, source_type, source_language, author_id, authored_by, imported_by, status, usage_scope, note, evidence_family_code, item_kind)
   values (v_code, v_track, v_fv, p->>'f', v_dom, p->>'c', (p->>'l')::int, v_type, p->'stem', p->'options', p->'key', p->'rationale', case when v_open then 'rubric' else 'auto' end,
@@ -514,7 +517,7 @@ begin
     v_err := '{}'; i := null;
     if nullif(r->>'code','') is not null then
       if upper(r->>'code') = any(v_seen) then v_err := v_err || 'CODE_REPEATED'::text; end if;
-      v_seen := v_seen || upper(r->>'code'); select * into i from public.items where item_code = upper(r->>'code');
+      v_seen := v_seen || upper(r->>'code'); select * into i from public.items where upper(item_code) = upper(r->>'code');
     end if;
     if p_kind = 'NEW' then
       if i.id is not null then v_err := v_err || 'CODE_EXISTS'::text; end if;
@@ -560,7 +563,7 @@ begin
       begin
         if b.kind = 'NEW' then perform public._app_item_insert(r, 'EXCEL_IMPORT', b.created_by);
         else
-          select id into v_item from public.items where item_code = upper(r->>'code') and revision = (r->>'revision')::int;
+          select id into v_item from public.items where upper(item_code) = upper(r->>'code') and revision = (r->>'revision')::int;
           if v_item is null then raise exception 'ITEM_CHANGED'; end if;
           perform public._app_item_change(v_item, r, b.created_by);
         end if;
@@ -649,7 +652,7 @@ declare v_id uuid; v_codes text[]; v_ids uuid[];
 begin
   perform public._app_need(array['PRODUCT_OWNER','PSYCHOMETRIC_LEAD','SECURITY_REVIEWER','EXAM_OPS','EXAM_BOARD','TECH_LEAD']);
   select array_agg(distinct upper(x)) into v_codes from regexp_split_to_table(coalesce(p->>'codes',''), '[,;\s]+') x where x <> '';
-  select array_agg(id) into v_ids from public.items where item_code = any(v_codes);
+  select array_agg(id) into v_ids from public.items where upper(item_code) = any(v_codes);
   if v_ids is null or cardinality(v_ids) <> cardinality(v_codes) then raise exception 'ITEM_NOT_FOUND' using errcode = '22023'; end if;
   if btrim(coalesce(p->>'title','')) = '' or btrim(coalesce(p->>'description','')) = '' then raise exception 'MISSING_REQUIRED_FIELDS' using errcode = '22023'; end if;
   insert into public.app_leak_incidents (code, title, description, source, found_on, severity, created_by) values ('LL-' || to_char(now(),'YYMMDD') || '-' || upper(substr(md5(gen_random_uuid()::text),1,4)), btrim(p->>'title'), btrim(p->>'description'), nullif(btrim(p->>'source'),''),

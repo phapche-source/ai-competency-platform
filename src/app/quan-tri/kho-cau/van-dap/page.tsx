@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import { pickLang, type MessageKey } from "@/i18n/config";
 import { getT } from "@/i18n/server";
@@ -37,7 +36,7 @@ export default async function VivaBank({ searchParams }: { searchParams: Promise
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-3xl"><h1 className="text-2xl font-bold">{t("acad.vv.title")}</h1><p className="mt-1 text-sm text-slate-600">{t("acad.vv.lead")}</p></div>{author && <Modal label={t("acad.add")} title={t("acad.vv.title")}>{form()}</Modal>}</div>
       <form className="card grid items-end gap-3 sm:grid-cols-4"><Choice label={t("adm.population")} name="f" value={f} empty={t("desk.all")} options={FS} /><Choice label={t("acad.competency")} name="c" value={sp.c} empty={t("desk.all")} options={comps} /><Choice label={t("acad.vv.pickLevel")} name="l" value={level} options={["1", "2", "3", "4", "5"]} /><button className="btn justify-center">{t("desk.search")}</button></form>
-      {f && <Link className="btn-ghost" prefetch={false} href={`?${new URLSearchParams({ f, l: String(level), pick: "1", n: String(list.data.length) })}`}>{t("acad.vv.pick", { f, l: level })}</Link>}
+      {f && <a className="btn-ghost" href={`?${new URLSearchParams({ f, l: String(level), pick: "1" })}`}>{t("acad.vv.pick", { f, l: level })}</a>}
       {picked?.error && <p className="card text-red-700">{picked.error}</p>}
       {picked?.data && (
         <section className="card space-y-3 border-blue-300 text-sm"><h2 className="font-semibold">{t("acad.vv.picked", { n: picked.data.length })}</h2>

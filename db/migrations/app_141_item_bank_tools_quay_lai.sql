@@ -17,3 +17,5 @@ drop policy if exists bank_media_read on storage.objects;
 drop policy if exists bank_media_add on storage.objects;
 drop table if exists public.app_leak_items, public.app_leak_incidents, public.app_import_batches, public.app_viva_questions, public.app_stimuli, public.app_bank_targets, public.app_item_legal_flags, public.app_stage_days;
 alter table public.interop_item_exports drop column if exists with_keys, drop column if exists expires_at, drop column if exists downloads, drop column if exists max_downloads, drop column if exists watermark;
+drop index if exists public.app_items_code_upper;
+drop index if exists public.app_item_history_step;

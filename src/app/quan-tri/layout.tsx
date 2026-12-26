@@ -10,6 +10,7 @@ import { REG_VIEW } from "./dang-ky/shared";
 import { PARTNER_ROLES } from "./don-vi/shared";
 import { TASK_VIEW } from "./nhiem-vu/shared";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
+import { WholePageNavigation } from "./whole-page-navigation";
 
 /** Who sees which section. Each page checks the same roles again, so this list only keeps the menu short. */
 const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
@@ -48,6 +49,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items = SECTIONS.filter((s) => hasAnyRole(user, s.roles)).map((s) => ({ href: s.href, label: t(s.label) }));
   return (
     <Messages sections="all">
+    <WholePageNavigation />
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
       <AdminNav title={t("admin.section")} items={items} />
       <div><PageErrorBoundary>{children}</PageErrorBoundary></div>
