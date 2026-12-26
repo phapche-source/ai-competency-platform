@@ -4,6 +4,10 @@ import { SubNav } from "../sub-nav";
 
 const TABS: { href: string; label: MessageKey }[] = [
   { href: "/quan-tri/du-lieu", label: "sx.rqTab" },
+  { href: "/quan-tri/du-lieu/phan-loai", label: "sx.dcTab" },
+  { href: "/quan-tri/du-lieu/luu-tru", label: "sx.rtTab" },
+  { href: "/quan-tri/du-lieu/giu", label: "sx.hdTab" },
+  { href: "/quan-tri/du-lieu/tuan-thu", label: "sx.cpTab" },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

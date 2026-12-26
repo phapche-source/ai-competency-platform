@@ -43,6 +43,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/nguoi-dung", label: "admin.users", roles: [...ROLE_ADMINS, "DPO"] },
   { href: "/quan-tri/bao-mat", label: "sx.navSecurity", roles: SECURITY_VIEW },
   { href: "/quan-tri/du-lieu", label: "sx.navData", roles: DATA_VIEW },
+  { href: "/quan-tri/bao-su-co", label: "sx.icReport", roles: STAFF_ROLES },
   { href: "/quan-tri/nhat-ky", label: "lg.nav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "DPO"] },
 ];
 

@@ -7,6 +7,9 @@ const TABS: { href: string; label: MessageKey }[] = [
   { href: "/quan-tri/bao-mat/quyen", label: "sx.acTab" },
   { href: "/quan-tri/bao-mat/tach-nhiem", label: "sx.sdTab" },
   { href: "/quan-tri/bao-mat/ra-soat", label: "sx.rvTab" },
+  { href: "/quan-tri/bao-mat/su-co", label: "sx.icTab" },
+  { href: "/quan-tri/bao-mat/khoi-phuc", label: "sx.rcTab" },
+  { href: "/quan-tri/bao-mat/khoa", label: "sx.scTab" },
 ];
 
 export default async function Layout({ children }: { children: React.ReactNode }) {

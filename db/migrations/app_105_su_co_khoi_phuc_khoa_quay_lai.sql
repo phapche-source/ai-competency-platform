@@ -1,0 +1,22 @@
+-- Lùi app_105. MẤT DỮ LIỆU: sổ sự cố, sổ khóa, sổ sao lưu file. Biên bản diễn tập khôi phục giữ nguyên.
+drop policy if exists backup_owner_read on storage.objects;
+drop function if exists public.app_secret_rotated(uuid,text);
+drop function if exists public.app_secret_save(uuid,text,text,text,int,text,boolean);
+drop function if exists public.app_secrets();
+drop function if exists public.app_file_backup_record(int,bigint,text,text,jsonb);
+drop function if exists public.app_file_manifest(uuid,int);
+drop function if exists public.app_recovery_verify(uuid);
+drop function if exists public.app_recovery_record(text,timestamptz,timestamptz,timestamptz,jsonb,jsonb,text);
+drop function if exists public.app_recovery_overview();
+drop function if exists public._app_fingerprint();
+drop function if exists public.app_signin_failed(text,text,text);
+drop function if exists public.app_incident_step(uuid,text,text);
+drop function if exists public.app_incidents(uuid);
+drop function if exists public.app_incident_create(text,text,text,text,boolean,int,timestamptz);
+drop function if exists public._app_incident_new(text,text,text,text,boolean,int,timestamptz,uuid,text);
+drop table if exists public.security_incident_notes;
+drop table if exists public.security_incidents;
+drop table if exists public.signin_failures;
+drop table if exists public.secret_rotations;
+drop table if exists public.secret_register;
+drop table if exists public.file_backups;

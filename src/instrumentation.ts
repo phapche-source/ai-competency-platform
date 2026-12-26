@@ -12,6 +12,7 @@ export async function register() {
   await startExpiredExamSweep();
   await startLifecycleEmails();
   await startAuditSeal();
+  await startRetention();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;
   const { runNewsIngest } = await import("@/lib/news/ingest");
   const tick = async () => {
@@ -72,4 +73,13 @@ async function startAuditSeal() {
   const tick = () => sealAuditLog().catch((e) => console.error("[audit] sealing failed:", e));
   setTimeout(tick, 90_000);
   setInterval(tick, 60 * 60_000);
+}
+
+/** Deletes data past its approved retention, once a day. Does nothing until an owner turns it on (Dữ liệu cá nhân > Thời hạn lưu). */
+async function startRetention() {
+  if ((process.env.EMAIL_WORKER_SECRET ?? "").length < 24) return;
+  const { runRetention } = await import("@/lib/jobs/retention");
+  const tick = () => runRetention().catch((e) => console.error("[retention] failed:", e));
+  setTimeout(tick, 10 * 60_000);
+  setInterval(tick, 24 * 60 * 60_000);
 }

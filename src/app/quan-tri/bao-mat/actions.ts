@@ -1,11 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
-import { requireRole } from "@/lib/auth";
+import { requireRole, STAFF_ROLES } from "@/lib/auth";
 import { field, rpcAction } from "@/lib/rpc-action";
 import { rpcError, UUID, type ActionResult } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
-import { SECURITY_ADMIN } from "./shared";
+import { SECURITY_ADMIN, SECURITY_VIEW } from "./shared";
 
 export async function setMfaDateAction(form: FormData): Promise<ActionResult> {
   await requireRole(["PRODUCT_OWNER"]);
@@ -65,4 +65,42 @@ export async function decideReviewAction(form: FormData) {
 
 export async function closeReviewAction(form: FormData) {
   return rpcAction(REVIEWERS, BASE, "app_access_review_close", { p_id: field(form, "id"), p_note: field(form, "note", 1000) });
+}
+
+const local = (form: FormData, name: string) => { const v = field(form, name, 16); return v && `${v}:00+07:00`; };
+
+/** Any staff member can report an incident; only the security roles can read the register. */
+export async function reportIncidentAction(form: FormData) {
+  const n = Number(field(form, "affected", 9) ?? NaN);
+  return rpcAction(STAFF_ROLES, BASE, "app_incident_create", {
+    p_kind: field(form, "kind"), p_severity: field(form, "severity"), p_title: field(form, "title", 200), p_detail: field(form, "detail", 4000),
+    p_personal: form.get("personal") === "on", p_affected: Number.isInteger(n) ? n : null, p_detected: local(form, "detected") ?? new Date().toISOString(),
+  });
+}
+
+export async function incidentStepAction(form: FormData) {
+  return rpcAction(SECURITY_VIEW, BASE, "app_incident_step", { p_id: field(form, "id"), p_step: field(form, "step"), p_text: field(form, "text", 2000) });
+}
+
+export async function recordDrillAction(form: FormData): Promise<ActionResult> {
+  const parse = (name: string) => { try { return JSON.parse(String(form.get(name) ?? "")) as unknown; } catch { return null; } };
+  return rpcAction(SECURITY_ADMIN, BASE, "app_recovery_record", {
+    p_backup_ref: field(form, "ref", 200), p_backup_at: local(form, "backup_at"), p_started: local(form, "started"), p_done: local(form, "done"),
+    p_source: parse("source"), p_restored: parse("restored"), p_notes: field(form, "notes", 2000),
+  });
+}
+
+export async function verifyDrillAction(form: FormData) {
+  return rpcAction(SECURITY_VIEW, BASE, "app_recovery_verify", { p_id: field(form, "id") });
+}
+
+export async function saveSecretAction(form: FormData) {
+  return rpcAction(SECURITY_ADMIN, BASE, "app_secret_save", {
+    p_id: field(form, "id"), p_name: field(form, "name", 120), p_location: field(form, "location", 200), p_purpose: field(form, "purpose"),
+    p_days: Number(field(form, "days", 4)) || null, p_how: field(form, "how", 1000), p_in_use: form.get("in_use") === "on",
+  });
+}
+
+export async function rotatedSecretAction(form: FormData) {
+  return rpcAction(SECURITY_ADMIN, BASE, "app_secret_rotated", { p_id: field(form, "id"), p_reason: field(form, "reason") });
 }

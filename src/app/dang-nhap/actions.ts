@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
-import { needsSecondStep, noteDevice } from "@/lib/mfa";
+import { needsSecondStep, noteDevice, noteFailedSignIn } from "@/lib/mfa";
 import { requestOrigin, safeNext } from "@/lib/origin";
 
 type State = { error?: string; email?: string; unconfirmed?: boolean } | undefined;
@@ -16,6 +16,7 @@ export async function signIn(_prev: State, form: FormData): Promise<State> {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (/not confirmed/i.test(error.message)) return { error: t("acct.notConfirmed"), email, unconfirmed: true };
+    await noteFailedSignIn(email);
     return { error: t("auth.badLogin"), email };
   }
   await noteDevice(supabase);

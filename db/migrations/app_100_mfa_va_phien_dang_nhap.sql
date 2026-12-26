@@ -205,6 +205,8 @@ AS $function$
   );
 $function$;
 
+-- Trước đây hàm này đọc bảng cũ user_roles (đã đóng băng), nên thu hồi vai trò không có tác dụng
+-- và người mới được giao vai trò bị chặn oan. Nay đọc role_assignments như mọi hàm khác.
 CREATE OR REPLACE FUNCTION public.vthrive_user_has_role(p_user_id uuid, p_codes text[])
  RETURNS boolean
  LANGUAGE sql
@@ -213,11 +215,15 @@ CREATE OR REPLACE FUNCTION public.vthrive_user_has_role(p_user_id uuid, p_codes 
 AS $function$
   select exists (
     select 1
-    from public.user_roles ur
-    join public.roles r on r.id = ur.role_id
-    where ur.user_id = p_user_id
+    from public.role_assignments ra
+    join public.roles r on r.id = ra.role_id
+    where ra.user_id = p_user_id
       and (p_user_id is distinct from auth.uid() or public._app_mfa_ok())
       and r.code = any (p_codes)
+      and ra.status = 'ACTIVE'
+      and ra.effective_from <= now()
+      and (ra.effective_to is null or ra.effective_to > now())
+      and ra.scope_type = 'GLOBAL'
   );
 $function$;
 
