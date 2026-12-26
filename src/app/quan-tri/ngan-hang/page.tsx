@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { createUserClient } from "@/lib/supabase/server";
-import { requireRole, STAFF_ROLES } from "@/lib/auth";
+import { requireRole, STAFF_ROLES, TRACK_ROLES } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 
 const PAGE = 50;
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
-  await requireRole(STAFF_ROLES);
+  await requireRole([...STAFF_ROLES, ...TRACK_ROLES]);
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p ?? 1));
   const db = await createUserClient();
