@@ -5,6 +5,7 @@ import siteEn from "./site.en";
 import tlEn from "./tl.en";
 import opsEn from "./ops.en";
 import deskEn from "./desk.en";
+import roomEn from "./room.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
@@ -15,6 +16,7 @@ const en: Shape<typeof vi> = {
   ...tlEn,
   ...opsEn,
   ...deskEn,
+  ...roomEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language", menu: "Open menu" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
@@ -69,6 +71,13 @@ const en: Shape<typeof vi> = {
       NOT_AUTHENTICATED: "Please sign in again.", UNKNOWN_POPULATION: "Invalid population.", NO_THEORY_BLUEPRINT: "This population has no theory blueprint yet.",
       NO_APPROVED_FORM: "No sealed exam form is available for this population yet. The exam board is preparing it.", NOT_FOUND: "Exam not found.", SESSION_CLOSED: "This exam has ended.",
       TIME_UP: "Time is up.", ITEM_NOT_IN_SESSION: "This question is not part of your exam.", BAD_ANSWER_FORMAT: "Invalid answer format.", UNKNOWN_OPTION: "Invalid option.",
+NO_BOOKING: "You have no official exam booking for this group.", PAYMENT_REQUIRED: "Your payment has not been confirmed. Complete the payment or ask at the check-in desk.",
+      NOT_EXAM_DAY: "Today is not the exam date on your ticket.", TOO_EARLY: "Check-in for your session has not opened yet.", SLOT_ENDED: "Your exam session has ended. Please contact the venue staff.",
+      CHECKIN_REQUIRED: "Check in with staff at the desk before you start.", PRIVACY_CONSENT_REQUIRED: "Your booking has no consent to process personal data. Please tell the desk staff.",
+      BIRTH_DATE_REQUIRED: "Your profile has no full name or date of birth. Add them on the Profile page, then come back.", GUARDIAN_CONSENT_REQUIRED: "You are under 18, so a parent or guardian must agree before you start.",
+      GUARDIAN_DETAILS_REQUIRED: "Enter the guardian's full name, relationship and a valid phone number.", OFFICIAL_ALREADY_TAKEN: "This booking has already been used for an exam. Register again to retake it.",
+      NO_OFFICIAL_FORM: "No approved official paper exists for this group yet. Please tell the venue staff.", OFFICIAL_IN_PROGRESS: "You have an official exam that is not submitted. Finish it first.",
+      TRIAL_CLOSED: "This practice round is not open.", WRONG_ACCESS_CODE: "The round access code is wrong.", TRIAL_ATTEMPTS_USED: "You have used all attempts in this round.",
       ALREADY_SUBMITTED: "The exam has already been submitted.", FORBIDDEN: "You do not have access to this exam.",
       NOT_READY: "The exam service is still being completed on the database side. Please come back later.", OTHER: "Something went wrong: {msg}",
     },

@@ -4,6 +4,7 @@ const deskVi = {
     noCamera: "Không mở được camera. Hãy cho phép trình duyệt dùng camera và đóng ứng dụng khác đang dùng camera, rồi thử lại.",
     save: "Lưu", saving: "Đang lưu…", saved: "Đã lưu.", close: "Đóng", cancel: "Thôi", search: "Tìm", reason: "Lý do", working: "Đang xử lý…", more: "Xem thêm", all: "Tất cả", prevPage: "Trang trước", nextPage: "Trang sau", pageOf: "Trang {n}/{m}", noRight: "Bạn chỉ xem, không sửa được ở trang này.",
     e: {
+      POPULATION_REQUIRED: "Hãy chọn ít nhất một nhóm F1 đến F6.", TITLE_REQUIRED: "Hãy đặt tên, ít nhất 3 ký tự.", BAD_ROUND_CODE: "Mã đợt chỉ gồm chữ không dấu, số, gạch ngang, từ 3 đến 40 ký tự.", ROUND_CODE_EXISTS: "Mã đợt này đã có.", BAD_TIME_RANGE: "Giờ đóng phải sau giờ mở.",
       CANNOT_SIGN_MARKED_PAPER: "Bạn đã chấm bài này nên không ký kết quả của bài. Hãy nhờ thành viên Hội đồng khác ký.",
       GENERIC: "Chưa thực hiện được. Mã lỗi: {msg}", NOT_AUTHORIZED: "Tài khoản của bạn không có quyền làm việc này.", NO_ROLE: "Tài khoản của bạn không có quyền làm việc này.", BAD_RANGE: "Khoảng ngày chưa đúng.",
       MISSING_REQUIRED_FIELDS: "Còn ô bắt buộc chưa điền.", INVALID_TIME_RANGE: "Giờ chưa đúng: giờ kết thúc phải sau giờ bắt đầu, giờ làm thủ tục không muộn hơn giờ bắt đầu.", INVALID_CAPACITY: "Số chỗ phải từ 1 đến 2.000.",
