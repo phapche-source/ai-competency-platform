@@ -5,6 +5,7 @@ import { myTheoryResults } from "@/lib/exam/theory";
 import { loadFramework } from "@/lib/framework";
 import { ResultCard } from "./result-card";
 import { myPracticalResults } from "@/lib/exam/results";
+import { LevelProfiles } from "./level-profiles";
 import { PracticalResult } from "@/app/thuc-hanh/practical-result";
 
 export async function generateMetadata() {
@@ -28,6 +29,7 @@ export default async function MyResults() {
         <Link href="/phuc-khao" className="text-sm text-[var(--brand)] underline">{t("cx.ap.link")}</Link>
       </div>
       {practical?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
+      <LevelProfiles names={Object.fromEntries(domains.map((d) => [d.code, d.name]))} codes={Object.fromEntries((practical ?? []).map((r) => [r.session_id, r.session_code ?? ""]))} />
       {!results?.length ? (
         <p className="card text-slate-600">{t("result.none")} <Link href="/thi" className="text-[var(--brand)] underline">{t("result.startNow")}</Link></p>
       ) : results.map((r) => <ResultCard key={r.session_id} r={r} domains={domains} />)}

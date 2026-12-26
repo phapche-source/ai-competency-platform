@@ -4,6 +4,7 @@ import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
 import { APPEAL_VIEW, INCIDENT_VIEW } from "@/lib/ops/appeals";
+import { CRITICAL_VIEW, RULE_VIEW } from "@/lib/ops/levels";
 import { ROLE_ADMINS } from "@/lib/roles";
 import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
@@ -41,6 +42,10 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/tep", label: "pr.navFiles", roles: ["EXAM_OPS", "EXAM_BOARD", "TECH_LEAD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/nop-lai", label: "pr.navRedo", roles: ["EXAM_OPS", "EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
+  { href: "/quan-tri/xet-bac", label: "lv.nav.review", roles: RULE_VIEW },
+  { href: "/quan-tri/luat-cap", label: "lv.nav.rule", roles: RULE_VIEW },
+  { href: "/quan-tri/loi-nghiem-trong", label: "lv.nav.crit", roles: CRITICAL_VIEW },
+  { href: "/quan-tri/chuan-bac", label: "lv.nav.std", roles: STAFF_ROLES },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/rubric", label: "mr.nav", roles: ["PRODUCT_OWNER", "CHIEF_RATER", "PSYCHOMETRIC_LEAD", "ITEM_AUTHOR", "SME_REVIEWER", "EXAM_BOARD", "FAIRNESS_REVIEWER"] },
   { href: "/quan-tri/phuc-khao", label: "wk.nav.ap", roles: APPEAL_VIEW },

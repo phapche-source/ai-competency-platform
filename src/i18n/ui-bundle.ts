@@ -36,6 +36,7 @@ export const STAFF_SECTIONS = [
   "mr",
   "pr",
   "sc",
+  "lv",
   "nacat",
   "nlm",
 ] as const;

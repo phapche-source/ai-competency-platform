@@ -70,7 +70,7 @@ export default async function Decisions({ searchParams }: { searchParams: Promis
                 const mine = r.signatures?.some((x) => x.signer === user.id);
                 return (
                   <tr key={r.session_id}>
-                    <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400">{r.session_code}{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>
+                    <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-400"><Link className="underline" href={`/quan-tri/ket-luan/${r.session_id}`}>{r.session_code}</Link>{r.population ? ` · ${r.population}` : ""}{r.test_only ? " · test" : ""}</div></td>
                     <td>{r.level}</td>
                     <td>
                       {f.percent != null ? `${Math.round(Number(f.percent) * 10) / 10}%` : "—"}
