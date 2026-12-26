@@ -5,6 +5,7 @@ import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
 import roomVi from "./room.vi";
+import nlsVi from "./nls.vi";
 import examOpsVi from "./exam-ops.vi";
 import acadVi from "./acad.vi";
 
@@ -16,6 +17,7 @@ const vi = {
   ...opsVi,
   ...deskVi,
   ...roomVi,
+  ...nlsVi,
   ...examOpsVi,
   ...acadVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },

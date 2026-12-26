@@ -8,6 +8,7 @@ import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
 import { REG_VIEW } from "./dang-ky/shared";
 import { PARTNER_ROLES } from "./don-vi/shared";
+import { ANY_ROLE as NLS_ROLES } from "./nang-luc-so/shared";
 import { TASK_VIEW } from "./nhiem-vu/shared";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
 
@@ -37,6 +38,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tong-hop", label: "sum.nav", roles: SUMMARY_ROLES },
+  { href: "/quan-tri/nang-luc-so", label: "nlm.nav", roles: NLS_ROLES },
   { href: "/quan-tri/luu-tru-anh", label: "ret.nav", roles: ["DPO", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },

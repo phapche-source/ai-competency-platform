@@ -6,6 +6,7 @@ import tlEn from "./tl.en";
 import opsEn from "./ops.en";
 import deskEn from "./desk.en";
 import roomEn from "./room.en";
+import nlsEn from "./nls.en";
 import examOpsEn from "./exam-ops.en";
 import acadEn from "./acad.en";
 
@@ -19,6 +20,7 @@ const en: Shape<typeof vi> = {
   ...opsEn,
   ...deskEn,
   ...roomEn,
+  ...nlsEn,
   ...examOpsEn,
   ...acadEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
