@@ -4,6 +4,7 @@ import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
 import { LEARN_EDITORS, RPL_ROLES } from "@/lib/learn/types";
+import { REPORT_ROLES } from "@/lib/report/types";
 import { ROLE_ADMINS } from "@/lib/roles";
 import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
@@ -39,6 +40,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tong-hop", label: "sum.nav", roles: SUMMARY_ROLES },
+  { href: "/quan-tri/bao-cao", label: "rpt.nav", roles: REPORT_ROLES },
   { href: "/quan-tri/luu-tru-anh", label: "ret.nav", roles: ["DPO", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },
