@@ -7,6 +7,7 @@ import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
 import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
+import { ScreenRefresher } from "@/components/screen-refresher";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -26,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale}>
       <body className={font.className}>
         <I18nProvider locale={locale} messages={pickSections(messages, BASE_SECTIONS)}>
+          <ScreenRefresher />
           <SiteHeader
             menuLabel={t("nav.menu")}
             items={[
@@ -45,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
                 { href: "/tai-khoan/bao-mat", label: t("acct.security") },
+                { href: "/nang-luc-so", label: t("nl.title") },
               ],
             } : null}
             login={{ href: "/dang-nhap", label: t("nav.login") }}
@@ -62,6 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <p className="font-semibold text-white">{t("site.footExplore")}</p>
                 <Link href="/khung" className="block hover:text-white">{t("nav.framework")}</Link>
                 <Link href="/khung-quoc-te" className="block hover:text-white">{t("site.navIntl")}</Link>
+                <Link href="/nang-luc-so" className="block hover:text-white">{t("nl.title")}</Link>
                 <Link href="/tin-tuc" className="block hover:text-white">{t("site.navNews")}</Link>
               </div>
               <div className="space-y-2 text-sm">

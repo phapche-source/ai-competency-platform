@@ -298,7 +298,7 @@ end $$;
 create or replace function public.app_architecture_check(p_run boolean) returns jsonb
 language plpgsql security definer set search_path to 'public' as $$
 declare r jsonb := '[]'; bad text[]; a jsonb; n int;
-  allowed text[] := array['aivac_begin_document_session','aivac_create_booking','aivac_interop_partner_api_query','aivac_lookup_booking','aivac_public_centers','aivac_public_documents','aivac_public_payment','aivac_public_slots','aivac_register_candidate','aivac_registration_receipt',
+  allowed text[] := array['ap_api_roster','ap_public_programs','ap_verify','aivac_begin_document_session','aivac_create_booking','aivac_interop_partner_api_query','aivac_lookup_booking','aivac_public_centers','aivac_public_documents','aivac_public_payment','aivac_public_slots','aivac_register_candidate','aivac_registration_receipt',
     'app_audit_seal','app_booking_email_result_webhook','app_close_expired_sessions','app_email_copies','app_email_done','app_email_due','app_feature_on','app_job_report','app_module_blocks','app_news_get','app_news_ingest','app_news_ingest_begin','app_news_known_urls','app_news_list','app_notice_sweep','app_outbox_claim','app_outbox_done','app_partner_api','app_payment_bank_credit','app_ref_list','app_retention_job','app_signin_failed',
     'has_any_role_scoped','has_role_scoped','verify_credential','vthrive_verify_credential_public','vthrive_content_track_id','vthrive_track_id_for_population'];
 begin

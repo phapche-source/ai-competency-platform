@@ -20,9 +20,9 @@ const ALIASES: Record<Key, string[]> = {
   guardian_phone: ["dien thoai phu huynh", "sdt phu huynh", "parent phone"],
 };
 
-const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\(.*?\)/g, "").replace(/[*:]/g, "").replace(/\s+/g, " ").trim();
+export const plain = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/\(.*?\)/g, "").replace(/[*:]/g, "").replace(/\s+/g, " ").trim();
 
-function text(v: ExcelJS.CellValue): string {
+export function text(v: ExcelJS.CellValue): string {
   if (v == null) return "";
   if (v instanceof Date) return v.toISOString().slice(0, 10);
   if (typeof v === "object") {

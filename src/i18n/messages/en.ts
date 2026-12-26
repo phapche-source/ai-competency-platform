@@ -9,6 +9,7 @@ import secureEn from "./secure.en";
 import sysadminEn from "./sysadmin.en";
 import consentEn from "./consent.en";
 import roomEn from "./room.en";
+import nlsEn from "./nls.en";
 import examOpsEn from "./exam-ops.en";
 import integrationEn from "./integration.en";
 import systemEn from "./system.en";
@@ -27,6 +28,7 @@ const en: Shape<typeof vi> = {
   ...sysadminEn,
   ...consentEn,
   ...roomEn,
+  ...nlsEn,
   ...examOpsEn,
   ...acadEn,
   ...integrationEn,

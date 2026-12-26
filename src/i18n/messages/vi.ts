@@ -8,6 +8,7 @@ import secureVi from "./secure.vi";
 import sysadminVi from "./sysadmin.vi";
 import consentVi from "./consent.vi";
 import roomVi from "./room.vi";
+import nlsVi from "./nls.vi";
 import examOpsVi from "./exam-ops.vi";
 import integrationVi from "./integration.vi";
 import systemVi from "./system.vi";
@@ -24,6 +25,7 @@ const vi = {
   ...sysadminVi,
   ...consentVi,
   ...roomVi,
+  ...nlsVi,
   ...examOpsVi,
   ...acadVi,
   ...integrationVi,

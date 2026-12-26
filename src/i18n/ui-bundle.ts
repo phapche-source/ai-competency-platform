@@ -35,6 +35,7 @@ export const STAFF_SECTIONS = [
   "sx",
   "ig",
   "sy",
+  "nlm",
 ] as const;
 
 type Tree = { [k: string]: string | Tree };
