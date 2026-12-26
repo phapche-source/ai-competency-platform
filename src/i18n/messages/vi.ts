@@ -3,6 +3,7 @@ import bookingVi from "./booking.vi";
 import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
+import deskVi from "./desk.vi";
 
 const vi = {
   ...accountVi,
@@ -10,6 +11,7 @@ const vi = {
   ...siteVi,
   ...tlVi,
   ...opsVi,
+  ...deskVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
@@ -287,7 +289,7 @@ const vi = {
     rtTotal: "Tổng điểm: {score}/{max}", rtSave: "Gửi điểm", rtSaving: "Đang gửi…", rtSaved: "Đã gửi điểm. {mod}", rtNeedAll: "Hãy chọn mức cho mọi tiêu chí và ghi nhận xét.",
     rtModPending: "Đang chờ giám khảo còn lại.", rtModAgreed: "Hai giám khảo thống nhất.", rtModThird: "Điểm lệch, đã giao giám khảo phân xử.", rtNotReady: "Phần chấm thi trong cơ sở dữ liệu (app_07) chưa được áp dụng.",
     dcTitle: "Kết luận cấp và cấp chứng chỉ", dcLead: "Hội đồng thi xem điểm thực hành đã thống nhất, so với ngưỡng đạt của cấp. Cần 2 thành viên khác nhau ký; chữ ký thứ hai sẽ chốt kết quả và cấp chứng chỉ có mã QR.",
-    dcNav: "Kết luận và chứng chỉ", dcEmpty: "Chưa có bài nào chờ kết luận.", dcScore: "Điểm", dcThreshold: "Ngưỡng đạt", dcProposed: "Đề xuất", dcSigned: "Đã ký", dcSign: "Ký kết luận", dcSigning: "Đang ký…", dcFail: "Không đạt", dcWaitRaters: "Chờ giám khảo chấm xong", dcWaitThird: "Chờ giám khảo phân xử", dcCriticalFail: "Vi phạm điều kiện loại",
+    dcNav: "Ký kết quả", dcEmpty: "Chưa có bài nào chờ kết luận.", dcScore: "Điểm", dcThreshold: "Ngưỡng đạt", dcProposed: "Đề xuất", dcSigned: "Đã ký", dcSign: "Ký kết luận", dcSigning: "Đang ký…", dcFail: "Không đạt", dcWaitRaters: "Chờ giám khảo chấm xong", dcWaitThird: "Chờ giám khảo phân xử", dcCriticalFail: "Vi phạm điều kiện loại",
     noAccessTitle: "Tài khoản chưa có quyền vào khu vực này", noAccessText: "Vui lòng liên hệ quản trị viên AIVAC để được cấp vai trò phù hợp.",
     ovTitle: "Tổng quan ngân hàng câu hỏi lý thuyết", ovLead: "So với Blueprint lý thuyết: mỗi khung cần 130 câu cho một đề (42 Dễ / 50 Trung bình / 38 Khó; L1 50 câu, L2–L5 mỗi cấp 20 câu).",
     population: "Khung", blueprint: "Blueprint", haveNeed: "Đã có / cần", easy: "Dễ", medium: "Trung bình", hard: "Khó", readyActive: "Sẵn sàng thi (ACTIVE)", none: "chưa có",

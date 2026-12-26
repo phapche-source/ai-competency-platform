@@ -3,6 +3,7 @@ import { requireRole, STAFF_ROLES, hasAnyRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { LOCALE_LABEL, LOCALE_ENGLISH } from "@/i18n/config";
 import { candidateMessages, shipped } from "@/i18n/ui-bundle";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createUserClient } from "@/lib/supabase/server";
 import { ADDED_LOCALES, countTr, TRANSLATORS, uiKeysDone } from "@/lib/translation/store";
 import { TranslateAllUi, TranslateButton } from "./client";
@@ -20,10 +21,10 @@ export default async function LanguagesPage() {
 
   const allKeys = Object.keys(candidateMessages());
   const [items, tasks] = await Promise.all([
-    db.from("items").select("id", { count: "exact", head: false }).neq("status", "RETIRED").limit(5000),
+    allRows<{ id: string }>((a, b) => db.from("items").select("id").neq("status", "RETIRED").order("id").range(a, b)),
     db.from("practical_tasks").select("task_code").limit(1000),
   ]);
-  const itemIds = (items.data ?? []).map((r: { id: string }) => r.id);
+  const itemIds = items.map((r) => r.id);
   const taskCodes = (tasks.data ?? []).map((r: { task_code: string }) => r.task_code);
 
   const rows = ready ? await Promise.all(ADDED_LOCALES.map(async (l) => {

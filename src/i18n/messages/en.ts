@@ -4,6 +4,7 @@ import bookingEn from "./booking.en";
 import siteEn from "./site.en";
 import tlEn from "./tl.en";
 import opsEn from "./ops.en";
+import deskEn from "./desk.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
@@ -13,6 +14,7 @@ const en: Shape<typeof vi> = {
   ...siteEn,
   ...tlEn,
   ...opsEn,
+  ...deskEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language", menu: "Open menu" },
   footer: "AIVAC Vietnam · V-THRIVE 1.2 framework by the United States Artificial Intelligence Institute (USAII)",
@@ -290,7 +292,7 @@ const en: Shape<typeof vi> = {
     rtTotal: "Total: {score}/{max}", rtSave: "Submit marks", rtSaving: "Submitting…", rtSaved: "Marks submitted. {mod}", rtNeedAll: "Choose a level for every criterion and add comments.",
     rtModPending: "Waiting for the other rater.", rtModAgreed: "Both raters agree.", rtModThird: "Scores differ; a moderator has been assigned.", rtNotReady: "The marking part of the database (app_07) is not applied yet.",
     dcTitle: "Level decisions and credentials", dcLead: "The exam board reviews agreed practical scores against the level's pass threshold. Two different members must sign; the second signature finalises the result and issues a credential with a QR code.",
-    dcNav: "Decisions and credentials", dcEmpty: "Nothing awaiting a decision.", dcScore: "Score", dcThreshold: "Pass mark", dcProposed: "Proposed", dcSigned: "Signed", dcSign: "Sign decision", dcSigning: "Signing…", dcWaitRaters: "Waiting for raters", dcWaitThird: "Waiting for the third rater", dcFail: "Not passed", dcCriticalFail: "Critical failure",
+    dcNav: "Sign results", dcEmpty: "Nothing awaiting a decision.", dcScore: "Score", dcThreshold: "Pass mark", dcProposed: "Proposed", dcSigned: "Signed", dcSign: "Sign decision", dcSigning: "Signing…", dcWaitRaters: "Waiting for raters", dcWaitThird: "Waiting for the third rater", dcFail: "Not passed", dcCriticalFail: "Critical failure",
     noAccessTitle: "Your account cannot access this area", noAccessText: "Please contact an AIVAC administrator to be given a suitable role.",
     ovTitle: "Theory item bank overview", ovLead: "Against the theory blueprint: each population needs 130 items per form (42 Easy / 50 Medium / 38 Hard; L1 50 items, L2–L5 20 items each).",
     population: "Population", blueprint: "Blueprint", haveNeed: "Have / need", easy: "Easy", medium: "Medium", hard: "Hard", readyActive: "Exam-ready (ACTIVE)", none: "none",

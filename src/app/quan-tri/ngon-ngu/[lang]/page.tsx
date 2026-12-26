@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { isLocale, LOCALE_LABEL } from "@/i18n/config";
+import { allRows } from "@/lib/supabase/all-rows";
 import { createUserClient } from "@/lib/supabase/server";
 import {
   ADDED_LOCALES, itemSource, loadTranslations, statusOf, taskSource, TASK_FIELDS, TRANSLATORS, type TaskSourceRow, type TrRow,
@@ -44,9 +45,8 @@ export default async function LanguageReviewPage({ params, searchParams }: {
   let total = 0;
 
   if (tab === "items") {
-    const { data } = await db.from("items")
-      .select("id, item_code, stage_code, item_type, stem, options").neq("status", "RETIRED").order("item_code").limit(5000);
-    const items = data ?? [];
+    const items = await allRows((a, b) => db.from("items")
+      .select("id, item_code, stage_code, item_type, stem, options").neq("status", "RETIRED").order("item_code").range(a, b));
     const tr = await loadTranslations("item", items.map((i) => i.id), lang);
     const all = items.map((it) => {
       const rows = tr.get(it.id) ?? [];

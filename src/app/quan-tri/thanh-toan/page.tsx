@@ -5,9 +5,12 @@ import { createUserClient } from "@/lib/supabase/server";
 import { formatExamDate, formatVnd, type BookingCard } from "@/lib/booking/types";
 import { portalUrl } from "@/lib/email/booking-emails";
 import { emailEnabled } from "@/lib/email/resend";
+import { ActionForm } from "../action-form";
+import { refundDoneAction } from "./actions";
 import { ConfirmForm, ResendForm, WebhookSecret } from "./forms";
 
 type CreditEvent = { id: string; bank_txn_ref: string; amount_vnd: number; content: string; payer_name: string | null; received_at: string | null; result: string; booking_code: string | null };
+type Refund = BookingCard & { refund_vnd: number; refund_pct: number; cancel_note: string | null; payer: string | null };
 const TABS = ["PENDING", "APPROVED", "NEEDS_REVIEW", "REJECTED"] as const;
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ s?: string }> }) {
@@ -15,12 +18,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   const { s } = await searchParams;
   const status = TABS.includes(s as (typeof TABS)[number]) ? (s as string) : "PENDING";
   const [{ t, locale }, supabase] = await Promise.all([getT(), createUserClient()]);
-  const [list, events] = await Promise.all([
+  const [list, events, refundRes] = await Promise.all([
     supabase.rpc("app_finance_bookings", { p_status: status }),
     supabase.rpc("app_bank_credit_events", { p_only_unmatched: true }),
+    supabase.rpc("app_refund_queue"),
   ]);
   const rows = (list.data as BookingCard[] | null) ?? [];
   const unmatched = (events.data as CreditEvent[] | null) ?? [];
+
+  const refunds = (refundRes.data as Refund[] | null) ?? [];
 
   return (
     <div className="space-y-6">
@@ -44,7 +50,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
             <div className="space-y-1 text-sm">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono font-semibold">{b.candidate_code}</span><span className="text-slate-400">{b.booking_code}</span>
-                <span className="badge">{b.hold_status}</span><span className="badge">{b.payment_status}</span>
+                <span className="badge">{t(`reg.hold.${b.hold_status}`)}</span><span className="badge">{t(`reg.pay.${b.payment_status}`)}</span>
                 {b.finance_status === "APPROVED" && <span className="badge">{t("fin.email")}: {b.email_status}</span>}
               </div>
               <div className="font-medium">{b.full_name} · {b.phone} · {b.email}</div>
@@ -58,6 +64,28 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
           </div>
         ))}
       </div>
+
+      <section className="card space-y-3">
+        <div>
+          <h2 className="font-semibold">{t("rf.title")}{refunds.length > 0 && <span className="badge ml-2 !bg-red-100 !text-red-800">{refunds.length}</span>}</h2>
+          <p className="text-sm text-slate-500">{t("rf.lead")}</p>
+        </div>
+        {refunds.length === 0 && <p className="text-sm text-slate-500">{t("rf.none")}</p>}
+        {refunds.map((r) => (
+          <div key={r.id} className="grid gap-3 border-t border-slate-100 pt-3 text-sm lg:grid-cols-[1fr_320px]">
+            <div className="space-y-1">
+              <p><span className="font-mono font-semibold">{r.candidate_code}</span> · {r.full_name} · {r.phone}</p>
+              <p className="font-semibold">{t("rf.amount", { fee: formatVnd(r.refund_vnd), pct: r.refund_pct })}</p>
+              {r.payer && <p>{t("rf.payer", { name: r.payer })}</p>}
+              <p className="text-xs text-slate-500">{r.cancel_note}</p>
+            </div>
+            <ActionForm action={refundDoneAction} submit={t("rf.done")} className="space-y-2">
+              <input type="hidden" name="booking_id" value={r.id} />
+              <input name="bank_ref" required minLength={3} maxLength={100} placeholder={t("rf.ref")} aria-label={t("rf.ref")} className="input" />
+            </ActionForm>
+          </div>
+        ))}
+      </section>
 
       <section className="card space-y-2">
         <h2 className="font-semibold">{t("fin.unmatched")}</h2>

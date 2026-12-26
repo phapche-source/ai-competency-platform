@@ -5,7 +5,8 @@ import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
 import { sendConfirmationAsStaff } from "@/lib/booking/server";
-import type { BookingCard } from "@/lib/booking/types";
+import { formatVnd, type BookingCard } from "@/lib/booking/types";
+import { rpcError, UUID, type ActionResult } from "@/lib/rpc-error";
 
 const FINANCE_ROLES = ["FINANCE", "PRODUCT_OWNER"];
 type State = { error?: string; ok?: string } | undefined;
@@ -39,6 +40,19 @@ export async function resendEmailAction(_prev: State, form: FormData): Promise<S
   const sent = await sendConfirmationAsStaff(data as BookingCard);
   revalidatePath("/quan-tri/thanh-toan");
   return sent.status === "SENT" ? { ok: t("fin.okSent", { email: (data as BookingCard).email }) } : { error: t("fin.okNotSent", { msg: sent.error ?? sent.status }) };
+}
+
+/** The accountant has sent the refund: close it with the bank reference. */
+export async function refundDoneAction(form: FormData): Promise<ActionResult> {
+  await requireRole(FINANCE_ROLES);
+  const { t } = await getT();
+  const id = String(form.get("booking_id") ?? "");
+  if (!UUID.test(id)) return { error: t("desk.e.BOOKING_NOT_FOUND") };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("app_booking_refunded", { p_booking_id: id, p_bank_ref: String(form.get("bank_ref") ?? "").trim() });
+  if (error) return { error: rpcError(t, error) };
+  revalidatePath("/quan-tri/thanh-toan");
+  return { ok: t("rf.ok", { fee: formatVnd((data as { refund_vnd: number }).refund_vnd) }) };
 }
 
 /** Creates a new webhook secret, stores only its sha256, shows it once. */

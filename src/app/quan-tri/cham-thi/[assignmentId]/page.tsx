@@ -6,6 +6,7 @@ import { createUserClient } from "@/lib/supabase/server";
 import { signedImage } from "@/lib/candidate/profile";
 import { ScoreForm, type Criterion } from "./score-form";
 import { FreeScoreForm, type FreeItem } from "./free-score-form";
+import type { Work } from "./use-draft";
 
 type Paper = {
   kind?: "TASK" | "FREE_RESPONSE"; status?: string; seq?: number | null; component_type?: string | null; marks?: number | null;
@@ -25,7 +26,11 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
   if (!/^[0-9a-f-]{36}$/i.test(assignmentId)) notFound();
   const { t, locale } = await getT();
   const supabase = await createUserClient();
-  const { data, error } = await supabase.rpc("app_rater_paper", { p_assignment_id: assignmentId });
+  const [{ data, error }, workRes] = await Promise.all([
+    supabase.rpc("app_rater_paper", { p_assignment_id: assignmentId }),
+    supabase.rpc("app_rater_work", { p_assignment_id: assignmentId }),
+  ]);
+  const work = (workRes.data as Work | null) ?? { status: "ASSIGNED", draft: null, final: null, returned: null };
   if (error) return <p className="card text-red-700">{error.message}</p>;
   const p = data as Paper;
   if (p.kind === "FREE_RESPONSE")
@@ -34,7 +39,8 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
         <Link href="/quan-tri/cham-thi" className="text-sm text-[var(--brand)] underline">← {t("adm.rtTitle")}</Link>
         <h1 className="text-xl font-bold">{p.level} · {t("adm.rtFree")}</h1>
         <p className="text-sm text-slate-600">{t("adm.rtFreeLead")}</p>
-        <FreeScoreForm assignmentId={assignmentId} items={p.items ?? []} done={p.status === "COMPLETED"} />
+        <Returned work={work} title={t("mk.returnedTitle")} />
+        <FreeScoreForm assignmentId={assignmentId} items={p.items ?? []} work={work} />
       </div>
     );
   const recording = p.defense?.recording_path
@@ -48,6 +54,7 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
   return (
     <div className="space-y-4">
       <Link href="/quan-tri/cham-thi" className="text-sm text-[var(--brand)] underline">← {t("adm.rtTitle")}</Link>
+      <Returned work={work} title={t("mk.returnedTitle")} />
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="space-y-4">
           <article className="card space-y-2 text-sm">
@@ -96,8 +103,18 @@ export default async function MarkPaper({ params }: { params: Promise<{ assignme
             </article>
           )}
         </div>
-        <ScoreForm assignmentId={assignmentId} criteria={p.rubric?.criteria ?? []} />
+        <ScoreForm assignmentId={assignmentId} criteria={p.rubric?.criteria ?? []} work={work} />
       </div>
+    </div>
+  );
+}
+
+function Returned({ work, title }: { work: Work; title: string }) {
+  if (!work.returned) return null;
+  return (
+    <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+      <p className="font-semibold">{title}</p>
+      <p className="mt-1 whitespace-pre-line">{work.returned.reason}</p>
     </div>
   );
 }

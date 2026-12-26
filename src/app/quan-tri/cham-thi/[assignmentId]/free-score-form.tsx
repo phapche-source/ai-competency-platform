@@ -2,15 +2,21 @@
 import { useState, useTransition } from "react";
 import { useT } from "@/i18n/client";
 import { scoreFreeAction } from "../actions";
+import { DraftStatus, useDraft, type Work } from "./use-draft";
 
 export type FreeItem = { item_id: string; position: number; item_type: string; stem: { vi?: string; en?: string } | string; max_points: number; answer_text: string | null };
 
 /** Part 1 free-response items (L3–L5): each item scored 0..max_points; two raters independently, a third on disagreement. */
-export function FreeScoreForm({ assignmentId, items, done }: { assignmentId: string; items: FreeItem[]; done: boolean }) {
+export function FreeScoreForm({ assignmentId, items, work }: { assignmentId: string; items: FreeItem[]; work: Work }) {
   const { t, locale } = useT();
   const en = locale === "en";
-  const [points, setPoints] = useState<Record<string, string>>({});
-  const [rationale, setRationale] = useState("");
+  const start0 = work.final ?? work.draft;
+  // Final and returned marks come back under "levels" (item id → points), drafts under "points".
+  const [points, setPoints] = useState<Record<string, string>>(() =>
+    Object.fromEntries(Object.entries(start0?.points ?? start0?.levels ?? {}).map(([k, v]) => [k, String(v)])));
+  const [rationale, setRationale] = useState(start0?.rationale ?? "");
+  const [done, setDone] = useState(work.status === "COMPLETED");
+  const draft = useDraft(assignmentId, { points, rationale }, !done, work.draft?.saved_at);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
   const parsed = Object.fromEntries(items.map((i) => [i.item_id, Number(points[i.item_id])]));
@@ -38,12 +44,15 @@ export function FreeScoreForm({ assignmentId, items, done }: { assignmentId: str
         <textarea className="input min-h-24 text-sm" placeholder={t("adm.rtRationale")} value={rationale} disabled={done} onChange={(e) => setRationale(e.target.value)} />
         <p className="text-sm font-semibold">{t("adm.rtTotal", { score: Math.round(sum * 10) / 10, max })}</p>
         {msg && <p className={`rounded px-3 py-2 text-sm ${msg.ok ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-700"}`}>{msg.text}</p>}
-        {done ? <p className="text-sm text-emerald-700">{t("adm.rtAlready")}</p> : (
-          <button className="btn" disabled={pending || !valid || rationale.trim().length < 10} onClick={() => start(async () => {
-            const r = await scoreFreeAction(assignmentId, parsed, rationale);
-            setMsg(r.error ? { ok: false, text: r.error } : { ok: true, text: r.message ?? "" });
+        {done ? <p className="text-sm text-emerald-700">{t("mk.done")}</p> : <>
+          <DraftStatus draft={draft} />
+          <button className="btn" disabled={pending || !valid || rationale.trim().length < 10} onClick={() => window.confirm(t("mk.confirm")) && start(async () => {
+            await draft.stop();
+            const r = await scoreFreeAction(assignmentId, parsed, rationale).catch(() => ({ error: t("common.error") }));
+            if ("message" in r) { setDone(true); setMsg({ ok: true, text: r.message ?? "" }); }
+            else { draft.resume(); setMsg({ ok: false, text: r.error ?? t("common.error") }); }
           })}>{pending ? t("adm.rtSaving") : t("adm.rtSave")}</button>
-        )}
+        </>}
       </section>
     </div>
   );

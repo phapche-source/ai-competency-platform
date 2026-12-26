@@ -5,8 +5,8 @@ import { requireRole } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
+import { FORM_ROLES } from "./shared";
 
-const FORM_ROLES = ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "CHIEF_RATER", "EXAM_BOARD", "BLUEPRINT_OWNER", "TECH_LEAD"];
 const UUID = /^[0-9a-f-]{36}$/i;
 
 const CODES = ["NO_ROLE", "INVALID_TRANSITION", "FORM_NOT_ASSEMBLED", "CONTENT_EQUIVALENCE_FAIL", "SELF_APPROVAL_DENY", "ALREADY_APPROVED", "FORM_NOT_FOUND", "NOT_AUTHORIZED"];
