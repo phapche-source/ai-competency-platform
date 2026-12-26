@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
 import { dateLocale, type MessageKey } from "@/i18n/config";
 import type { ExamSession } from "@/lib/exam/theory";
@@ -21,25 +20,31 @@ async function sendRecord(sessionId: string, fd: FormData): Promise<ProctorResul
 }
 
 export function ProctoredExam({ session, serverNow, identity, resume }: { session: ExamSession; serverNow: number; identity: CheckinIdentity; resume: boolean }) {
+  const [begun, setBegun] = useState<ExamSession | null>(null);
+  const current = begun ?? session;
   return (
     <Proctored sessionId={session.session_id} mode="theory" identity={identity} serverNow={serverNow} resume={resume}>
-      {session.started_at ? <ExamRunner session={session} /> : <StartClock sessionId={session.session_id} />}
+      {current.started_at ? <ExamRunner session={current} /> : <StartClock sessionId={session.session_id} onStarted={setBegun} />}
     </Proctored>
   );
 }
 
-/** Shown once check-in is done: starts the clock, then reloads the page data so the questions arrive. */
-function StartClock({ sessionId }: { sessionId: string }) {
+/** Shown once check-in is done: starts the clock and opens the paper. */
+function StartClock({ sessionId, onStarted }: { sessionId: string; onStarted: (s: ExamSession) => void }) {
   const { t } = useT();
-  const router = useRouter();
+  const asked = useRef(false);
   const [err, setErr] = useState<string | null>(null);
   const begin = useCallback(async () => {
     setErr(null);
     const r = await beginAction(sessionId).catch(() => ({ error: t("room.startOffline") }));
-    if ("error" in r && r.error) setErr(r.error);
-    else router.refresh();
-  }, [sessionId, router, t]);
-  useEffect(() => { void begin(); }, [begin]);
+    if ("session" in r && r.session) onStarted(r.session);
+    else setErr(r.error ?? t("room.startOffline"));
+  }, [sessionId, onStarted, t]);
+  useEffect(() => {
+    if (asked.current) return; // one request, however often the page redraws
+    asked.current = true;
+    void begin();
+  }, [begin]);
   return (
     <div className="card space-y-3 text-center">
       <p>{err ?? t("room.startingClock")}</p>
@@ -61,6 +66,9 @@ export function Proctored({ sessionId, mode, identity, serverNow, resume = false
   const [devices, setDevices] = useState<DeviceReport | null>(null);
   const [pendingServer, setPendingServer] = useState(false);
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
+
+  // The buttons that lead here sit low on the page; every step starts from its top.
+  useEffect(() => { window.scrollTo(0, 0); }, [stage]);
 
   let body: React.ReactNode;
   if (stage === "resume")

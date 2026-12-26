@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
+import { openTheory } from "@/lib/exam/open-session";
 import { beginTheory, startTheory } from "@/lib/exam/theory";
 import { POPULATION_CODES } from "@/lib/framework";
 import { examErrorText, getT } from "@/i18n/server";
@@ -27,11 +28,12 @@ export async function startAction(_prev: { error?: string } | undefined, form: F
   redirect(`/thi/${sessionId}`);
 }
 
+/** Starts the clock and hands the paper over in the same answer, so the questions never wait for a second request. */
 export async function beginAction(sessionId: string) {
   if (!UUID.test(sessionId)) return { error: (await getT()).t("exam.errParam") };
   try {
     await beginTheory(sessionId);
-    return { ok: true as const };
+    return { session: await openTheory(sessionId) };
   } catch (e) {
     return { error: await examErrorText(e, "exam.errStart") };
   }

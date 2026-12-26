@@ -245,7 +245,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
             <button type="button" className="btn-ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>{t("exam.prevQ")}</button>
             <button type="button" className="btn-ghost" disabled={idx === items.length - 1} onClick={() => setIdx(idx + 1)}>{t("exam.nextQ")}</button>
           </div>
-          <p className="text-xs text-slate-400">{t("exam.shortcuts")}</p>
+          <p className="hidden text-xs text-slate-400 sm:block">{t("exam.shortcuts")}</p>
         </article>
 
         <nav className="card h-fit lg:sticky lg:top-24 lg:max-h-[calc(100vh-19rem)] lg:overflow-y-auto" aria-label={t("exam.listAria")}>
