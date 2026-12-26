@@ -3,6 +3,7 @@ import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
+import { APPEAL_VIEW, INCIDENT_VIEW } from "@/lib/ops/appeals";
 import { ROLE_ADMINS } from "@/lib/roles";
 import { AdminNav } from "./admin-nav";
 import { SCHEDULE_ROLES } from "./ca-thi/shared";
@@ -32,6 +33,8 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/bao-ve", label: "adm.dfNav", roles: CHECKIN_ROLES },
   { href: "/quan-tri/ket-luan", label: "adm.dcNav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
   { href: "/quan-tri/chung-chi", label: "bd.nav", roles: ["EXAM_BOARD", "PRODUCT_OWNER"] },
+  { href: "/quan-tri/phuc-khao", label: "wk.nav.ap", roles: APPEAL_VIEW },
+  { href: "/quan-tri/bat-thuong", label: "wk.nav.an", roles: INCIDENT_VIEW },
   { href: "/quan-tri/tong-hop", label: "sum.nav", roles: SUMMARY_ROLES },
   { href: "/quan-tri/luu-tru-anh", label: "ret.nav", roles: ["DPO", "PRODUCT_OWNER"] },
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },

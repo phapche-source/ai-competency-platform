@@ -23,7 +23,7 @@ export async function middleware(request: NextRequest) {
   const signedIn = Boolean(data?.claims.sub);
 
   const p = request.nextUrl.pathname;
-  if (!signedIn && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi") || p.startsWith("/thuc-hanh") || p.startsWith("/dang-ky-thi/"))) {
+  if (!signedIn && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi") || p.startsWith("/thuc-hanh") || p.startsWith("/phuc-khao") || p.startsWith("/dang-ky-thi/"))) {
     const login = request.nextUrl.clone();
     login.pathname = "/dang-nhap";
     login.searchParams.set("next", request.nextUrl.pathname);

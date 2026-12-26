@@ -6,9 +6,11 @@ type T = (key: MessageKey, vars?: Vars) => string;
 export function rpcError(t: T, error: { message: string; details?: string | null }): string {
   const code = error.message.match(/\b[A-Z][A-Z]+(?:_[A-Z]+)+\b/)?.[0];
   if (code) {
-    const key = `desk.e.${code}` as MessageKey;
-    const text = t(key, { msg: error.details?.split("/").pop() ?? "" });
-    if (text !== key) return text;
+    for (const section of ["desk.e", "wk.e"]) {
+      const key = `${section}.${code}` as MessageKey;
+      const text = t(key, { msg: error.details?.split("/").pop() ?? "" });
+      if (text !== key) return text;
+    }
   }
   return t("desk.e.GENERIC", { msg: code ?? error.message.slice(0, 120) });
 }

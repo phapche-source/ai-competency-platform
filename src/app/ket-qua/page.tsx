@@ -23,7 +23,10 @@ export default async function MyResults() {
   const practical = await myPracticalResults().catch(() => []);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t("result.mine")}</h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t("result.mine")}</h1>
+        <Link href="/phuc-khao" className="text-sm text-[var(--brand)] underline">{t("cx.ap.link")}</Link>
+      </div>
       {practical?.map((r) => <PracticalResult key={r.session_id} r={r} />)}
       {!results?.length ? (
         <p className="card text-slate-600">{t("result.none")} <Link href="/thi" className="text-[var(--brand)] underline">{t("result.startNow")}</Link></p>
