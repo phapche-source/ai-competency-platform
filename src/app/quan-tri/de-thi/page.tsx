@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AssembleButton, FormStep } from "./form-buttons";
 import { FORM_ROLES } from "./shared";
 import { itemCounts } from "@/lib/bank/coverage";
-import { getSessionUser, hasAnyRole } from "@/lib/auth";
+import { getSessionUser, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
 
@@ -13,6 +13,7 @@ export async function generateMetadata() {
 
 
 export default async function Forms() {
+  await requireRole(STAFF_ROLES);
   const supabase = await createUserClient();
   const { t } = await getT();
   const user = await getSessionUser();

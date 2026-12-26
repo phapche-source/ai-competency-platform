@@ -1,13 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { theoryCoverage } from "@/lib/bank/coverage";
 import { readRpc } from "@/lib/admin-rpc";
 import { getT } from "@/i18n/server";
-import { CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES } from "@/lib/auth";
+import { CHECKIN_ROLES, hasAnyRole, requireRole, STAFF_ROLES, VENUE_ROLES } from "@/lib/auth";
 import { loadSchedule } from "@/lib/booking/server";
 import { formatExamDate, vnToday } from "@/lib/booking/types";
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ ck?: string; d?: string }> }) {
-  const user = await requireRole(STAFF_ROLES);
+  const user = await requireRole([...STAFF_ROLES, ...VENUE_ROLES]);
+  if (!hasAnyRole(user, STAFF_ROLES)) redirect("/quan-tri/dieu-hanh");
   const [rows, { t, locale }, { centers }, { ck, d = "" }, reviews] = await Promise.all([theoryCoverage(), getT(), loadSchedule(), searchParams, readRpc<{ id: string; days: number; active: boolean }[]>("app_review_calendar")]);
   const due = (reviews.data ?? []).filter((r) => r.active && r.days <= 30);
   const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : vnToday();
