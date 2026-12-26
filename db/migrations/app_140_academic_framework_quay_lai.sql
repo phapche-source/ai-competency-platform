@@ -15,3 +15,9 @@ alter table public.glossary_terms drop column if exists status, drop column if e
 alter table public.stage_profiles drop column if exists status;
 alter table public.role_profiles drop column if exists status, drop column if exists population_code;
 alter table public.sector_profiles drop column if exists status;
+create or replace function public.vthrive_compose_outcome_statement(p_subject text, p_observable_action text, p_object_context text, p_quality_condition text, p_evidence_expectation text) returns text
+language plpgsql immutable set search_path to 'public', 'extensions', 'pg_temp' as $$
+begin
+  return 'The ' || coalesce(p_subject, '') || ' can ' || coalesce(p_observable_action, '') || ' ' || coalesce(p_object_context, '')
+    || ' such that ' || coalesce(p_quality_condition, '') || ', evidenced by ' || coalesce(p_evidence_expectation, '') || '.';
+end $$;

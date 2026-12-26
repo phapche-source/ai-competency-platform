@@ -201,7 +201,7 @@ begin
     if o.id is null then raise exception 'OUTCOME_NOT_FOUND' using errcode = '22023'; end if;
     if o.status = 'DRAFT' then
       update public.learning_outcomes set subject = btrim(p->>'subject'), observable_action = btrim(p->>'action'), object_context = btrim(p->>'context'),
-        quality_condition = btrim(p->>'quality'), evidence_expectation = btrim(p->>'evidence'), risk_class = p->>'risk', language_code = coalesce(language_code, 'vi'),
+        quality_condition = btrim(p->>'quality'), evidence_expectation = btrim(p->>'evidence'), risk_class = p->>'risk', language_code = coalesce(language_code, 'vi-VN'),
         target_level = v_level, created_by = coalesce(created_by, auth.uid()) where id = v_id;
       insert into public.content_change_log (entity_type, entity_id, entity_version, actor_id, field_name, old_value, new_value, reason)
       values ('learning_outcome', v_id, o.version, auth.uid(), 'content', to_jsonb(o), p, p->>'reason');
@@ -227,10 +227,21 @@ begin
     status, version, logical_outcome_id, parent_version_id, created_by, subject, observable_action, object_context, quality_condition, evidence_expectation, language_code, risk_class,
     source_grade, source)
   values (v_new, v_f, v_f, v_stage, v_dom, v_comp, v_level, '-', v_code, 'DRAFT', coalesce(o.version, 0) + 1, coalesce(o.logical_outcome_id, v_new), o.id, auth.uid(),
-    btrim(p->>'subject'), btrim(p->>'action'), btrim(p->>'context'), btrim(p->>'quality'), btrim(p->>'evidence'), 'vi', p->>'risk', coalesce(nullif(p->>'grade','')::int, o.source_grade), 'AIVAC');
+    btrim(p->>'subject'), btrim(p->>'action'), btrim(p->>'context'), btrim(p->>'quality'), btrim(p->>'evidence'), 'vi-VN', p->>'risk', coalesce(nullif(p->>'grade','')::int, o.source_grade), 'AIVAC');
   insert into public.outcome_level_review (outcome_id, review_round, review_status) values (v_new, 1, 'PENDING');
   perform public.vthrive_write_audit('OUTCOME_CREATE', 'learning_outcome', v_new, v_code, auth.uid());
   return v_new;
+end $$;
+
+-- Vietnamese parts get a Vietnamese sentence; the older version joined them with English words.
+create or replace function public.vthrive_compose_outcome_statement(p_subject text, p_observable_action text, p_object_context text, p_quality_condition text, p_evidence_expectation text) returns text
+language plpgsql immutable set search_path to 'public', 'extensions', 'pg_temp' as $$
+begin
+  if concat(p_subject, p_observable_action, p_object_context, p_quality_condition, p_evidence_expectation) ~* '[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]' then
+    return concat(p_subject, ' ', p_observable_action, ' ', p_object_context, ', ', p_quality_condition, '. Minh chứng: ', p_evidence_expectation, '.');
+  end if;
+  return 'The ' || coalesce(p_subject, '') || ' can ' || coalesce(p_observable_action, '') || ' ' || coalesce(p_object_context, '')
+    || ' such that ' || coalesce(p_quality_condition, '') || ', evidenced by ' || coalesce(p_evidence_expectation, '') || '.';
 end $$;
 
 -- One step of the approval path. Recording the SME opinion and moving on are one action, so neither can be forgotten.

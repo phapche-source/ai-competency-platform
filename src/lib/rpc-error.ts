@@ -6,8 +6,8 @@ type T = (key: MessageKey, vars?: Vars) => string;
 export function rpcError(t: T, error: { message: string; details?: string | null }): string {
   // Older functions answer in lower case words instead of a code.
   const code = /insufficient_privilege|authority required/i.test(error.message) ? "NOT_AUTHORIZED"
-    : /self[-_ ](approval|review)[-_ ]?forbidden|SEPARATION_OF_DUTIES/i.test(error.message) ? "SELF_APPROVAL_DENIED"
-    : /invalid (\w+ )?transition/i.test(error.message) ? "WRONG_STEP"
+    : /self[-_ ](approval|review)[-_ ]?forbidden|SEPARATION_OF_DUTIES|sod_violation/i.test(error.message) ? "SELF_APPROVAL_DENIED"
+    : /invalid (\w+ )?transition|transition_not_allowed/i.test(error.message) ? "WRONG_STEP"
     : error.message.match(/\b[A-Z][A-Z]+(?:_[A-Z]+)+\b/)?.[0];
   if (code) {
     const key = `desk.e.${code}` as MessageKey;
