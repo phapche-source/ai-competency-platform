@@ -168,7 +168,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   const choose = (itemId: string, key: string, multi: boolean) => {
     if (!part1Open) return;
     const cur = mcq[itemId] ?? [];
-    const next = multi ? (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()) : cur[0] === key ? [] : [key];
+    const next = multi ? (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()) : [key]; // tapping the same choice again must not clear it
     setMcq((m) => ({ ...m, [itemId]: next }));
     part1.put(itemId, { answer: next.length ? { selected: next } : null, flagged: false });
   };
@@ -350,9 +350,15 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   );
 }
 
+/** A deliverable is plain text, { vi, en }, or { name, note, format }. */
+function deliverable(d: unknown, lang: "vi" | "en"): string {
+  const o = (d ?? {}) as { name?: unknown; note?: unknown; format?: unknown };
+  return pick(d, lang) || [o.name, o.note, o.format].filter((x) => typeof x === "string" && x).join(" · ");
+}
+
 function TaskBrief({ task, lang }: { task: TaskContent; lang: "vi" | "en" }) {
   const { t } = useT();
-  const deliverables = Array.isArray(task.deliverables) ? (task.deliverables as unknown[]).map((d) => pick(d, lang) || JSON.stringify(d)) : [];
+  const deliverables = Array.isArray(task.deliverables) ? (task.deliverables as unknown[]).map((d) => deliverable(d, lang)).filter(Boolean) : [];
   return (
     <article className="card space-y-3 text-sm">
       <h1 className="text-lg font-bold">{lang === "en" ? task.title_en || task.title_vi : task.title_vi || task.title_en}</h1>

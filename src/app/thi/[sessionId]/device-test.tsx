@@ -41,8 +41,11 @@ export function DeviceTest({ mode, onDone }: { mode: ProctorMode; onDone: (strea
   const [net, setNet] = useState<{ st: Status; latency: number | null; mbps: number | null }>({ st: "pending", latency: null, mbps: null });
   const [scr, setScr] = useState({ extended: false, w: 0, h: 0 });
 
-  const mobile = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-  const browserOk = typeof window !== "undefined" && window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof AudioContext !== "undefined";
+  // The server cannot see the browser: show "checking" until this page runs, so both sides draw the same text.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const mobile = mounted && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const browserOk = mounted && window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof AudioContext !== "undefined";
 
   // Open (or re-open with the chosen devices) the camera + micro.
   const open = useCallback(async (pick: { videoId?: string; audioId?: string }) => {
@@ -165,7 +168,7 @@ export function DeviceTest({ mode, onDone }: { mode: ProctorMode; onDone: (strea
   const micSt: Status = !stream ? (mediaErr ? "fail" : "pending") : peak >= MIC_PASS ? "ok" : "pending";
   const spkSt: Status = speaker === "ok" ? "ok" : speaker === "no" ? "fail" : "pending";
   const scrSt: Status = mode === "theory" && scr.extended ? "fail" : scr.w > 0 && scr.w < 1000 ? "warn" : "ok";
-  const brSt: Status = !browserOk ? "fail" : mobile ? "warn" : "ok";
+  const brSt: Status = !mounted ? "pending" : !browserOk ? "fail" : mobile ? "warn" : "ok";
   const ready = brSt !== "fail" && !!stream && camSt !== "pending" && camSt !== "fail" && micSt === "ok" && spkSt === "ok" && net.st !== "fail" && net.st !== "pending" && scrSt !== "fail";
   const passed = [brSt, camSt, micSt, spkSt, net.st, scrSt].filter((x) => x === "ok" || x === "warn").length;
 
@@ -196,7 +199,7 @@ export function DeviceTest({ mode, onDone }: { mode: ProctorMode; onDone: (strea
         </div>
 
         <ul className="divide-y divide-slate-100">
-          <Row st={brSt} title={t("dev.browser")} detail={t(!browserOk ? "dev.browserBad" : mobile ? "dev.browserMobile" : "dev.browserOk")} />
+          <Row st={brSt} title={t("dev.browser")} detail={!mounted ? "…" : t(!browserOk ? "dev.browserBad" : mobile ? "dev.browserMobile" : "dev.browserOk")} />
 
           <Row st={camSt} title={t("dev.camera")}
             detail={!stream ? t((mediaErr as MessageKey) ?? "dev.cameraAsk") : camSt === "warn" ? t(luma < MIN_LUMA ? "dev.tooDark" : "dev.tooBright") : camSt === "ok" ? t("dev.cameraOk", { w: size.w, h: size.h }) : t("dev.checking")}>

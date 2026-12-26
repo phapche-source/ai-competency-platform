@@ -134,7 +134,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
     const cur = selectedOf(answers[item.item_id]);
     let sel: string[];
     if (mode === "multi") sel = cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort();
-    else sel = cur[0] === key ? [] : [key];
+    else sel = [key]; // tapping the same choice again must not clear it
     setAnswer(sel.length ? { selected: sel } : null);
   }, [answers, item, mode, setAnswer]);
 
