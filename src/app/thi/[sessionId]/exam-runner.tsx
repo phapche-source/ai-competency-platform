@@ -3,10 +3,11 @@ import { contentLang } from "@/i18n/config";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ExamAnswer, ExamItem, ExamSession } from "@/lib/exam/theory";
 import { useT } from "@/i18n/client";
-import { postJson, readStored } from "@/lib/exam/outbox";
+import { postJson, readStored, storedAt } from "@/lib/exam/outbox";
 import { useOutbox } from "@/lib/exam/use-outbox";
 import { useExamClock } from "@/components/exam-clock";
 import { ConnectionNotice, SaveStatus } from "@/components/save-status";
+import { OfflinePack, ReadAloud, useRoom } from "@/components/exam-room";
 
 /** "tr" = the candidate's own language (approved translation), falling back to English. */
 type Lang = "vi" | "en" | "tr";
@@ -74,10 +75,25 @@ export function ExamRunner({ session }: { session: ExamSession }) {
     onResult: (r) => { if (r.outcome === "closed") submitRef.current(true); },
   });
 
-  const deadline = new Date(session.deadline).getTime();
+  const room = useRoom();
+  // The room state carries extra time and pauses granted after the paper was opened.
+  const deadline = new Date(room?.state?.deadline ?? session.deadline).getTime();
+  const paused = !!room?.state?.paused_at;
   const [left, setLeft] = useState(() => deadline - clock.now());
 
-  const queue = useCallback((itemId: string, answer: ExamAnswer | null, flagged: boolean) => box.put(itemId, { answer, flagged }), [box]);
+  // When each answer was given, for the file the candidate can hand over if the network never returns.
+  const given = useRef(new Map<string, number>());
+  const queue = useCallback((itemId: string, answer: ExamAnswer | null, flagged: boolean) => {
+    given.current.set(itemId, clock.now());
+    box.put(itemId, { answer, flagged });
+  }, [box, clock]);
+  const setWork = room?.setWork;
+  useEffect(() => {
+    const at = storedAt(id);
+    for (const k of Object.keys(unsent)) if (!given.current.has(k)) given.current.set(k, at);
+    setWork?.(() => ({ tasks: [], items: [...given.current].map(([k, ms]) => ({ id: k, answer: answers[k] ?? null, flagged: flags[k] ?? false, at: new Date(ms).toISOString() })) }));
+  }, [setWork, answers, flags, id, unsent]);
+  const refresh = room?.refresh;
 
   /**
    * Hands the exam in: first every unsent answer, then the submit itself. When the time is over it
@@ -85,6 +101,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
    * a while and says so, and the answers stay queued.
    */
   const busy = useRef(false);
+  const autoSubmitted = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   const doSubmit = useCallback(async (auto: boolean) => {
@@ -92,6 +109,11 @@ export function ExamRunner({ session }: { session: ExamSession }) {
     busy.current = true;
     setSubmitting(true); setSubmitErr(null);
     for (let n = 0; alive.current && (auto || n < 3); n++) {
+      if (auto) {
+        // Time may have been added, or the exam paused, since the last answer from the server.
+        const s = await refresh?.();
+        if (s?.status === "in_progress" && s.deadline && (s.paused_at || new Date(s.deadline).getTime() > clock.now() + 1500)) { autoSubmitted.current = false; setSubmitErr(null); break; }
+      }
       if (n) await new Promise((r) => setTimeout(r, Math.min(10_000, 1000 * 2 ** Math.min(n, 4)) * (0.7 + Math.random() * 0.6)));
       // After the deadline the server accepts no more answers, so there is no point in waiting for them.
       const sent = await box.drain(deadline > clock.now() ? 12_000 : 3_000);
@@ -107,11 +129,11 @@ export function ExamRunner({ session }: { session: ExamSession }) {
     }
     busy.current = false;
     if (alive.current) setSubmitting(false);
-  }, [box, clock, deadline, id, t]);
+  }, [box, clock, deadline, id, refresh, t]);
   useEffect(() => { submitRef.current = (auto) => void doSubmit(auto); }, [doSubmit]);
 
-  const autoSubmitted = useRef(false);
   useEffect(() => {
+    if (paused) return; // the clock stands still on screen and on the server
     const timer = setInterval(() => {
       const l = deadline - clock.now();
       setLeft(l);
@@ -121,7 +143,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
       }
     }, 500);
     return () => clearInterval(timer);
-  }, [deadline, clock, doSubmit]);
+  }, [deadline, clock, doSubmit, paused]);
 
   const item = items[idx];
   const mode = modeOf(item);
@@ -154,7 +176,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
   // Keyboard: A–D or 1–4 to answer, ←/→ to move, F to flag.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (confirm || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
+      if (confirm || paused || e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey) return;
       const k = e.key.toUpperCase();
       const keys = (item.options ?? []).map((o) => o.key);
       if (mode !== "tf" && keys.includes(k)) choose(k);
@@ -199,6 +221,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
       </div>
 
       <ConnectionNotice state={save} />
+      <OfflinePack show={save.status === "offline"} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
         <article className="card space-y-4">
@@ -208,6 +231,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
               {flags[item.item_id] ? t("exam.flagged") : t("exam.flag")}
             </button>
           </div>
+          <ReadAloud lang={itemTr ? locale : base} text={[stemText, exhibit, ...(item.options ?? []).map((o, i) => `${o.key}. ${optText(o, i)}`)].filter(Boolean).join("\n")} />
           <p className="whitespace-pre-line text-base leading-relaxed">{stemText}</p>
           {exhibit && <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-sm">{exhibit}</pre>}
           {mode === "multi" && <p className="text-xs font-medium text-slate-500">{t("exam.chooseAll")}</p>}
@@ -290,6 +314,7 @@ export function ExamRunner({ session }: { session: ExamSession }) {
           <div className="card max-w-md space-y-2 text-center">
             <p className="font-semibold">{t("exam.autoSubmitting")}</p>
             {submitErr && <p className="text-sm text-amber-800">{submitErr} {t("room.retrying")}</p>}
+            <OfflinePack show={!!submitErr && save.status === "offline"} />
           </div>
         </div>
       )}

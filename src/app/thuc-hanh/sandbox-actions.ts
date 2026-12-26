@@ -2,6 +2,8 @@
 import { getSessionUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { loadPractical } from "@/lib/exam/practical";
+import { examCall } from "@/lib/exam/theory";
+import { sandboxAllowed, type RoomState } from "@/lib/exam/room";
 import { sandboxReply, type SandboxTurn } from "@/lib/ai/sandbox";
 import { createUserClient } from "@/lib/supabase/server";
 
@@ -22,6 +24,8 @@ export async function sandboxAction(sessionId: string, history: unknown): Promis
   let s;
   try { s = await loadPractical(sessionId); } catch { s = null; }
   if (!s || s.submission?.submitted_at || new Date(s.deadline).getTime() < Date.now()) return { ok: false, error: t("prac.sbClosed") };
+  const room = await examCall<RoomState>("app_room_state", { p_session: sessionId }).catch(() => null);
+  if (!room || room.paused_at || !sandboxAllowed(room.rules.ai_tools)) return { ok: false, error: t("live.aiOff") };
   const used = calls.get(sessionId) ?? 0;
   if (used >= MAX_CALLS) return { ok: false, error: t("prac.sbLimit", { n: MAX_CALLS }) };
   if (!process.env.ANTHROPIC_API_KEY) return { ok: false, error: t("prac.sbError") };

@@ -6,6 +6,8 @@ import { dateLocale } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import { rpcError, UUID } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
+import type { Support } from "@/app/ho-so/ho-tro/shared";
+import { supportText } from "../../giam-sat/shared";
 import { REPORT_KEYS, VENUE_VIEW, type Board, type Report } from "../shared";
 import { CloseForm, FormsForm, PeopleTable, ReopenForm, SeatTools, SettingsForm, StaffForm } from "./forms";
 
@@ -16,9 +18,11 @@ export async function generateMetadata() {
 export default async function SlotPage({ params }: { params: Promise<{ slotId: string }> }) {
   const [user, { slotId }, { t, locale }, supabase] = await Promise.all([requireRole(VENUE_VIEW), params, getT(), createUserClient()]);
   if (!UUID.test(slotId)) notFound();
-  const { data, error } = await supabase.rpc("app_slot_board", { p_slot: slotId });
+  const [{ data, error }, supports] = await Promise.all([supabase.rpc("app_slot_board", { p_slot: slotId }), supabase.rpc("app_slot_supports", { p_slot: slotId })]);
   if (error) return <p className="card text-red-700">{rpcError(t, error)}</p>;
   const b = data as Board;
+  // Approved support requests go before the free note written on the booking.
+  for (const p of b.people) p.support_note = [supportText(t, (supports.data as Record<string, Support> | null)?.[p.id]), p.support_note].filter(Boolean).join(", ") || null;
   const s = b.slot;
   const closed = !!b.settings?.closed_at;
   const edit = b.can_edit && !closed;
@@ -32,6 +36,8 @@ export default async function SlotPage({ params }: { params: Promise<{ slotId: s
         <div className="flex flex-wrap gap-2 text-sm print:hidden">
           {b.can_edit && <Link className="btn-ghost" href={`/quan-tri/ca-thi?m=${s.date.slice(0, 7)}`}>{t("eo.editSlot")}</Link>}
           {hasAnyRole(user, CHECKIN_ROLES) && <Link className="btn-ghost" href={`/quan-tri/check-in?d=${s.date}`}>{t("ci.nav")}</Link>}
+          <Link className="btn-ghost" href="/quan-tri/giam-sat/truc-tiep">{t("eo.watch")}</Link>
+          {hasAnyRole(user, CHECKIN_ROLES) && <Link className="btn-ghost" href={`/quan-tri/dieu-hanh/${s.id}/ho-so`}>{t("ew.dsTitle")}</Link>}
         </div>
       </div>
       <PeopleTable b={b} edit={edit} />

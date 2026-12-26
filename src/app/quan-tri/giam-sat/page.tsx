@@ -1,68 +1,47 @@
-import { dateLocale } from "@/i18n/config";
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
+import { dateLocale } from "@/i18n/config";
 import { getT } from "@/i18n/server";
-import { createUserClient } from "@/lib/supabase/server";
-import { Pager, PAGE_SIZE, pageNumber } from "../pager";
+import { readRpc } from "@/lib/admin-rpc";
+import { Pager, PAGE_SIZE } from "../pager";
+import { LEVEL, WATCH_VIEW, type WatchRow } from "./shared";
+import { WatchTabs } from "./tabs";
 
-const PROCTOR_REVIEWERS = ["EXAM_OPS", "EXAM_BOARD", "PRODUCT_OWNER"];
-
-type Row = {
-  session_id: string; session_code: string | null; status: string; started_at: string | null; submitted_at: string | null;
-  test_only: boolean; full_name: string | null; population: string | null;
-  critical: number; warning: number; info: number; snapshots: number; flagged_snapshots: number;
-};
-
-export default async function ProctorQueue({ searchParams }: { searchParams: Promise<{ q?: string; p?: string }> }) {
-  await requireRole(PROCTOR_REVIEWERS);
+export default async function ProctorQueue({ searchParams }: { searchParams: Promise<{ q?: string; p?: string; open?: string }> }) {
+  await requireRole(WATCH_VIEW);
   const sp = await searchParams;
   const search = (sp.q ?? "").trim().slice(0, 80);
-  const { t, locale } = await getT();
-  const supabase = await createUserClient();
-  const { data, error } = await supabase.rpc("app_proctor_review_queue");
-  const needle = search.toLocaleLowerCase("vi");
-  const all = (data as Row[] | null) ?? [];
-  const rows = all.filter((r) => !needle || `${r.full_name ?? ""} ${r.session_code ?? ""}`.toLocaleLowerCase("vi").includes(needle)).sort((a, b) => b.critical - a.critical || b.warning - a.warning);
-  const page = pageNumber(sp.p, rows.length);
-  const fmt = (d: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale)) : "—");
+  const open = sp.open === "1";
+  const page = Math.max(1, Math.trunc(Number(sp.p)) || 1);
+  const [{ t, locale }, r] = await Promise.all([getT(), readRpc<{ total: number; rows: WatchRow[] }>("app_watch_queue", { p_search: search, p_only_open: open, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE })]);
+  const fmt = (d: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh", dateStyle: "short", timeStyle: "short" }) : "");
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("admin.pqTitle")}</h1>
-      <p className="text-sm text-slate-600">{t("admin.pqLead")}</p>
-      {all.length > PAGE_SIZE && (
-        <form method="get" className="card flex flex-wrap items-end gap-3 text-sm">
-          <label className="grow">{t("adm.pqSearch")}<input name="q" defaultValue={search} className="input mt-1 block w-full" /></label>
-          <button className="btn">{t("sum.filter")}</button>
-        </form>
-      )}
-      {error ? (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          {/does not exist|could not find/i.test(error.message) ? t("admin.pqNotReady") : error.message}
-        </p>
-      ) : !rows.length ? (
-        <p className="card text-slate-600">{t("admin.pqEmpty")}</p>
-      ) : (
+      <WatchTabs on="" />
+      <p className="max-w-3xl text-sm text-slate-600">{t("ew.queueLead")}</p>
+      <form method="get" className="card flex flex-wrap items-end gap-3 text-sm">
+        <label className="grow">{t("adm.pqSearch")}<input name="q" defaultValue={search} className="input mt-1 block w-full" /></label>
+        <label className="flex items-center gap-2 py-2"><input type="checkbox" name="open" value="1" defaultChecked={open} />{t("ew.onlyOpen")}</label>
+        <button className="btn">{t("sum.filter")}</button>
+      </form>
+      {r.error !== undefined ? <p className="card text-red-700">{r.error}</p> : !r.data.rows.length ? <p className="card text-slate-600">{t("ew.queueNone")}</p> : (
         <div className="overflow-x-auto"><table className="tbl">
-          <thead><tr>
-            <th>{t("admin.pqCandidate")}</th><th>{t("admin.pqSession")}</th>
-            <th>{t("admin.pqCritical")}</th><th>{t("admin.pqWarning")}</th><th>{t("admin.pqInfo")}</th><th>{t("admin.pqSnapshots")}</th>
-          </tr></thead>
+          <thead><tr><th>{t("admin.pqCandidate")}</th><th>{t("admin.pqSession")}</th><th>{t("ew.signal")}</th><th>{t("ew.alerts")}</th><th>{t("ew.incidents")}</th></tr></thead>
           <tbody>
-            {rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((r) => (
-              <tr key={r.session_id}>
-                <td><Link className="text-[var(--brand)] underline" href={`/quan-tri/giam-sat/${r.session_id}`}>{r.full_name ?? "—"}</Link>
-                  <div className="text-xs text-slate-400">{r.population} {r.test_only ? "· test" : ""}</div></td>
-                <td className="text-xs">{r.session_code ?? r.session_id.slice(0, 8)}<div className="text-slate-400">{fmt(r.started_at)} · {r.status}</div></td>
-                <td className={r.critical ? "font-bold text-red-700" : ""}>{r.critical}</td>
-                <td className={r.warning ? "font-semibold text-amber-700" : ""}>{r.warning}</td>
-                <td>{r.info}</td>
-                <td>{r.snapshots}{r.flagged_snapshots ? <span className="text-red-700"> ({r.flagged_snapshots}⚑)</span> : null}</td>
+            {r.data.rows.map((s) => (
+              <tr key={s.id}>
+                <td><Link className="text-[var(--brand)] underline" href={`/quan-tri/giam-sat/${s.id}`}>{s.name ?? s.code}</Link><div className="text-xs text-slate-500">{s.population}{s.level ? ` ${s.level}` : ""} · {t(`eo.kind.${s.part}`)}{s.test_only ? ` · ${t("ew.trial")}` : ""}</div></td>
+                <td className="text-xs"><span className="font-mono">{s.code}</span><div className="text-slate-500">{fmt(s.started_at)} · {s.status === "in_progress" ? t("eo.ses.in_progress") : s.status === "expired" ? t("eo.ses.expired") : t("eo.ses.submitted")}</div></td>
+                <td><span className={`rounded px-2 py-0.5 text-xs ${LEVEL[s.signal.level]}`}>{t(`ew.level.${s.signal.level}`)}</span></td>
+                <td className="text-sm">{t("ew.alertCount", { c: s.signal.critical, w: s.signal.warning })}{s.signal.open > 0 && <div className="text-xs font-medium text-amber-800">{t("ew.unhandled", { n: s.signal.open })}</div>}</td>
+                <td>{s.incidents || ""}</td>
               </tr>
             ))}
           </tbody>
         </table></div>
       )}
-      <Pager page={page} total={rows.length} query={{ q: search }} />
+      <Pager page={page} total={r.data?.total ?? 0} query={{ q: search, open: open ? "1" : undefined }} />
     </div>
   );
 }

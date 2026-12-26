@@ -6,7 +6,7 @@ import { rpcError } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
 import { validSeq } from "@/lib/exam/validate";
 import { openPractical } from "@/lib/exam/open-practical";
-import { assignLevel, beginPractical, practicalOptions, requestDefense, startPractical } from "@/lib/exam/practical";
+import { assignLevel, beginPractical, milestones, practicalOptions, requestDefense, saveMilestone, startPractical, type Milestone } from "@/lib/exam/practical";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -51,6 +51,20 @@ export async function requestDefenseAction(sessionId: string, seq: number, prefe
     return { ok: true as const, status: r.status };
   } catch (e) {
     return { ok: false as const, error: await examErrorText(e, "exam.errSave") };
+  }
+}
+
+export async function loadMilestonesAction(sessionId: string): Promise<Milestone[]> {
+  return UUID.test(sessionId) ? milestones(sessionId) : [];
+}
+
+export async function saveMilestoneAction(sessionId: string, seq: number, no: number, note: string): Promise<{ error?: string }> {
+  if (!UUID.test(sessionId) || !validSeq(seq) || !validSeq(no) || typeof note !== "string") return { error: (await getT()).t("exam.errParam") };
+  try {
+    await saveMilestone(sessionId, seq, no, note);
+    return {};
+  } catch (e) {
+    return { error: await examErrorText(e, "exam.errSave") };
   }
 }
 

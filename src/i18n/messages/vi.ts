@@ -6,6 +6,8 @@ import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
 import roomVi from "./room.vi";
 import examOpsVi from "./exam-ops.vi";
+import liveVi from "./live.vi";
+import watchVi from "./exam-watch.vi";
 import acadVi from "./acad.vi";
 
 const vi = {
@@ -17,6 +19,8 @@ const vi = {
   ...deskVi,
   ...roomVi,
   ...examOpsVi,
+  ...liveVi,
+  ...watchVi,
   ...acadVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
@@ -71,7 +75,9 @@ const vi = {
     errors: {
       NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.", UNKNOWN_POPULATION: "Khung đối tượng không hợp lệ.", NO_THEORY_BLUEPRINT: "Khung này chưa có ma trận đề lý thuyết.",
       NO_APPROVED_FORM: "Chưa có đề thi đã niêm phong cho khung này. Hội đồng thi đang chuẩn bị đề.", NOT_FOUND: "Không tìm thấy bài thi.", SESSION_CLOSED: "Bài thi đã kết thúc.",
-      TIME_UP: "Đã hết giờ làm bài.", ITEM_NOT_IN_SESSION: "Câu hỏi không thuộc bài thi này.", BAD_ANSWER_FORMAT: "Định dạng câu trả lời không hợp lệ.", UNKNOWN_OPTION: "Lựa chọn không hợp lệ.",
+      TIME_UP: "Đã hết giờ làm bài.", ITEM_NOT_IN_SESSION: "Câu hỏi không thuộc bài thi này.", SESSION_PAUSED: "Bài thi đang tạm dừng nên chưa ghi thêm được. Bài làm vẫn được giữ trên máy này.", TOO_MANY_CALLS: "Bạn vừa gửi rồi. Hãy chờ một chút.", PROFILE_REQUIRED: "Hãy điền họ tên và ngày sinh trong hồ sơ trước.", MILESTONE_LOCKED: "Mốc này đã nộp và đã hết hạn nên không sửa được nữa.", NOTE_REQUIRED: "Hãy viết ít nhất 10 ký tự.", FILE_QUARANTINED: "Tệp này đang được giữ lại để cán bộ kiểm tra.",
+      SUPPORT_REQUIRED: "Hãy chọn ít nhất một hỗ trợ.", SUPPORT_PENDING: "Bạn đang có một đơn chờ xét. Hãy rút đơn đó nếu muốn gửi đơn khác.", REASON_REQUIRED: "Hãy viết lý do, ít nhất 10 ký tự.", CONSENT_REQUIRED: "Bạn cần đồng ý cho dùng thông tin trong đơn này.", CASE_CLOSED: "Việc này đã có kết luận.",
+      BAD_ANSWER_FORMAT: "Định dạng câu trả lời không hợp lệ.", UNKNOWN_OPTION: "Lựa chọn không hợp lệ.",
       NO_BOOKING: "Bạn chưa có đơn đăng ký thi chính thức cho nhóm này.", PAYMENT_REQUIRED: "Đơn đăng ký chưa được xác nhận đóng phí. Hãy hoàn tất thanh toán hoặc hỏi bàn check-in.",
       NOT_EXAM_DAY: "Hôm nay chưa phải ngày thi ghi trên phiếu dự thi.", CONSENT_WITHDRAWN: "Bạn đã rút lại đồng ý cho dùng camera hoặc giấy tờ nên chưa vào thi được. Hãy bật lại trong hồ sơ của bạn nếu muốn thi.", TOO_LATE: "Đã quá giờ cho phép vào thi muộn. Hãy gặp trưởng điểm thi để được xem xét.", TOO_EARLY: "Chưa đến giờ check-in của ca thi.", SLOT_ENDED: "Ca thi của bạn đã kết thúc. Hãy liên hệ cán bộ tại điểm thi.",
       CHECKIN_REQUIRED: "Bạn cần check-in với cán bộ tại bàn trước khi vào thi.", PRIVACY_CONSENT_REQUIRED: "Đơn đăng ký chưa có đồng ý xử lý dữ liệu cá nhân. Hãy báo cán bộ tại bàn.",
@@ -164,6 +170,7 @@ const vi = {
       VOICE_DETECTED: "Phát hiện có tiếng nói.", AUDIO_ANOMALY: "Âm thanh bất thường.", KEYBOARD_SHORTCUT: "Phím tắt bị khóa trong bài thi.",
       PERIPHERAL_DETECTED: "Thiết bị ngoại vi vừa thay đổi.", CAMERA_OFF: "Camera đã tắt. Hãy bật lại ngay.", MIC_OFF: "Micro đã tắt. Hãy bật lại ngay.",
       SNAPSHOT_FAILED: "Không chụp được ảnh giám sát.", IDLE_TIMEOUT: "Không có thao tác trong thời gian dài.",
+      NETWORK_DROP: "Mạng vừa bị ngắt.", OBJECT_DETECTED: "Có vật không được phép trong khung hình.", LIVENESS_FAILED: "Chưa xác nhận được người thật khi vào thi.",
     },
   },
   profile: {

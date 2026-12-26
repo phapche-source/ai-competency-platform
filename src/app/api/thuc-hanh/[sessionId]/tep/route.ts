@@ -3,6 +3,8 @@ import { failure, reply, sameOrigin, UUID } from "@/lib/exam/api";
 import { getSessionUser } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { uploadSubmissionFile } from "@/lib/exam/practical";
+import { checkFile } from "@/lib/exam/file-check";
+import { examCall } from "@/lib/exam/theory";
 import { validSeq } from "@/lib/exam/validate";
 
 const MAX_FILE = 20 * 1024 * 1024;
@@ -22,7 +24,16 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ ses
   if (!validSeq(seq) || !(file instanceof File) || !file.size || file.size > MAX_FILE || !TYPES.test(file.type))
     return reply({ ok: false, outcome: "drop", error: t("prac.fileHint") });
   try {
-    return reply({ ok: true, path: await uploadSubmissionFile(user.id, sessionId, seq, file) });
+    const check = checkFile(Buffer.from(await file.arrayBuffer()), file.type, file.name);
+    const why = check.reasons.map((r) => t(`live.file.${r}`)).join(" ");
+    // A damaged file is not kept: the candidate can send it again at once.
+    if (check.verdict === "BROKEN") return reply({ ok: false, outcome: "drop", error: `${t("live.fileBroken", { name: file.name })} ${why}` });
+    const path = await uploadSubmissionFile(user.id, sessionId, seq, file);
+    await examCall("app_file_check_save", {
+      p_session: sessionId, p_seq: seq, p_path: path, p_name: file.name, p_size: file.size, p_sha256: check.sha256, p_verdict: check.verdict, p_reasons: check.reasons,
+    });
+    if (check.verdict === "SUSPECT") return reply({ ok: false, outcome: "drop", error: `${t("live.fileHeld", { name: file.name })} ${why}` });
+    return reply({ ok: true, path });
   } catch (e) {
     return failure(e, "exam.errSave");
   }

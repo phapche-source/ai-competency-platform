@@ -37,7 +37,7 @@ export async function recordSnapshot(form: FormData): Promise<ProctorResult> {
   try {
     const [path, match] = await Promise.all([
       uploadJpeg(user.id, sessionId, kind, file),
-      kind === "event" ? Promise.resolve({ score: null, faces: null }) : matchAgainstReference(file),
+      kind === "event" || detail?.biometric === false ? Promise.resolve({ score: null, faces: null }) : matchAgainstReference(file),
     ]);
     const supabase = await createUserClient();
     const browserFaces = Number.isInteger(faces) && faces >= 0 ? faces : null;

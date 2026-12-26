@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getT } from "@/i18n/server";
 import { myCandidateProfile, signedImage } from "@/lib/candidate/profile";
 import { ProfileForm } from "./profile-form";
@@ -17,6 +18,7 @@ export default async function ProfilePage() {
       <div>
         <h1 className="text-2xl font-bold">{t("profile.title")}</h1>
         <p className="mt-1 text-slate-600">{t("profile.lead")}</p>
+        <p className="mt-2 text-sm"><Link href="/ho-so/ho-tro" className="text-[var(--brand)] underline">{t("aid.nav")}</Link></p>
       </div>
       {p === "not_ready" && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">{t("profile.errors.NOT_READY")}</p>}
       {profile && (

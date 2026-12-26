@@ -18,6 +18,8 @@ export const PROCTOR_EVENTS = {
   MIC_OFF: "warning",
   SNAPSHOT_FAILED: "info",
   IDLE_TIMEOUT: "info",
+  NETWORK_DROP: "info",
+  OBJECT_DETECTED: "warning",
 } as const;
 
 export type ProctorEventType = keyof typeof PROCTOR_EVENTS;

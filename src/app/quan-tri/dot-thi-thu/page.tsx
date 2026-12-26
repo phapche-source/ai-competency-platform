@@ -2,7 +2,9 @@ import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import { rpcError } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
+import { readRpc } from "@/lib/admin-rpc";
 import { RoundForm, type Round } from "./round-form";
+import { RoundRules, type RoundSetup } from "./round-rules";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("xo.trTitle")} · V-THRIVE` };
@@ -14,6 +16,7 @@ export default async function TrialRounds() {
   const { data, error } = await supabase.rpc("app_trial_rounds");
   if (error) return <p className="card text-red-700">{rpcError(t, error)}</p>;
   const rounds = data as Round[];
+  const setup = (await readRpc<RoundSetup>("app_round_setup")).data;
   return (
     <div className="space-y-5">
       <div>
@@ -30,7 +33,7 @@ export default async function TrialRounds() {
             <span className="text-slate-500">{t("xo.trCount", { n: r.sessions, s: r.submitted })}</span>
             <span className={`badge ml-auto ${r.is_active ? "!bg-emerald-100 !text-emerald-800" : ""}`}>{t(r.is_active ? "xo.trOn" : "xo.trOff")}</span>
           </summary>
-          <div className="mt-4"><RoundForm round={r} /></div>
+          <div className="mt-4 space-y-6"><RoundForm round={r} />{setup?.rounds[r.id] && <RoundRules id={r.id} setup={setup} />}</div>
         </details>
       ))}
       <section className="card space-y-4">

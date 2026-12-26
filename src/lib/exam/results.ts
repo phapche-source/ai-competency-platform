@@ -89,3 +89,10 @@ export function filterSummary(rows: SummaryRow[], q: { state?: string; level?: s
     && (!q.level || r.practical?.level === q.level || r.theory?.max_practical_level === q.level)
     && (!s || [r.candidate_name, r.email, r.candidate_code, r.practical?.session_code].some((v) => v?.toLowerCase().includes(s))));
 }
+
+/** Integrity reviews the candidate has been told about, with the letters both ways. */
+export type MyCase = {
+  id: string; type: string; status: "reviewing" | "upheld" | "dismissed"; code: string | null; appeal_deadline: string | null; decision: string | null; decided_at: string | null;
+  log: { kind: "NOTIFIED" | "REPLY"; body: string; at: string }[] | null;
+};
+export const myCases = () => call<MyCase[]>("app_my_cases").then((r) => r ?? []).catch(() => [] as MyCase[]);

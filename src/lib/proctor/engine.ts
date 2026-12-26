@@ -9,7 +9,8 @@
  * copy/paste/shortcuts inside the page, require fullscreen, and detect and
  * record when the candidate leaves the page. Hard lockdown needs Safe Exam Browser.
  */
-import type { FaceLandmarker as FL } from "@mediapipe/tasks-vision";
+import type { FaceLandmarker as FL, ObjectDetector as OD } from "@mediapipe/tasks-vision";
+import type { WatchRule } from "@/lib/exam/room";
 import { PROCTOR_EVENTS, type ProctorEventType, type SnapshotKind } from "./types";
 
 export type ProctorEvent = { type: ProctorEventType; at: number; detail?: Record<string, unknown> };
@@ -20,6 +21,16 @@ export type FaceReading = { faces: number; lookingAway: boolean; speaking: boole
 export const SNAPSHOT_EVERY_MS = 5 * 60_000;
 
 export type ProctorMode = "theory" | "practical";
+export type ProctorOptions = {
+  /** Limits approved by the exam board; anything missing keeps the value built in below. */
+  rule?: WatchRule;
+  /** False: the candidate did not agree to face analysis, so the camera only takes the periodic photo. */
+  biometric?: boolean;
+  /** Slow connection: smaller photos, no object model. */
+  light?: () => boolean;
+  /** Questions are read aloud with approval, so a voice in the room is expected. */
+  aloud?: () => boolean;
+};
 
 export type ProctorHooks = {
   onEvent: (e: ProctorEvent, snapshot: Blob | null) => void;
@@ -30,10 +41,10 @@ export type ProctorHooks = {
 
 const COOLDOWN_MS: Partial<Record<ProctorEventType, number>> = {
   GAZE_AWAY: 20_000, VOICE_DETECTED: 20_000, AUDIO_ANOMALY: 20_000, NO_FACE: 10_000, MULTI_FACE: 10_000,
-  KEYBOARD_SHORTCUT: 5_000, COPY: 5_000, PASTE: 5_000, DEVTOOLS_OPEN: 60_000, PERIPHERAL_DETECTED: 10_000,
+  KEYBOARD_SHORTCUT: 5_000, COPY: 5_000, PASTE: 5_000, DEVTOOLS_OPEN: 60_000, PERIPHERAL_DETECTED: 10_000, OBJECT_DETECTED: 30_000,
 };
 /** Events important enough to attach a photo as evidence. */
-const WITH_PHOTO = new Set<ProctorEventType>(["NO_FACE", "MULTI_FACE", "TAB_SWITCH", "GAZE_AWAY", "VOICE_DETECTED"]);
+const WITH_PHOTO = new Set<ProctorEventType>(["NO_FACE", "MULTI_FACE", "TAB_SWITCH", "GAZE_AWAY", "VOICE_DETECTED", "OBJECT_DETECTED"]);
 
 let landmarkerPromise: Promise<FL> | null = null;
 export function loadFaceLandmarker(): Promise<FL> {
@@ -53,6 +64,23 @@ export function loadFaceLandmarker(): Promise<FL> {
   return landmarkerPromise;
 }
 
+let detectorPromise: Promise<OD> | null = null;
+/** Finds phones, books and second computers in the picture, on the candidate's own machine. */
+function loadObjectDetector(): Promise<OD> {
+  detectorPromise ??= (async () => {
+    const { ObjectDetector, FilesetResolver } = await import("@mediapipe/tasks-vision");
+    const files = await FilesetResolver.forVisionTasks("/mediapipe/wasm");
+    return ObjectDetector.createFromOptions(files, {
+      baseOptions: { modelAssetPath: "/mediapipe/object_detector.tflite" },
+      runningMode: "IMAGE", scoreThreshold: 0.5, categoryAllowlist: ["cell phone", "book", "laptop"],
+    });
+  })().catch((e) => {
+    detectorPromise = null;
+    throw e;
+  });
+  return detectorPromise;
+}
+
 export async function openMedia(pick: { videoId?: string; audioId?: string } = {}): Promise<MediaStream> {
   return navigator.mediaDevices.getUserMedia({
     video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: "user", ...(pick.videoId ? { deviceId: { exact: pick.videoId } } : {}) },
@@ -70,6 +98,19 @@ export function captureJpeg(video: HTMLVideoElement, width = 480, quality = 0.72
 
 type Landmarks = { x: number; y: number }[];
 type Shapes = { categoryName: string; score: number }[];
+
+export type LiveStep = "blink" | "left" | "right";
+/** One step of the "real person" check: a printed photo cannot blink or turn its head when asked. */
+export function liveStepDone(step: LiveStep, lm: Landmarks, shapes: Shapes | undefined): boolean {
+  if (step === "blink") {
+    const s = (n: string) => shapes?.find((c) => c.categoryName === n)?.score ?? 0;
+    return (s("eyeBlinkLeft") + s("eyeBlinkRight")) / 2 > 0.5;
+  }
+  const L = lm[33], R = lm[263], nose = lm[1];
+  if (!L || !R || !nose) return false;
+  const yaw = (nose.x - L.x) / (R.x - L.x || 1e-6);
+  return step === "left" ? yaw > 0.66 : yaw < 0.34;
+}
 
 /** True when the head is turned or the eyes look well off the screen. */
 export function isLookingAway(lm: Landmarks, shapes: Shapes | undefined): boolean {
@@ -98,13 +139,19 @@ export class Proctor {
   private voiceMs = 0;
   private stopped = false;
 
-  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory") {}
+  constructor(private video: HTMLVideoElement, private stream: MediaStream, private hooks: ProctorHooks, private mode: ProctorMode = "theory", private opt: ProctorOptions = {}) {}
+
+  private photo() {
+    return this.opt.light?.() ? captureJpeg(this.video, 320, 0.5) : captureJpeg(this.video);
+  }
 
   async start() {
     this.watchBrowser();
     this.watchTracks();
     this.watchAudio();
     this.scheduleSnapshot();
+    if (this.opt.biometric === false) return;
+    this.watchObjects();
     try {
       const fl = await loadFaceLandmarker();
       if (!this.stopped) this.watchFace(fl);
@@ -123,8 +170,9 @@ export class Proctor {
     const cd = COOLDOWN_MS[type] ?? 3_000;
     if (now - (this.last.get(type) ?? 0) < cd) return;
     this.last.set(type, now);
-    const photo = WITH_PHOTO.has(type) ? await captureJpeg(this.video).catch(() => null) : null;
-    const relaxed = this.mode === "practical" && ["TAB_SWITCH", "COPY", "PASTE", "KEYBOARD_SHORTCUT", "FULLSCREEN_EXIT"].includes(type);
+    const photo = WITH_PHOTO.has(type) ? await this.photo().catch(() => null) : null;
+    const relaxed = (this.mode === "practical" && ["TAB_SWITCH", "COPY", "PASTE", "KEYBOARD_SHORTCUT", "FULLSCREEN_EXIT"].includes(type))
+      || (type === "VOICE_DETECTED" && !!this.opt.aloud?.());
     this.hooks.onEvent({ type, at: now, detail: { ...detail, mode: this.mode, severity: relaxed ? "info" : PROCTOR_EVENTS[type] } }, relaxed ? null : photo);
   }
 
@@ -136,7 +184,29 @@ export class Proctor {
     this.stopFns.push(() => target.removeEventListener(ev, h, opts));
   }
 
+  private watchObjects() {
+    let seen = "", busy = false;
+    const timer = setInterval(async () => {
+      if (busy || this.stopped || this.opt.light?.() || this.video.readyState < 2) return;
+      busy = true;
+      try {
+        const found = (await loadObjectDetector()).detect(this.video).detections.map((d) => d.categories[0]).filter(Boolean).sort((a, b) => b.score - a.score)[0];
+        // Two looks in a row must agree: a single frame is often wrong.
+        if (found && found.categoryName === seen && !this.stopped) this.emit("OBJECT_DETECTED", { object: found.categoryName, score: Math.round(found.score * 100) });
+        seen = found?.categoryName ?? "";
+      } catch { /* the model could not load; every other check goes on */ }
+      busy = false;
+    }, 4000);
+    this.stopFns.push(() => clearInterval(timer));
+  }
+
   private watchBrowser() {
+    let lost = 0;
+    this.on(window, "offline", () => { lost ||= Date.now(); });
+    this.on(window, "online", () => {
+      if (lost) this.emit("NETWORK_DROP", { seconds: Math.round((Date.now() - lost) / 1000) });
+      lost = 0;
+    });
     this.on(document, "visibilitychange", () => {
       if (document.visibilityState === "hidden") this.emit("TAB_SWITCH", { reason: "hidden" });
     });
@@ -214,9 +284,9 @@ export class Proctor {
       this.noFaceSince = faces === 0 ? this.noFaceSince || now : 0;
       this.multiSince = faces > 1 ? this.multiSince || now : 0;
       this.awaySince = away ? this.awaySince || now : 0;
-      if (this.noFaceSince && now - this.noFaceSince > 4000) this.emit("NO_FACE");
-      if (this.multiSince && now - this.multiSince > 1500) this.emit("MULTI_FACE", { faces });
-      if (this.awaySince && now - this.awaySince > 3000) this.emit("GAZE_AWAY");
+      if (this.noFaceSince && now - this.noFaceSince > (this.opt.rule?.no_face_s ?? 4) * 1000) this.emit("NO_FACE");
+      if (this.multiSince && now - this.multiSince > (this.opt.rule?.multi_face_s ?? 1.5) * 1000) this.emit("MULTI_FACE", { faces });
+      if (this.awaySince && now - this.awaySince > (this.opt.rule?.gaze_s ?? 3) * 1000) this.emit("GAZE_AWAY");
       this.hooks.onReading?.({ faces, lookingAway: away, speaking: this.voiceMs > 800 });
     };
     raf = requestAnimationFrame(tick);
@@ -249,7 +319,7 @@ export class Proctor {
       const speaking = db > floor + 18 && ratio > 0.55 && !tonal;
       if (!speaking) floor = floor * 0.98 + db * 0.02;
       this.voiceMs = speaking ? this.voiceMs + 200 : Math.max(0, this.voiceMs - 100);
-      if (this.voiceMs > 2500) {
+      if (this.voiceMs > (this.opt.rule?.voice_s ?? 2.5) * 1000) {
         this.emit("VOICE_DETECTED", { level_db: Math.round(db - floor) });
         this.voiceMs = 0;
       }
@@ -262,11 +332,11 @@ export class Proctor {
     const next = () => {
       t = setTimeout(async () => {
         if (this.stopped) return;
-        const jpeg = await captureJpeg(this.video).catch(() => null);
+        const jpeg = await this.photo().catch(() => null);
         if (jpeg) this.hooks.onSnapshot("periodic", jpeg, -1);
         else this.emit("SNAPSHOT_FAILED");
         next();
-      }, SNAPSHOT_EVERY_MS - 30_000 + Math.random() * 60_000); // every ~5 min (±30 s) for the face match against the registration photo
+      }, Math.max(1, this.opt.rule?.snapshot_min ?? SNAPSHOT_EVERY_MS / 60_000) * 60_000 - 30_000 + Math.random() * 60_000); // every ~5 min (±30 s) for the face match against the registration photo
     };
     next();
     this.stopFns.push(() => clearTimeout(t));

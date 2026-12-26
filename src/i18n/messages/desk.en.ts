@@ -1,8 +1,10 @@
+import { watchErrorsEn } from "./exam-watch.en";
 const deskEn = {
   desk: {
     noCamera: "The camera did not open. Allow the browser to use the camera and close other apps that use it, then try again.",
     save: "Save", saving: "Saving…", saved: "Saved.", close: "Close", cancel: "Cancel", search: "Search", reason: "Reason", working: "Working…", more: "Show more", all: "All", prevPage: "Previous page", nextPage: "Next page", pageOf: "Page {n}/{m}", noRight: "You can view this page but not change it.",
     e: {
+      ...watchErrorsEn,
       SLOT_CLOSED_OUT: "This session is closed and reconciled, so it cannot be edited. The product owner or the board can reopen it.", FORM_NOT_OFFICIAL: "This form is not ready for official exams.", BAD_DUTY: "Choose a duty.", NOT_STAFF: "This person has no exam staff role.", STAFF_BUSY: "This person is assigned to another venue at the same time.",
       EXAM_STARTED: "Someone has already started, so seats cannot all be reassigned. Change single seats instead.", SEAT_NOT_FOUND: "This room has no such seat number.", SEAT_BROKEN: "This computer is marked as out of order.", SEAT_TAKEN: "This seat is taken.", EXAM_NOT_STARTED: "The exam has not started, so nobody can be marked absent yet.", STILL_ADMITTING: "Late entry is still open.",
       SLOT_NOT_ENDED: "The session has not ended.", EXAMS_RUNNING: "Some exams are still running. Wait until they are submitted or time is up.", ATTENDANCE_MISSING: "Some people are not marked present or absent.", CLOSE_NOTE_REQUIRED: "Someone checked in but never started. Write the reason, then close the session.", BAD_RULE: "The rule is not valid: numbers from 0 to 100,000 only.",

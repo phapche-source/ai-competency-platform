@@ -56,6 +56,9 @@ export type PracticalSchedule = {
   booking?: { id: string; date: string; start: string; end: string; center: string; address: string; room: string | null; seat_no: number | null; identity: string; can_change: boolean } | null;
   slots: { id: string; date: string; start: string; end: string; center: string; address: string; remaining: number }[];
 };
+export type Milestone = { seq: number; no: number; title_vi: string | null; title_en: string | null; due_at: string; note: string | null; submitted_at: string | null; late: boolean | null };
+export const milestones = (sessionId: string) => call<Milestone[]>("app_milestones", { p_session: sessionId });
+export const saveMilestone = (sessionId: string, seq: number, no: number, note: string) => call<null>("app_milestone_save", { p_session: sessionId, p_seq: seq, p_no: no, p_note: note });
 export const practicalSchedule = () => call<PracticalSchedule>("app_practical_schedule");
 export const practicalOptions = () => call<PracticalOptions>("app_practical_options");
 export const startPractical = (level: string, taskId: string) =>

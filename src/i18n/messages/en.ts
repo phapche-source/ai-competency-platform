@@ -7,6 +7,8 @@ import opsEn from "./ops.en";
 import deskEn from "./desk.en";
 import roomEn from "./room.en";
 import examOpsEn from "./exam-ops.en";
+import liveEn from "./live.en";
+import watchEn from "./exam-watch.en";
 import acadEn from "./acad.en";
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
@@ -20,6 +22,8 @@ const en: Shape<typeof vi> = {
   ...deskEn,
   ...roomEn,
   ...examOpsEn,
+  ...liveEn,
+  ...watchEn,
   ...acadEn,
   meta: { title: "AIVAC · AI Competency Framework and Certification", description: "AI competency assessment and certification on the V-THRIVE 1.2 framework (USAII) — AIVAC Vietnam" },
   nav: { framework: "Framework", theory: "Theory exam", results: "My results", admin: "Admin", login: "Sign in", logout: "Sign out", language: "Language", menu: "Open menu" },
@@ -74,7 +78,9 @@ const en: Shape<typeof vi> = {
     errors: {
       NOT_AUTHENTICATED: "Please sign in again.", UNKNOWN_POPULATION: "Invalid population.", NO_THEORY_BLUEPRINT: "This population has no theory blueprint yet.",
       NO_APPROVED_FORM: "No sealed exam form is available for this population yet. The exam board is preparing it.", NOT_FOUND: "Exam not found.", SESSION_CLOSED: "This exam has ended.",
-      TIME_UP: "Time is up.", ITEM_NOT_IN_SESSION: "This question is not part of your exam.", BAD_ANSWER_FORMAT: "Invalid answer format.", UNKNOWN_OPTION: "Invalid option.",
+      TIME_UP: "Time is up.", ITEM_NOT_IN_SESSION: "This question is not part of your exam.", SESSION_PAUSED: "The exam is paused, so nothing more can be saved now. Your work is kept on this computer.", TOO_MANY_CALLS: "You have just sent one. Please wait a moment.", PROFILE_REQUIRED: "Add your name and date of birth to your profile first.", MILESTONE_LOCKED: "This milestone was handed in and its time is over, so it cannot be changed.", NOTE_REQUIRED: "Please write at least 10 characters.", FILE_QUARANTINED: "This file is being held for staff to check.",
+      SUPPORT_REQUIRED: "Choose at least one kind of support.", SUPPORT_PENDING: "You already have a request waiting. Withdraw it if you want to send another one.", REASON_REQUIRED: "Please write a reason of at least 10 characters.", CONSENT_REQUIRED: "You need to agree to the use of the information in this request.", CASE_CLOSED: "This review has already been decided.",
+      BAD_ANSWER_FORMAT: "Invalid answer format.", UNKNOWN_OPTION: "Invalid option.",
 NO_BOOKING: "You have no official exam booking for this group.", PAYMENT_REQUIRED: "Your payment has not been confirmed. Complete the payment or ask at the check-in desk.",
       NOT_EXAM_DAY: "Today is not the exam date on your ticket.", CONSENT_WITHDRAWN: "You withdrew your consent for the camera or ID documents, so the exam cannot open. Turn it back on in your profile if you want to take the exam.", TOO_LATE: "The time allowed for late entry has passed. Please see the venue lead.", TOO_EARLY: "Check-in for your session has not opened yet.", SLOT_ENDED: "Your exam session has ended. Please contact the venue staff.",
       CHECKIN_REQUIRED: "Check in with staff at the desk before you start.", PRIVACY_CONSENT_REQUIRED: "Your booking has no consent to process personal data. Please tell the desk staff.",
@@ -166,7 +172,7 @@ NO_BOOKING: "You have no official exam booking for this group.", PAYMENT_REQUIRE
       MULTI_FACE: "More than one person detected.", FACE_MISMATCH: "Face does not match the registration photo.", GAZE_AWAY: "You are looking away from the screen.",
       VOICE_DETECTED: "Speech detected.", AUDIO_ANOMALY: "Unusual audio.", KEYBOARD_SHORTCUT: "Keyboard shortcuts are blocked during the exam.",
       PERIPHERAL_DETECTED: "A device was connected or removed.", CAMERA_OFF: "Camera turned off. Turn it back on now.", MIC_OFF: "Microphone turned off. Turn it back on now.",
-      SNAPSHOT_FAILED: "Could not take a proctoring photo.", IDLE_TIMEOUT: "No activity for a long time.",
+      SNAPSHOT_FAILED: "Could not take a proctoring photo.", IDLE_TIMEOUT: "No activity for a long time.", NETWORK_DROP: "The network was interrupted.", OBJECT_DETECTED: "There is an object in view that is not allowed.", LIVENESS_FAILED: "Real person check was not confirmed at entry.",
     },
   },
   profile: {

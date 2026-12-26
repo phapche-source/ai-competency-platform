@@ -4,10 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "@/i18n/client";
 import type { PracticalSession, TaskContent, TaskSlot, TaskWork } from "@/lib/exam/practical";
 import type { ExamAnswer } from "@/lib/exam/theory";
-import { postJson, readStored } from "@/lib/exam/outbox";
+import { sandboxAllowed } from "@/lib/exam/room";
+import { postJson, readStored, storedAt } from "@/lib/exam/outbox";
 import { useOutbox } from "@/lib/exam/use-outbox";
 import { useExamClock } from "@/components/exam-clock";
 import { ConnectionNotice, SaveStatus } from "@/components/save-status";
+import { OfflinePack, ReadAloud, useRoom } from "@/components/exam-room";
+import { Milestones } from "./milestones";
 import { AiSandbox } from "./ai-sandbox";
 import { requestDefenseAction } from "../actions";
 
@@ -83,9 +86,13 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   const closedRef = useRef(closed);
   useEffect(() => { closedRef.current = closed; }, [closed]);
 
-  const deadline = new Date(session.deadline).getTime();
+  const room = useRoom();
+  const deadline = new Date(room?.state?.deadline ?? session.deadline).getTime();
+  const paused = !!room?.state?.paused_at;
+  const refresh = room?.refresh;
+  const dueNow = room?.state?.due;
   const [now, setNow] = useState(() => clock.now());
-  const due = useMemo(() => Object.fromEntries(slots.map((s) => [s.seq, new Date(s.due_at).getTime()])), [slots]);
+  const due = useMemo(() => Object.fromEntries(slots.map((s) => [s.seq, new Date(dueNow?.[s.seq] ?? s.due_at).getTime()])), [slots, dueNow]);
   const isOpen = useCallback((seq: number) => !closedRef.current[seq] && (due[seq] ?? deadline) > clock.now(), [due, deadline, clock]);
   // Part 1 shares the window of the 2-hour tasks; only the L4/L5 project runs longer.
   const part1Due = Math.min(deadline, ...slots.filter((s) => !isProject(s)).map((s) => due[s.seq]));
@@ -103,6 +110,11 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
     busy.current = true;
     setSubmitting(true); setErr(null);
     for (let n = 0; alive.current && (auto || n < 3); n++) {
+      if (auto) {
+        // Time may have been added, or the exam paused, since the last answer from the server.
+        const s = await refresh?.();
+        if (s?.status === "in_progress" && s.deadline && (s.paused_at || new Date(s.deadline).getTime() > clock.now() + 1500)) { setErr(null); break; }
+      }
       if (n) await new Promise((r) => setTimeout(r, Math.min(10_000, 1000 * 2 ** Math.min(n, 4)) * (0.7 + Math.random() * 0.6)));
       const open = deadline > clock.now();
       const sent = (await Promise.all([part1.drain(open ? 12_000 : 3_000), tasks.drain(open ? 12_000 : 3_000)])).every(Boolean);
@@ -118,7 +130,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
     }
     busy.current = false;
     if (alive.current) setSubmitting(false);
-  }, [id, deadline, clock, part1, tasks, t]);
+  }, [id, deadline, clock, part1, tasks, refresh, t]);
 
   const closeTask = useCallback(async (seq: number, auto = false) => {
     if (!auto && !(await tasks.drain(12_000))) { setErr(t("room.submitWaiting", { n: tasks.size })); return; }
@@ -130,6 +142,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
   const declRef = useRef(declaration);
   useEffect(() => { declRef.current = declaration; }, [declaration]);
   useEffect(() => {
+    if (paused) return; // the clock stands still on screen and on the server
     const autoClosed = new Set<number>();
     const flushed = new Set<number>();
     const timer = setInterval(() => {
@@ -137,20 +150,43 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
       setNow(n);
       // A task whose window has ended is closed so its raters can start; the session itself closes at the overall deadline.
       for (const s of slots) if (!closedRef.current[s.seq] && !autoClosed.has(s.seq) && due[s.seq] <= n && due[s.seq] < deadline) {
-        autoClosed.add(s.seq); void closeTask(s.seq, true);
+        autoClosed.add(s.seq);
+        void (async () => {
+          const r = await refresh?.(); // unless time was added a moment ago
+          if (!r?.paused_at && new Date(r?.due?.[s.seq] ?? 0).getTime() <= clock.now() + 1500) void closeTask(s.seq, true);
+        })();
       }
       // Last save just before each window ends, because nothing can be saved after it.
       for (const s of slots) if (!flushed.has(s.seq) && due[s.seq] - n < 5000) { flushed.add(s.seq); void saveAll(); }
-      if (n >= deadline) { clearInterval(timer); void doSubmit(declRef.current, true); }
+      if (n >= deadline && !busy.current) void doSubmit(declRef.current, true);
     }, 1000);
     return () => clearInterval(timer);
-  }, [deadline, due, slots, clock, saveAll, doSubmit, closeTask]);
+  }, [deadline, due, slots, clock, saveAll, doSubmit, closeTask, paused, refresh]);
+
+  // When each part was last changed, for the file the candidate can hand over if the network never returns.
+  const given = useRef(new Map<string, number>());
+  const setWorkFile = room?.setWork;
+  useEffect(() => {
+    for (const k of Object.keys(unsent.answers)) if (!given.current.has(k)) given.current.set(k, storedAt(id));
+    for (const v of Object.values(unsent.tasks)) if (v.seq && !given.current.has(`task-${v.seq}`)) given.current.set(`task-${v.seq}`, storedAt(`${id}:tasks`));
+    setWorkFile?.(() => {
+      const at = (k: string) => new Date(given.current.get(k) ?? 0).toISOString();
+      return {
+        items: session.mcq.filter((i) => given.current.has(i.item_id)).map((i) => ({
+          id: i.item_id, flagged: false, at: at(i.item_id),
+          answer: mcq[i.item_id]?.length ? { selected: mcq[i.item_id] } : texts[i.item_id]?.trim() ? { text: texts[i.item_id] } : null,
+        })),
+        tasks: slots.filter((s) => given.current.has(`task-${s.seq}`)).map((s) => ({ seq: s.seq, text: latest.current[s.seq].text, ai_log: latest.current[s.seq].ai_log, at: at(`task-${s.seq}`) })),
+      };
+    });
+  }, [setWorkFile, id, unsent, session.mcq, mcq, texts, slots]);
 
   const update = (seq: number, patch: Partial<TaskWork>, delay = TYPING_MS) => {
     if (!isOpen(seq)) return;
     // Written now, not on the next render: two changes in a row must both be kept.
     latest.current = { ...latest.current, [seq]: { ...latest.current[seq], ...patch } };
     setWork(latest.current);
+    given.current.set(`task-${seq}`, clock.now());
     tasks.put(`task-${seq}`, { seq, ...latest.current[seq] }, delay);
   };
 
@@ -182,12 +218,14 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
     const cur = mcq[itemId] ?? [];
     const next = multi ? (cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort()) : [key]; // tapping the same choice again must not clear it
     setMcq((m) => ({ ...m, [itemId]: next }));
+    given.current.set(itemId, clock.now());
     part1.put(itemId, { answer: next.length ? { selected: next } : null, flagged: false });
   };
 
   const typeText = (itemId: string, value: string) => {
     if (!part1Open) return;
     setTexts((x) => ({ ...x, [itemId]: value }));
+    given.current.set(itemId, clock.now());
     part1.put(itemId, { answer: value.trim() ? { text: value } : null, flagged: false }, TYPING_MS);
   };
 
@@ -229,6 +267,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
         {err && !asking && <p role="alert" className="w-full rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
       </div>
       <ConnectionNotice state={save} />
+      <OfflinePack show={save.status === "offline"} />
 
       {asking && (
         <SubmitDialog onClose={() => { if (!submitting) setAsking(false); }}>
@@ -270,6 +309,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
             return (
               <div key={it.item_id} className="space-y-2 border-t border-slate-100 pt-3 first:border-0 first:pt-0">
                 {comp && <span className="badge text-xs">{comp}</span>}
+                <ReadAloud lang={lang} text={[pick(it.stem, lang), exhibit, ...(it.options ?? []).map((o) => `${o.key}. ${pick(o.text, lang)}`)].filter(Boolean).join("\n")} />
                 <p className="whitespace-pre-line text-sm font-medium">{n + 1}. {pick(it.stem, lang)}</p>
                 {exhibit && <pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3 text-xs">{exhibit}</pre>}
                 {multi && <p className="text-xs text-slate-500">{t("prac.multiHint")}</p>}
@@ -329,13 +369,14 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
       <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-4">
           {(slot.task ?? session.task) && <TaskBrief task={(slot.task ?? session.task)!} lang={lang} />}
+          {isProject(slot) && <Milestones sessionId={session.session_id} seq={slot.seq} />}
           {isProject(slot) && <DefensePanel sessionId={session.session_id} slot={slot} onError={setErr} />}
         </div>
 
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-600">
             {slot.marks ? <span className="badge">{t("prac.marks", { n: slot.marks })}</span> : null}
-            <span>{t("prac.dueAt", { time: new Date(slot.due_at).toLocaleString(dl) })}</span>
+            <span>{t("prac.dueAt", { time: new Date(due[slot.seq]).toLocaleString(dl) })}</span>
             {slotOpen && <span className="font-mono">({fmt(due[slot.seq] - now)})</span>}
           </div>
           {!slotOpen && (
@@ -365,7 +406,7 @@ export function PracticalRunner({ session, slots }: { session: PracticalSession;
             )}
             <p className="text-xs text-slate-500">{t(isProject(slot) ? "prac.fileHintProject" : "prac.fileHint")}</p>
           </div>
-          {anyOpen && (
+          {anyOpen && sandboxAllowed(room?.state?.rules.ai_tools) && (
             <AiSandbox sessionId={session.session_id} onExchange={(q, a) => {
               const target = slotOpen ? slot.seq : slots.find((s) => isOpen(s.seq))?.seq;
               if (target == null) return;

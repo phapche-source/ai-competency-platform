@@ -25,6 +25,11 @@ export function readStored<V>(name: string): Record<string, V> {
   }
 }
 
+/** When the unsent work of this exam was last written on this computer. */
+export function storedAt(name: string): number {
+  try { return (JSON.parse(localStorage.getItem(STORE + name) ?? "null") as { at?: number } | null)?.at ?? Date.now(); } catch { return Date.now(); }
+}
+
 /** Forget work left behind by old exams on a shared computer. */
 function sweepOld() {
   try {

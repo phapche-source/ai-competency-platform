@@ -1,9 +1,11 @@
+import { watchErrorsVi } from "./exam-watch.vi";
 /** Lịch ca thi, hồ sơ đăng ký, chấm nháp, trả bài, chứng chỉ, nhiệm vụ thực hành, xem trước đề, nhật ký. */
 const deskVi = {
   desk: {
     noCamera: "Không mở được camera. Hãy cho phép trình duyệt dùng camera và đóng ứng dụng khác đang dùng camera, rồi thử lại.",
     save: "Lưu", saving: "Đang lưu…", saved: "Đã lưu.", close: "Đóng", cancel: "Thôi", search: "Tìm", reason: "Lý do", working: "Đang xử lý…", more: "Xem thêm", all: "Tất cả", prevPage: "Trang trước", nextPage: "Trang sau", pageOf: "Trang {n}/{m}", noRight: "Bạn chỉ xem, không sửa được ở trang này.",
     e: {
+      ...watchErrorsVi,
       SLOT_CLOSED_OUT: "Ca thi đã đóng và đối soát nên không sửa được. Chủ sản phẩm hoặc Hội đồng có thể mở lại.", FORM_NOT_OFFICIAL: "Đề này chưa đủ điều kiện thi chính thức.", BAD_DUTY: "Hãy chọn nhiệm vụ.", NOT_STAFF: "Người này chưa có vai trò cán bộ thi.", STAFF_BUSY: "Người này đã được phân công ở điểm thi khác cùng giờ.",
       EXAM_STARTED: "Đã có thí sinh bắt đầu làm bài nên không xếp lại toàn bộ được. Hãy đổi từng ghế.", SEAT_NOT_FOUND: "Phòng này không có số ghế đó.", SEAT_BROKEN: "Máy này đang được ghi là hỏng.", SEAT_TAKEN: "Ghế này đã có người.", EXAM_NOT_STARTED: "Chưa đến giờ thi nên chưa ghi vắng được.", STILL_ADMITTING: "Vẫn còn trong giờ cho vào muộn.",
       SLOT_NOT_ENDED: "Ca thi chưa kết thúc.", EXAMS_RUNNING: "Còn bài thi đang làm. Hãy đợi thí sinh nộp bài hoặc hết giờ.", ATTENDANCE_MISSING: "Còn người chưa ghi có mặt hay vắng.", CLOSE_NOTE_REQUIRED: "Có người đã check-in nhưng không làm bài. Hãy ghi rõ lý do rồi đóng ca.", BAD_RULE: "Quy định chưa đúng: chỉ nhận số từ 0 đến 100.000.",
