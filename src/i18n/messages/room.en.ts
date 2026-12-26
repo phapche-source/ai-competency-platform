@@ -6,6 +6,8 @@ const roomEn = {
     trialTitle: "Practice exam", trialLead: "Get to know the exam on a pilot paper. Practice results are not used for certificates.",
     trialNone: "No practice round is open at the moment.", register: "Register for the official exam", round: "Practice round", accessCode: "Round access code", accessCodeHint: "Your organiser gives you this code.", closes: "closes {time}",
     guardianTitle: "Parent or guardian", guardianLead: "You are under 18. A parent or guardian must fill this in and agree before you start, because the exam uses the camera and stores photos.",
+    pbTitle: "Practical exam date", pbLead: "Your theory score opens the practical exam. Choose a date and venue. The fee already covers the practical part.", pbYours: "Your practical exam is booked", pbPick: "Choose a practical session", pbBook: "Book", pbMove: "Move to another session", pbCancel: "Cancel this booking", pbCancelAsk: "Cancel this practical booking?",
+    pbNone: "No session has free seats right now. Please check again later.", pbSeat: "Seat {n}", pbLeft: "{n} seats left", pbSaved: "Practical date saved.", pbSameDay: "If the venue is still open, you can also take the practical exam on the same day as the theory exam.",
     startTrial: "Start the practice exam", officialMode: "Official exam",
   },
   xo: {

@@ -18,6 +18,8 @@ export const ROLE_LABEL: Record<string, string> = {
   EXAM_OPS: "Vận hành thi",
   CHIEF_RATER: "Trưởng ban chấm",
   RATER: "Giám khảo",
+  PROCTOR: "Giám thị",
+  LAB_INSTRUCTOR: "Giảng viên phòng lab",
   MODERATOR: "Giám khảo phân xử",
   FINANCE: "Kế toán",
   PARTNER: "Đối tác",
@@ -31,7 +33,7 @@ export const ROLE_GROUPS: { title: string; codes: string[] }[] = [
   { title: "admin", codes: ["PRODUCT_OWNER", "TECH_LEAD", "DPO", "EXECUTIVE"] },
   { title: "academic", codes: ["FRAMEWORK_OWNER", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD", "ITEM_AUTHOR", "ITEM_REVIEWER"] },
   { title: "review", codes: ["SME_REVIEWER", "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "LOCALIZATION_REVIEWER", "SECURITY_REVIEWER"] },
-  { title: "exam", codes: ["EXAM_BOARD", "EXAM_OPS", "CHIEF_RATER", "RATER", "MODERATOR"] },
+  { title: "exam", codes: ["EXAM_BOARD", "EXAM_OPS", "CHIEF_RATER", "RATER", "MODERATOR", "PROCTOR", "LAB_INSTRUCTOR"] },
   { title: "other", codes: ["FINANCE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF", "CANDIDATE"] },
 ];
 

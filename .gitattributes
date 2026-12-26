@@ -1,0 +1,4 @@
+# Registration lists: several areas add lines at the same place, so keep the lines from both sides.
+src/i18n/messages/en.ts merge=union
+src/i18n/messages/vi.ts merge=union
+src/i18n/ui-bundle.ts merge=union

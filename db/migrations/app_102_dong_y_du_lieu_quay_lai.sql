@@ -66,6 +66,6 @@ drop function if exists public._app_consent_ok(uuid,text);
 drop function if exists public._app_dsr_new(uuid,text,text,text);
 drop function if exists public._app_add_workdays(timestamptz,int);
 drop function if exists public._app_policy_version();
-drop function if exists public._app_need(text[]);
+drop function if exists public._sec_need(text[]);
 drop table if exists public.data_subject_requests;
 delete from public.app_settings where key = 'privacy_policy';

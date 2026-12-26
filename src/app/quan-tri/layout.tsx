@@ -1,4 +1,4 @@
-import { BANK_EDITORS, CENTER_ROLES, CHECKIN_ROLES, hasAnyRole, isDenied, requireRole, STAFF_ROLES, TRACK_ROLES } from "@/lib/auth";
+import { BANK_EDITORS, CENTER_ROLES, CHECKIN_ROLES, hasAnyRole, isDenied, requireRole, STAFF_ROLES, TRACK_ROLES, VENUE_ROLES } from "@/lib/auth";
 import type { MessageKey } from "@/i18n/config";
 import { Messages } from "@/i18n/sections";
 import { PageErrorBoundary } from "@/components/page-error";
@@ -17,6 +17,7 @@ import { SUMMARY_ROLES } from "./tong-hop/shared";
 /** Who sees which section. Each page checks the same roles again, so this list only keeps the menu short. */
 const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri", label: "admin.overview", roles: STAFF_ROLES },
+  { href: "/quan-tri/khung", label: "acad.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/ngan-hang", label: "admin.bank", roles: [...STAFF_ROLES, ...TRACK_ROLES] },
   { href: "/quan-tri/ngan-hang/nhap", label: "admin.import", roles: BANK_EDITORS },
   { href: "/quan-tri/ai-ra-de", label: "admin.ai", roles: BANK_EDITORS },
@@ -24,6 +25,8 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/de-thi", label: "admin.forms", roles: STAFF_ROLES },
   { href: "/quan-tri/nhiem-vu", label: "tk.nav", roles: TASK_VIEW },
   { href: "/quan-tri/ca-thi", label: "sch.nav", roles: SCHEDULE_ROLES },
+  { href: "/quan-tri/dieu-hanh", label: "eo.nav", roles: [...CHECKIN_ROLES, ...VENUE_ROLES] },
+  { href: "/quan-tri/quy-dinh-thi", label: "eo.ruNav", roles: CHECKIN_ROLES },
   { href: "/quan-tri/dot-thi-thu", label: "xo.trNav", roles: CHECKIN_ROLES.filter((r) => r !== "EXAM_BOARD") },
   { href: "/quan-tri/dang-ky", label: "reg.nav", roles: REG_VIEW },
   { href: "/quan-tri/thanh-toan", label: "fin.nav", roles: ["FINANCE", "PRODUCT_OWNER"] },
@@ -50,7 +53,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
 setSections(SECTIONS);
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireRole([...STAFF_ROLES, ...TRACK_ROLES, ...CENTER_ROLES]);
+  const user = await requireRole([...STAFF_ROLES, ...TRACK_ROLES, ...CENTER_ROLES, ...VENUE_ROLES]);
   const { t } = await getT();
   const items = SECTIONS.filter((s) => hasAnyRole(user, s.roles.filter((r) => !isDenied(user.denied, s.href.split("#")[0], r)))).map((s) => ({ href: s.href, label: t(s.label) }));
   return (

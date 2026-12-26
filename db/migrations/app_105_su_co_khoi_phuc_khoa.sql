@@ -77,7 +77,7 @@ end $$;
 create or replace function public.app_incidents(p_id uuid default null) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return jsonb_build_object(
     'rows', (select coalesce(jsonb_agg(to_jsonb(x) order by x.closed_at nulls first, x.detected_at desc), '[]') from (
       select i.*, u.email as reporter,
@@ -93,7 +93,7 @@ create or replace function public.app_incident_step(p_id uuid, p_step text, p_te
 language plpgsql security definer set search_path to 'public' as $$
 declare i public.security_incidents%rowtype;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   select * into i from public.security_incidents where id = p_id for update;
   if i.id is null or i.status = 'CLOSED' then raise exception 'INCIDENT_CLOSED' using errcode = '22023'; end if;
   if coalesce(length(btrim(p_text)), 0) < 5 then raise exception 'REASON_REQUIRED' using errcode = '22023'; end if;
@@ -152,7 +152,7 @@ end $$;
 create or replace function public.app_recovery_overview() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return jsonb_build_object('now', public._app_fingerprint(),
     'tests', (select coalesce(jsonb_agg(to_jsonb(x) order by x.created_at desc), '[]') from (select t.id, t.test_code, t.backup_ref, t.backup_taken_at, t.restore_started_at, t.restore_completed_at, t.restore_duration_seconds, t.result, t.checks, t.notes, t.created_at, t.performed_by, a.email as by, b.email as verifier
       from public.ops_recovery_tests t left join public.users a on a.id = t.performed_by left join public.users b on b.id = t.verified_by) x),
@@ -165,7 +165,7 @@ create or replace function public.app_recovery_record(p_backup_ref text, p_backu
 language plpgsql security definer set search_path to 'public' as $$
 declare k text; v_checks jsonb := '[]'; v_bad int := 0; v_id uuid; v_code text; v_res text;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   if p_started is null or p_done is null or p_done <= p_started or p_done > now() + interval '5 minutes' then raise exception 'BAD_DATE' using errcode = '22023'; end if;
   if jsonb_typeof(p_source) is distinct from 'object' or jsonb_typeof(p_restored) is distinct from 'object' or not (p_source ? 'items_hash') or not (p_restored ? 'items_hash') then raise exception 'BAD_FINGERPRINT' using errcode = '22023'; end if;
   foreach k in array array['users','profiles','bookings','items','items_hash','forms_sealed','forms_hash','sessions','responses','decisions','decisions_hash','credentials','audit_events','last_seal'] loop
@@ -186,7 +186,7 @@ end $$;
 create or replace function public.app_recovery_verify(p_id uuid) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   update public.ops_recovery_tests set verified_by = auth.uid() where id = p_id and verified_by is null and performed_by <> auth.uid();
   if not found then raise exception 'NEEDS_ANOTHER_PERSON' using errcode = '22023'; end if;
   perform public.vthrive_write_audit('RECOVERY_DRILL_VERIFIED', 'ops_recovery_test', p_id, null, auth.uid());
@@ -196,7 +196,7 @@ end $$;
 create or replace function public.app_file_manifest(p_after uuid default null, p_limit int default 1000) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   return coalesce((select jsonb_agg(to_jsonb(x)) from (select id, bucket_id as bucket, name, (metadata->>'size')::bigint as size, metadata->>'eTag' as etag, updated_at from storage.objects where p_after is null or id > p_after order by id limit least(greatest(p_limit, 1), 1000)) x), '[]');
 end $$;
 drop policy if exists backup_owner_read on storage.objects;
@@ -206,7 +206,7 @@ create or replace function public.app_file_backup_record(p_files int, p_bytes bi
 language plpgsql security definer set search_path to 'public' as $$
 declare v uuid;
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   insert into public.file_backups (by_user, files, bytes, manifest_hash, stored_at, detail) values (auth.uid(), p_files, p_bytes, left(p_hash, 100), left(p_stored_at, 300), coalesce(p_detail, '{}')) returning id into v;
   perform public.vthrive_write_audit('FILE_BACKUP_RECORDED', 'file_backup', v, p_files || ' file', auth.uid());
   return v;
@@ -216,7 +216,7 @@ end $$;
 create or replace function public.app_secrets() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','SECURITY_REVIEWER']);
   return (select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'location', s.location, 'purpose', s.purpose, 'rotate_days', s.rotate_days, 'how_to', s.how_to, 'last', s.last_rotated_at, 'in_use', s.in_use,
       'due', s.last_rotated_at + make_interval(days => s.rotate_days), 'late', s.in_use and coalesce(s.last_rotated_at + make_interval(days => s.rotate_days) < now(), true),
       'history', (select coalesce(jsonb_agg(jsonb_build_object('at', r.at, 'by', u.email, 'reason', r.reason) order by r.at desc), '[]') from public.secret_rotations r left join public.users u on u.id = r.by_user where r.secret_id = s.id)) order by s.in_use desc, s.name), '[]') from public.secret_register s);
@@ -225,7 +225,7 @@ end $$;
 create or replace function public.app_secret_save(p_id uuid, p_name text, p_location text, p_purpose text, p_days int, p_how text, p_in_use boolean) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   if coalesce(length(btrim(p_name)), 0) < 3 or coalesce(length(btrim(p_location)), 0) < 3 then raise exception 'NAME_REQUIRED' using errcode = '22023'; end if;
   if p_days is null or p_days not between 7 and 730 then raise exception 'BAD_DAYS' using errcode = '22023'; end if;
   -- Chặn dán nhầm giá trị khóa vào sổ.
@@ -238,7 +238,7 @@ end $$;
 create or replace function public.app_secret_rotated(p_id uuid, p_reason text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   if coalesce(length(btrim(p_reason)), 0) < 5 then raise exception 'REASON_REQUIRED' using errcode = '22023'; end if;
   if p_reason ~ '(sk-|re_|AKIA|eyJ|ghp_|sbp_|postgres(ql)?://)[A-Za-z0-9_-]{8,}|[A-Za-z0-9+/_-]{40,}' then raise exception 'LOOKS_LIKE_SECRET' using errcode = '22023'; end if;
   update public.secret_register set last_rotated_at = now() where id = p_id;

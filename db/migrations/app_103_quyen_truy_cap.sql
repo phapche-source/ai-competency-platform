@@ -175,7 +175,7 @@ $function$;
 create or replace function public.app_access_overview() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return jsonb_build_object(
     'people', coalesce((select jsonb_agg(to_jsonb(x) order by x.email) from (
       select u.id, u.email, u.display_name as name, u.status, au.last_sign_in_at as last_sign_in,
@@ -200,7 +200,7 @@ create or replace function public.app_role_grant(p_email text, p_role text, p_sc
 language plpgsql security definer set search_path to 'public' as $$
 declare v_user uuid; v_role uuid; v_id uuid; v_until timestamptz := (p_until + 1)::timestamp at time zone 'Asia/Ho_Chi_Minh';
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   select id into v_user from public.users where lower(email) = lower(btrim(p_email));
   if v_user is null then raise exception 'USER_NOT_FOUND' using errcode = '22023'; end if;
   select id into v_role from public.roles where code = p_role;
@@ -238,7 +238,7 @@ end $$;
 create or replace function public.app_role_revoke(p_id uuid, p_reason text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   if coalesce(length(btrim(p_reason)), 0) < 5 then raise exception 'REASON_REQUIRED' using errcode = '22023'; end if;
   perform public._app_role_drop(p_id, btrim(p_reason));
 end $$;
@@ -246,7 +246,7 @@ end $$;
 create or replace function public.app_sod_set(p_a text, p_b text, p_level text, p_note text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   if p_a = p_b or p_level not in ('WARN','BLOCK','OFF') or (select count(*) from public.roles where code in (p_a, p_b)) <> 2 then raise exception 'BAD_RULE' using errcode = '22023'; end if;
   insert into public.sod_rules (role_a, role_b, level, note, updated_by) values (least(p_a collate "C", p_b collate "C"), greatest(p_a collate "C", p_b collate "C"), p_level, nullif(left(btrim(p_note), 300), ''), auth.uid())
   on conflict (role_a, role_b) do update set level = excluded.level, note = coalesce(excluded.note, sod_rules.note), updated_at = now(), updated_by = auth.uid();
@@ -256,7 +256,7 @@ end $$;
 create or replace function public.app_page_deny_set(p_path text, p_role text, p_denied boolean) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   if p_role = 'PRODUCT_OWNER' or p_path not like '/quan-tri%' or not exists (select 1 from public.roles where code = p_role) then raise exception 'BAD_RULE' using errcode = '22023'; end if;
   if p_denied then insert into public.page_role_denies (path, role_code, created_by) values (p_path, p_role, auth.uid()) on conflict do nothing;
   else delete from public.page_role_denies where path = p_path and role_code = p_role; end if;
@@ -268,7 +268,7 @@ create or replace function public.app_access_review_start(p_name text, p_due dat
 language plpgsql security definer set search_path to 'public' as $$
 declare v_id uuid;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
   if coalesce(length(btrim(p_name)), 0) < 3 then raise exception 'NAME_REQUIRED' using errcode = '22023'; end if;
   if p_due is null or p_due < (now() at time zone 'Asia/Ho_Chi_Minh')::date then raise exception 'DATE_IN_PAST' using errcode = '22023'; end if;
   if exists (select 1 from public.access_reviews where closed_at is null) then raise exception 'REVIEW_ALREADY_OPEN' using errcode = '22023'; end if;
@@ -284,7 +284,7 @@ end $$;
 create or replace function public.app_access_reviews(p_id uuid default null) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return jsonb_build_object(
     'reviews', coalesce((select jsonb_agg(to_jsonb(x) order by x.created_at desc) from (
       select a.id, a.name, a.due_at, a.created_at, a.closed_at, a.note, count(i.id) as total, count(i.decision) as decided, count(*) filter (where i.decision = 'REVOKE') as revoked,
@@ -301,7 +301,7 @@ create or replace function public.app_access_review_decide(p_item uuid, p_decisi
 language plpgsql security definer set search_path to 'public' as $$
 declare i public.access_review_items%rowtype;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
   select x.* into i from public.access_review_items x join public.access_reviews a on a.id = x.review_id where x.id = p_item and a.closed_at is null for update of x;
   if i.id is null then raise exception 'REVIEW_CLOSED' using errcode = '22023'; end if;
   if p_decision not in ('KEEP','REVOKE') then raise exception 'BAD_STATUS' using errcode = '22023'; end if;
@@ -318,7 +318,7 @@ create or replace function public.app_access_review_close(p_id uuid, p_note text
 language plpgsql security definer set search_path to 'public' as $$
 declare v_left int;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO']);
   select count(*) into v_left from public.access_review_items where review_id = p_id and decision is null;
   -- Còn dòng chưa rà (thường là quyền của chính người rà soát) thì phải ghi lý do.
   if v_left > 0 and coalesce(length(btrim(p_note)), 0) < 10 then raise exception 'REVIEW_NOT_FINISHED' using errcode = '22023', detail = v_left::text; end if;
@@ -332,7 +332,7 @@ create or replace function public.app_staff_departure(p_user_id uuid, p_left_at 
 language plpgsql security definer set search_path to 'public' as $$
 declare r record; v_roles text[] := '{}'; v_ok boolean;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD']);
   if p_user_id = auth.uid() then raise exception 'CANNOT_LOCK_SELF' using errcode = '22023'; end if;
   if coalesce(length(btrim(p_reason)), 0) < 5 then raise exception 'REASON_REQUIRED' using errcode = '22023'; end if;
   if p_left_at is null or p_left_at > now() + interval '1 day' then raise exception 'BAD_DATE' using errcode = '22023'; end if;

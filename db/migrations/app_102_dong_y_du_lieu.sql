@@ -2,7 +2,7 @@
 -- nhà trường nộp giấy đồng ý của phụ huynh theo lớp (ghi vào exam_guardian_consents của app_120, cần chạy app_120 trước).
 -- Thay định nghĩa: app_register_candidate (chỉ đổi nhãn phiên bản chính sách). Dòng đồng ý cũ giữ nguyên nhãn cũ.
 
-create or replace function public._app_need(p_codes text[]) returns void
+create or replace function public._sec_need(p_codes text[]) returns void
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
   if auth.uid() is null or not public.has_any_role(p_codes) then raise exception 'NOT_AUTHORIZED' using errcode = '42501'; end if;
@@ -166,7 +166,7 @@ end $$;
 create or replace function public.app_data_requests(p_open boolean default true) returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['DPO','PRODUCT_OWNER']);
+  perform public._sec_need(array['DPO','PRODUCT_OWNER']);
   return coalesce((select jsonb_agg(to_jsonb(x) order by x.due_at) from (
     select r.id, r.kind, r.consent_type, r.detail, r.status, r.created_at, r.reply_due_at, r.due_at, r.first_reply_at, r.closed_at, r.answer,
       u.email, coalesce(pp.full_name, u.display_name) as name, h.email as handler,
@@ -180,7 +180,7 @@ end $$;
 create or replace function public.app_data_request_update(p_id uuid, p_status text, p_answer text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['DPO','PRODUCT_OWNER']);
+  perform public._sec_need(array['DPO','PRODUCT_OWNER']);
   if p_status not in ('IN_PROGRESS','DONE','REJECTED') then raise exception 'BAD_STATUS' using errcode = '22023'; end if;
   if coalesce(length(btrim(p_answer)), 0) < 5 then raise exception 'ANSWER_REQUIRED' using errcode = '22023'; end if;
   update public.data_subject_requests set status = p_status, answer = left(btrim(p_answer), 4000), handled_by = auth.uid(), first_reply_at = coalesce(first_reply_at, now()),
@@ -285,7 +285,7 @@ begin
   perform public.vthrive_write_audit('GUARDIAN_CONSENT_REVOKED', 'exam_booking', b.id, left(p_reason, 300), auth.uid());
 end $$;
 
-revoke execute on function public._app_need(text[]) from public, anon, authenticated;
+revoke execute on function public._sec_need(text[]) from public, anon, authenticated;
 revoke execute on function public._app_policy_version() from public, anon, authenticated;
 revoke execute on function public._app_add_workdays(timestamptz,int) from public, anon, authenticated;
 revoke execute on function public._app_dsr_new(uuid,text,text,text) from public, anon, authenticated;

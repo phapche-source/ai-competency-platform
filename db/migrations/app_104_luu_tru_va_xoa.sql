@@ -108,7 +108,7 @@ $function$;
 create or replace function public.app_data_classes() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return (select coalesce(jsonb_agg(to_jsonb(c) || jsonb_build_object('days', p.retention_days, 'approved', p.status = 'ACTIVE' and p.approved_at is not null) order by array_position(array['SENSITIVE','CONFIDENTIAL','INTERNAL','PUBLIC'], c.level), c.name), '[]')
     from public.data_classes c left join public.retention_policies p on p.policy_code = c.retention_code);
 end $$;
@@ -117,7 +117,7 @@ create or replace function public.app_data_class_save(p jsonb) returns void
 language plpgsql security definer set search_path to 'public' as $$
 declare v_code text := upper(regexp_replace(coalesce(p->>'code', ''), '[^A-Za-z0-9_]', '', 'g'));
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO']);
   if length(v_code) < 2 or coalesce(length(btrim(p->>'name')), 0) < 3 then raise exception 'NAME_REQUIRED' using errcode = '22023'; end if;
   if coalesce(p->>'level', '') not in ('PUBLIC','INTERNAL','CONFIDENTIAL','SENSITIVE') then raise exception 'BAD_STATUS' using errcode = '22023'; end if;
   insert into public.data_classes (code, name, examples, level, stored_in, who_can_see, retention_code, updated_by)
@@ -147,7 +147,7 @@ end $$;
 create or replace function public.app_retention_overview() returns jsonb
 language plpgsql stable security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return jsonb_build_object(
     'auto', coalesce((select (value->>'auto')::boolean from public.app_settings where key = 'retention'), false),
     'policies', (select coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'code', p.policy_code, 'category', p.data_category, 'description', p.data_description, 'days', p.retention_days, 'basis', p.legal_basis, 'method', p.deletion_method,
@@ -167,7 +167,7 @@ end $$;
 create or replace function public.app_retention_save(p_id uuid, p_days int, p_basis text, p_method text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO']);
   if p_days is null or p_days not between 30 and 7300 then raise exception 'BAD_DAYS' using errcode = '22023'; end if;
   -- Sửa là trở về bản nháp, phải duyệt lại.
   update public.retention_policies set retention_days = p_days, legal_basis = nullif(btrim(p_basis), ''), deletion_method = nullif(btrim(p_method), ''), status = 'DRAFT', approved_by = null, approved_at = null, updated_at = now() where id = p_id;
@@ -178,7 +178,7 @@ end $$;
 create or replace function public.app_retention_approve(p_id uuid, p_days int) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   -- Phải nhập lại đúng số ngày đang duyệt.
   update public.retention_policies set status = 'ACTIVE', approved_by = auth.uid(), approved_at = now(), updated_at = now() where id = p_id and retention_days = p_days;
   if not found then raise exception 'DAYS_DO_NOT_MATCH' using errcode = '22023'; end if;
@@ -188,7 +188,7 @@ end $$;
 create or replace function public.app_retention_auto(p_on boolean) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER']);
+  perform public._sec_need(array['PRODUCT_OWNER']);
   update public.app_settings set value = value || jsonb_build_object('auto', p_on), updated_at = now(), updated_by = auth.uid() where key = 'retention';
   perform public.vthrive_write_audit(case when p_on then 'RETENTION_AUTO_ON' else 'RETENTION_AUTO_OFF' end, 'setting', null, null, auth.uid());
 end $$;
@@ -224,7 +224,7 @@ create or replace function public.app_retention_run(p_id uuid, p_confirm int) re
 language plpgsql security definer set search_path to 'public' as $$
 declare v_due int; p public.retention_policies%rowtype;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO']);
   select * into p from public.retention_policies where id = p_id;
   select count(*) into v_due from public._app_retention_candidates(p.data_category, now() - make_interval(days => p.retention_days)) c where not c.held;
   if v_due = 0 then raise exception 'NOTHING_DUE' using errcode = '22023'; end if;
@@ -250,7 +250,7 @@ end $$;
 create or replace function public.app_purge_certificate(p_id uuid) returns jsonb
 language plpgsql stable security definer set search_path to 'public', 'extensions' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
+  perform public._sec_need(array['PRODUCT_OWNER','TECH_LEAD','DPO','SECURITY_REVIEWER']);
   return (select jsonb_build_object('id', r.id, 'code', p.policy_code, 'description', p.data_description, 'basis', p.legal_basis, 'days', r.retention_days, 'cutoff', r.cutoff_at, 'run_at', r.run_at, 'count', r.records_affected, 'held', r.held_back,
       'method', r.method, 'hash', r.evidence_hash, 'by', u.email, 'note', r.notes, 'ids', to_jsonb(r.record_ids), 'approved_by', a.email, 'approved_at', p.approved_at,
       'hash_ok', r.record_ids is null or r.evidence_hash = encode(extensions.digest(array_to_string(r.record_ids, ',') || '|' || p.data_category || '|' || r.cutoff_at::text, 'sha256'), 'hex'))
@@ -271,7 +271,7 @@ end $$;
 create or replace function public.app_docs_purge_record(p_ids uuid[]) returns uuid
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO']);
   if exists (select 1 from unnest(p_ids) i left join aivac_core.exam_bookings b on b.id = i where b.docs_purged_at is null) then raise exception 'BOOKING_NOT_FOUND' using errcode = '22023'; end if;
   return public._app_purge_record('RET-DOCS', p_ids, (select count(*)::int from aivac_core.exam_bookings b where b.doc_folder is not null and b.docs_purged_at is null and b.exam_date < current_date - 365), now() - interval '12 months', 'Ảnh chân dung và CCCD của đơn đăng ký');
 end $$;
@@ -281,7 +281,7 @@ create or replace function public.app_hold_place(p_subject text, p_reason text) 
 language plpgsql security definer set search_path to 'public' as $$
 declare q text := btrim(coalesce(p_subject, '')); v_user uuid; v_ses uuid; v_label text; v uuid;
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO','EXAM_BOARD']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO','EXAM_BOARD']);
   if coalesce(length(btrim(p_reason)), 0) < 10 then raise exception 'REASON_TOO_SHORT' using errcode = '22023'; end if;
   select s.id, 'Bài thi ' || coalesce(s.session_code, left(s.id::text, 8)) into v_ses, v_label from public.exam_sessions s where s.session_code = q or s.id::text = lower(q) limit 1;
   if v_ses is null then
@@ -298,7 +298,7 @@ end $$;
 create or replace function public.app_hold_release(p_id uuid, p_reason text) returns void
 language plpgsql security definer set search_path to 'public' as $$
 begin
-  perform public._app_need(array['PRODUCT_OWNER','DPO']);
+  perform public._sec_need(array['PRODUCT_OWNER','DPO']);
   if coalesce(length(btrim(p_reason)), 0) < 10 then raise exception 'REASON_TOO_SHORT' using errcode = '22023'; end if;
   update public.legal_holds set released_at = now(), released_by = auth.uid(), release_reason = left(btrim(p_reason), 1000) where id = p_id and released_at is null;
   if not found then raise exception 'HOLD_CLOSED' using errcode = '22023'; end if;

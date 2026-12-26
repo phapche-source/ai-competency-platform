@@ -18,7 +18,10 @@ export const STAFF_ROLES = [
   "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "EXECUTIVE", "FINANCE",
 ];
 
-const ALL_ROLES = [...STAFF_ROLES, "CANDIDATE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"];
+/** Venue staff: see only the exam shifts they are assigned to (the database checks the assignment). */
+export const VENUE_ROLES = ["PROCTOR", "LAB_INSTRUCTOR"];
+
+const ALL_ROLES = [...STAFF_ROLES, ...VENUE_ROLES, "CANDIDATE", "PARTNER", "PARTNER_ADMIN", "PARTNER_STAFF"];
 
 /** Roles held for one F group ("ITEM_AUTHOR:TRACK") or one exam centre only. The database limits what they see. */
 export const TRACK_ROLES = ["ITEM_AUTHOR", "ITEM_REVIEWER", "SME_REVIEWER", "FAIRNESS_REVIEWER", "ACCESSIBILITY_REVIEWER", "LOCALIZATION_REVIEWER", "SECURITY_REVIEWER", "PSYCHOMETRIC_LEAD"].map((r) => `${r}:TRACK`);
