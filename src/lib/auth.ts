@@ -1,10 +1,14 @@
 import "server-only";
 import { cache } from "react";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { createUserClient } from "@/lib/supabase/server";
 
-export type SessionUser = { id: string; email: string | null; roles: string[] };
+/** "challenge": two-step sign-in is on and the code was not entered yet. "setup": it is required and not set up yet. */
+export type MfaState = "ok" | "challenge" | "setup";
+export type SessionUser = { id: string; email: string | null; roles: string[]; mfa: MfaState; staff: boolean };
+type SessionInfo = { roles: string[]; staff: boolean; mfa: MfaState };
 
 /** Staff roles allowed into the admin area (quản trị). */
 export const STAFF_ROLES = [
@@ -28,15 +32,19 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // Visitors have no session cookie: skip both calls.
   const { data: local } = await supabase.auth.getSession();
   if (!local.session) return null;
-  const [{ data, error }, mine] = await Promise.all([supabase.auth.getUser(), supabase.rpc("app_my_roles")]);
+  const [{ data, error }, mine] = await Promise.all([supabase.auth.getUser(), supabase.rpc("app_session_info")]);
   // The auth server could not be asked: that is a fault to retry, not a visitor to send to the sign-in page.
   if (error && isAuthRetryableFetchError(error)) throw error;
   if (!data.user) return null;
 
-  // Preferred: one call to app_my_roles(). Fallback: has_any_role() per code (same rule: ACTIVE, in effect, GLOBAL).
+  const info = mine.error ? null : (mine.data as SessionInfo | null);
+  if (info) return { id: data.user.id, email: data.user.email ?? null, roles: info.roles, mfa: info.mfa, staff: info.staff };
+
+  // The database has no app_session_info yet (or it failed): app_my_roles(), then has_any_role() per code (same rule).
   let roles: string[] = [];
-  if (!mine.error && Array.isArray(mine.data)) {
-    roles = mine.data as string[];
+  const list = await supabase.rpc("app_my_roles");
+  if (!list.error && Array.isArray(list.data)) {
+    roles = list.data as string[];
   } else {
     const checks = await Promise.all(
       ALL_ROLES.map(async (code) => {
@@ -47,7 +55,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     roles = checks.filter((c): c is string => Boolean(c));
   }
 
-  return { id: data.user.id, email: data.user.email ?? null, roles };
+  return { id: data.user.id, email: data.user.email ?? null, roles, mfa: "ok", staff: roles.some((r) => STAFF_ROLES.includes(r)) };
 });
 
 /**
@@ -64,10 +72,18 @@ export function hasAnyRole(user: SessionUser | null, codes: string[]) {
   return Boolean(user && user.roles.some((r) => codes.includes(r)));
 }
 
+/** Sends the person to enter their code, or to set two-step sign-in up when it is required. */
+export async function requireSecondStep(user: SessionUser) {
+  if (user.mfa === "ok") return;
+  const path = (await headers()).get("x-path") ?? "/";
+  redirect(user.mfa === "challenge" ? `/xac-thuc-2-lop?next=${encodeURIComponent(path)}` : "/tai-khoan/bao-mat?batbuoc=1");
+}
+
 /** Use at the top of every admin page and server action. */
 export async function requireRole(codes: string[]): Promise<SessionUser> {
   const user = await getSessionUser();
   if (!user) redirect("/dang-nhap");
+  await requireSecondStep(user);
   if (!hasAnyRole(user, codes)) redirect("/khong-co-quyen");
   return user;
 }

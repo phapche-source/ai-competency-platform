@@ -58,7 +58,7 @@ const deskEn = {
   fp: { view: "View paper", title: "Preview of {code}", back: "Exam forms", meta: "{n}/{total} questions · {m} minutes", note: "A paper with its key is confidential. Every view of this page is logged.", showKey: "Show answers", hideKey: "Hide answers", dom: "By domain", lev: "By level", approvals: "Reviewed by", empty: "This form has no questions yet.", noText: "(no text in this language)", approved: "Approved", rejected: "Returned" },
   lg: {
     nav: "Activity log", title: "Activity log", lead: "Who did what, and when. Read-only: entries cannot be changed or deleted here.", from: "From", to: "To", area: "Type", q: "Search by person, code or text", when: "Time", who: "Person", what: "Action", obj: "Object", note: "Details", sys: "System", empty: "Nothing in this period.", older: "Show older entries",
-    areas: { SYSTEM: "Exams, marking and admin", BOOKING: "Registration and payment", ROLE: "Roles", CREDENTIAL: "Certificates", ITEM: "Questions", DOCUMENT: "Candidate documents" },
+    areas: { SYSTEM: "Exams, marking and admin", BOOKING: "Registration and payment", ROLE: "Roles", CREDENTIAL: "Certificates", ITEM: "Questions", DOCUMENT: "Candidate documents", ACCESS: "Candidate data viewed" },
   },
 };
 export default deskEn;

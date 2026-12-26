@@ -11,6 +11,7 @@ export async function register() {
   process.env.TZ ??= "Asia/Ho_Chi_Minh";
   await startExpiredExamSweep();
   await startLifecycleEmails();
+  await startAuditSeal();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;
   const { runNewsIngest } = await import("@/lib/news/ingest");
   const tick = async () => {
@@ -62,4 +63,13 @@ async function startLifecycleEmails() {
   };
   setTimeout(tick, 60_000);
   setInterval(tick, 5 * 60_000);
+}
+
+/** Seals the activity log every hour, so a later change to an old line can be detected. */
+async function startAuditSeal() {
+  if ((process.env.EMAIL_WORKER_SECRET ?? "").length < 24) return;
+  const { sealAuditLog } = await import("@/lib/jobs/audit-seal");
+  const tick = () => sealAuditLog().catch((e) => console.error("[audit] sealing failed:", e));
+  setTimeout(tick, 90_000);
+  setInterval(tick, 60 * 60_000);
 }

@@ -5,13 +5,14 @@ import { dateLocale, type MessageKey } from "@/i18n/config";
 import { getT } from "@/i18n/server";
 import { rpcError } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
+import { VerifyLog } from "./verify";
 
 export async function generateMetadata() {
   return { title: `${(await getT()).t("lg.nav")} · V-THRIVE` };
 }
 
 type Entry = { id: string; at: string; area: string; action: string; object: string; object_id: string | null; note: string | null; actor_name: string | null };
-const AREAS = ["SYSTEM", "BOOKING", "ROLE", "CREDENTIAL", "ITEM", "DOCUMENT"];
+const AREAS = ["SYSTEM", "BOOKING", "ROLE", "CREDENTIAL", "ITEM", "DOCUMENT", "ACCESS"];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const PAGE = 200;
 
@@ -42,6 +43,10 @@ export default async function ActivityLog({ searchParams }: { searchParams: Prom
         <label>{t("lg.q")}<input name="q" type="search" defaultValue={q} maxLength={100} className="input mt-1" /></label>
         <button className="btn justify-center">{t("desk.search")}</button>
       </form>
+      <div className="flex flex-wrap items-start gap-3">
+        <a className="btn-ghost" href={`/quan-tri/nhat-ky/csv?${new URLSearchParams({ from, to, area, q })}`}>{t("sx.export")}</a>
+        <VerifyLog />
+      </div>
       {error ? <p className="card text-red-700">{rpcError(t, error)}</p> : !rows.length ? <p className="card text-sm text-slate-600">{t("lg.empty")}</p> : (
         <div className="overflow-x-auto">
           <table className="tbl">

@@ -2,6 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
+  // Server components cannot see the address; redirects back after the second sign-in step need it.
+  request.headers.set("x-path", request.nextUrl.pathname);
   let response = NextResponse.next({ request });
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -23,7 +25,7 @@ export async function middleware(request: NextRequest) {
   const signedIn = Boolean(data?.claims.sub);
 
   const p = request.nextUrl.pathname;
-  if (!signedIn && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi") || p.startsWith("/thuc-hanh") || p.startsWith("/dang-ky-thi/"))) {
+  if (!signedIn && (p.startsWith("/quan-tri") || p.startsWith("/thi") || p.startsWith("/ket-qua") || p.startsWith("/ho-so") || p.startsWith("/chung-chi") || p.startsWith("/thuc-hanh") || p.startsWith("/dang-ky-thi/") || p.startsWith("/tai-khoan") || p.startsWith("/thong-bao") || p.startsWith("/xac-thuc-2-lop"))) {
     const login = request.nextUrl.clone();
     login.pathname = "/dang-nhap";
     login.searchParams.set("next", request.nextUrl.pathname);

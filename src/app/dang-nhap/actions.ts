@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
 import { createUserClient } from "@/lib/supabase/server";
+import { needsSecondStep, noteDevice } from "@/lib/mfa";
 import { requestOrigin, safeNext } from "@/lib/origin";
 
 type State = { error?: string; email?: string; unconfirmed?: boolean } | undefined;
@@ -17,6 +18,8 @@ export async function signIn(_prev: State, form: FormData): Promise<State> {
     if (/not confirmed/i.test(error.message)) return { error: t("acct.notConfirmed"), email, unconfirmed: true };
     return { error: t("auth.badLogin"), email };
   }
+  await noteDevice(supabase);
+  if (await needsSecondStep(supabase)) redirect(`/xac-thuc-2-lop?next=${encodeURIComponent(next)}`);
   redirect(next);
 }
 
@@ -46,6 +49,8 @@ export async function setNewPassword(_prev: { error?: string } | undefined, form
   const supabase = await createUserClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: t("acct.linkExpired") };
+  // An account with two-step sign-in changes its password only after the code, even from the email link.
+  if (await needsSecondStep(supabase)) redirect("/xac-thuc-2-lop?next=/dat-lai-mat-khau");
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: t("auth.errOther", { msg: error.message }) };
   redirect("/dang-ky-thi?pw=1");

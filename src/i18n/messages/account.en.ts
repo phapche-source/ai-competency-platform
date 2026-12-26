@@ -22,7 +22,7 @@ const accountEn: Shape<typeof accountVi> = {
     sendReset: "Send reset link", resetSent: "If this email is registered, a password reset email will arrive in a few minutes. Please check Spam too.",
     newPwTitle: "Set a new password", repeatPw: "Repeat password", savePw: "Save new password",
     mismatch: "The two passwords do not match.",
-    welcome: "Your email is confirmed. Welcome!", pwChanged: "Password changed.",
+    security: "Account security", welcome: "Your email is confirmed. Welcome!", pwChanged: "Password changed.",
   },
   legal: { termsTitle: "Terms of Use", privacyTitle: "Privacy Policy" },
 };

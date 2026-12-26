@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createUserClient } from "@/lib/supabase/server";
+import { needsSecondStep, noteDevice } from "@/lib/mfa";
 import { requestOrigin, safeNext } from "@/lib/origin";
 
 /**
@@ -19,5 +20,7 @@ export async function GET(req: NextRequest) {
     ok = !(await supabase.auth.verifyOtp({ token_hash: p.get("token_hash")!, type: p.get("type") as EmailOtpType })).error;
   }
   if (!ok) return NextResponse.redirect(`${origin}/dang-nhap?link=expired&next=${encodeURIComponent(next)}`);
+  await noteDevice(supabase);
+  if (await needsSecondStep(supabase)) return NextResponse.redirect(`${origin}/xac-thuc-2-lop?next=${encodeURIComponent(next)}`);
   return NextResponse.redirect(`${origin}${next}${next.includes("?") ? "&" : "?"}welcome=1`);
 }

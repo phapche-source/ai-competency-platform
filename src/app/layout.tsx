@@ -34,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               { href: "/tin-tuc", label: t("site.navNews") },
               { href: "/thi", label: t("nav.theory") },
               ...(user ? [{ href: "/thuc-hanh", label: t("prac.nav") }] : []),
-              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
+              ...(hasAnyRole(user, STAFF_ROLES) || (user?.staff && user.mfa !== "ok") ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
             ]}
             account={user ? {
               email: user.email ?? "",
@@ -43,6 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 { href: "/ho-so", label: t("profile.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
+                { href: "/tai-khoan/bao-mat", label: t("acct.security") },
               ],
             } : null}
             login={{ href: "/dang-nhap", label: t("nav.login") }}

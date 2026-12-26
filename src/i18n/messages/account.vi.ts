@@ -19,7 +19,7 @@ const accountVi = {
     sendReset: "Gửi đường dẫn đặt lại", resetSent: "Nếu email này đã đăng ký, bạn sẽ nhận được thư đặt lại mật khẩu trong vài phút. Hãy kiểm tra cả mục Thư rác.",
     newPwTitle: "Đặt mật khẩu mới", repeatPw: "Nhập lại mật khẩu", savePw: "Lưu mật khẩu mới",
     mismatch: "Hai mật khẩu không khớp.",
-    welcome: "Email đã được xác nhận. Chào mừng bạn!", pwChanged: "Đã đổi mật khẩu.",
+    security: "Bảo mật tài khoản", welcome: "Email đã được xác nhận. Chào mừng bạn!", pwChanged: "Đã đổi mật khẩu.",
   },
   legal: { termsTitle: "Điều khoản sử dụng", privacyTitle: "Chính sách bảo mật" },
 };

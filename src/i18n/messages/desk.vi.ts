@@ -59,7 +59,7 @@ const deskVi = {
   fp: { view: "Xem đề", title: "Xem trước đề {code}", back: "Danh sách đề thi", meta: "{n}/{total} câu · {m} phút", note: "Đề kèm đáp án là tài liệu mật. Mỗi lần mở trang này đều được ghi vào nhật ký.", showKey: "Hiện đáp án", hideKey: "Ẩn đáp án", dom: "Phân bố theo miền", lev: "Phân bố theo cấp", approvals: "Người đã duyệt", empty: "Đề chưa có câu nào.", noText: "(thiếu nội dung tiếng này)", approved: "Đồng ý", rejected: "Trả lại" },
   lg: {
     nav: "Nhật ký", title: "Nhật ký hệ thống", lead: "Ai đã làm gì và lúc nào. Trang này chỉ để xem, không sửa hay xóa được.", from: "Từ ngày", to: "Đến ngày", area: "Loại việc", q: "Tìm theo người, mã, nội dung", when: "Thời gian", who: "Người thực hiện", what: "Việc", obj: "Đối tượng", note: "Chi tiết", sys: "Hệ thống", empty: "Không có việc nào trong khoảng này.", older: "Xem các việc cũ hơn",
-    areas: { SYSTEM: "Đề thi, chấm và quản trị", BOOKING: "Đăng ký và thanh toán", ROLE: "Phân quyền", CREDENTIAL: "Chứng chỉ", ITEM: "Câu hỏi", DOCUMENT: "Giấy tờ thí sinh" },
+    areas: { SYSTEM: "Đề thi, chấm và quản trị", BOOKING: "Đăng ký và thanh toán", ROLE: "Phân quyền", CREDENTIAL: "Chứng chỉ", ITEM: "Câu hỏi", DOCUMENT: "Giấy tờ thí sinh", ACCESS: "Xem dữ liệu thí sinh" },
   },
 };
 export default deskVi;

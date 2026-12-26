@@ -9,6 +9,7 @@ import { SCHEDULE_ROLES } from "./ca-thi/shared";
 import { REG_VIEW } from "./dang-ky/shared";
 import { PARTNER_ROLES } from "./don-vi/shared";
 import { TASK_VIEW } from "./nhiem-vu/shared";
+import { SECURITY_VIEW } from "./bao-mat/shared";
 import { SUMMARY_ROLES } from "./tong-hop/shared";
 
 /** Who sees which section. Each page checks the same roles again, so this list only keeps the menu short. */
@@ -37,6 +38,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/tin-tuc", label: "news.admNav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "EXECUTIVE"] },
   { href: "/quan-tri/ngon-ngu", label: "tl.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/nguoi-dung", label: "admin.users", roles: [...ROLE_ADMINS, "DPO"] },
+  { href: "/quan-tri/bao-mat", label: "sx.navSecurity", roles: SECURITY_VIEW },
   { href: "/quan-tri/nhat-ky", label: "lg.nav", roles: ["PRODUCT_OWNER", "TECH_LEAD", "DPO"] },
 ];
 
