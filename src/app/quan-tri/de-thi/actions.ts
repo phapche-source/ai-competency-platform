@@ -12,6 +12,7 @@ const UUID = /^[0-9a-f-]{36}$/i;
 const CODES = ["NO_ROLE", "INVALID_TRANSITION", "FORM_NOT_ASSEMBLED", "CONTENT_EQUIVALENCE_FAIL", "SELF_APPROVAL_DENY", "ALREADY_APPROVED", "FORM_NOT_FOUND", "NOT_AUTHORIZED"];
 async function msg(e: string) {
   const { t } = await getT();
+  if (e.includes("SECURITY_REVIEW_REQUIRED")) return t("acad.e.SECURITY_REVIEW_REQUIRED");
   return CODES.includes(e) ? t(`adm.err.${e}` as MessageKey) : e;
 }
 

@@ -22,6 +22,7 @@ const SECTIONS: { href: string; label: MessageKey; roles: string[] }[] = [
   { href: "/quan-tri/ai-ra-de", label: "admin.ai", roles: BANK_EDITORS },
   { href: "/quan-tri/duyet-cau", label: "admin.review", roles: STAFF_ROLES },
   { href: "/quan-tri/de-thi", label: "admin.forms", roles: STAFF_ROLES },
+  { href: "/quan-tri/ma-tran", label: "acad.bp.nav", roles: STAFF_ROLES },
   { href: "/quan-tri/nhiem-vu", label: "tk.nav", roles: TASK_VIEW },
   { href: "/quan-tri/ca-thi", label: "sch.nav", roles: SCHEDULE_ROLES },
   { href: "/quan-tri/dieu-hanh", label: "eo.nav", roles: [...CHECKIN_ROLES, ...VENUE_ROLES] },
