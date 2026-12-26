@@ -35,6 +35,7 @@ const deskVi = {
   },
   rf: { title: "Khoản phải hoàn", lead: "Đơn đã hủy và được hoàn lệ phí theo quy định. Chuyển khoản xong, nhập mã giao dịch để đóng khoản này.", none: "Không có khoản nào cần hoàn.", amount: "Hoàn {fee} ({pct}%)", payer: "Người đã chuyển: {name}", ref: "Mã giao dịch hoàn tiền", done: "Đã hoàn tiền", ok: "Đã ghi nhận hoàn {fee}." },
   mk: {
+    guide: "Gợi ý chấm (chỉ giám khảo thấy)", guideEach: "Mỗi ý đúng được 1 điểm.",
     draftSaved: "Đã lưu nháp lúc {at}", draftSaving: "Đang lưu nháp…", draftFail: "Chưa lưu được nháp. Hãy kiểm tra mạng, đừng đóng trang.", draftNote: "Điểm nháp chỉ mình bạn thấy cho đến khi bạn bấm lưu điểm.", hasDraft: "Có nháp", returned: "Bị trả lại", returnedTitle: "Bài được trả lại để chấm lại", done: "Bạn đã chấm bài này. Điểm dưới đây chỉ để xem.",
     confirm: "Sau khi lưu, bạn không tự sửa được điểm này. Lưu điểm chính thức?", st: { ASSIGNED: "Chờ chấm", IN_PROGRESS: "Đang chấm", COMPLETED: "Đã chấm" }, open: "Cần chấm ({n})", finished: "Đã chấm ({n})", view: "Xem lại",
   },

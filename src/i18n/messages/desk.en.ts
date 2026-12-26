@@ -34,6 +34,7 @@ const deskEn = {
   },
   rf: { title: "Refunds to pay", lead: "Cancelled registrations with a refund due under the policy. After the transfer, enter the bank reference to close it.", none: "No refunds to pay.", amount: "Refund {fee} ({pct}%)", payer: "Paid by: {name}", ref: "Refund transaction reference", done: "Mark as refunded", ok: "Refund of {fee} recorded." },
   mk: {
+    guide: "Marking guide (raters only)", guideEach: "Give 1 point for each correct idea.",
     draftSaved: "Draft saved at {at}", draftSaving: "Saving draft…", draftFail: "The draft was not saved. Check your connection and keep this page open.", draftNote: "Only you can see draft marks until you submit them.", hasDraft: "Draft", returned: "Returned", returnedTitle: "Returned for marking again", done: "You have marked this paper. The marks below are read-only.",
     confirm: "You cannot change these marks yourself after saving. Submit them?", st: { ASSIGNED: "To mark", IN_PROGRESS: "In progress", COMPLETED: "Marked" }, open: "To mark ({n})", finished: "Marked ({n})", view: "View",
   },

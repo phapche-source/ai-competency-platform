@@ -4,7 +4,7 @@ import { useT } from "@/i18n/client";
 import { scoreFreeAction } from "../actions";
 import { DraftStatus, useDraft, type Work } from "./use-draft";
 
-export type FreeItem = { item_id: string; position: number; item_type: string; stem: { vi?: string; en?: string } | string; max_points: number; answer_text: string | null };
+export type FreeItem = { item_id: string; position: number; item_type: string; stem: { vi?: string; en?: string } | string; max_points: number; answer_text: string | null; marking_points?: string[] | null };
 
 /** Part 1 free-response items (L3–L5): each item scored 0..max_points; two raters independently, a third on disagreement. */
 export function FreeScoreForm({ assignmentId, items, work }: { assignmentId: string; items: FreeItem[]; work: Work }) {
@@ -30,12 +30,21 @@ export function FreeScoreForm({ assignmentId, items, work }: { assignmentId: str
         return (
           <article key={i.item_id} className="card space-y-2 text-sm">
             <p className="whitespace-pre-line font-medium">{n + 1}. {stem}</p>
+            {i.marking_points?.length ? (
+              <div className="rounded border border-amber-200 bg-amber-50 p-3">
+                <p className="font-semibold text-amber-900">{t("mk.guide")}</p>
+                <ol className="mt-1 list-decimal space-y-1 pl-5 text-slate-800">{i.marking_points.map((m, k) => <li key={k}>{m}</li>)}</ol>
+                {i.marking_points.length === Number(i.max_points) && <p className="mt-1 text-xs text-slate-600">{t("mk.guideEach")}</p>}
+              </div>
+            ) : null}
             <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-3">{i.answer_text || t("adm.rtNoAnswer")}</pre>
             <label className="flex items-center gap-2">
               {t("adm.rtPoints")}
-              <input type="number" min={0} max={i.max_points} step={0.5} className="input w-24" disabled={done} value={points[i.item_id] ?? ""}
-                onChange={(e) => setPoints({ ...points, [i.item_id]: e.target.value })} />
-              <span className="text-slate-500">/ {i.max_points}</span>
+              <span className="w-24 shrink-0">
+                <input type="number" min={0} max={i.max_points} step={0.5} className="input" disabled={done} value={points[i.item_id] ?? ""}
+                  onChange={(e) => setPoints({ ...points, [i.item_id]: e.target.value })} />
+              </span>
+              <span className="whitespace-nowrap text-slate-500">/ {i.max_points}</span>
             </label>
           </article>
         );
