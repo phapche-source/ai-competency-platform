@@ -1,13 +1,15 @@
 "use client";
 import { contentLang } from "@/i18n/config";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ExamAnswer, ExamItem, ExamSession } from "@/lib/exam/theory";
 import { useT } from "@/i18n/client";
-import { saveAction, submitAction } from "../actions";
+import { postJson, readStored } from "@/lib/exam/outbox";
+import { useOutbox } from "@/lib/exam/use-outbox";
+import { useExamClock } from "@/components/exam-clock";
+import { ConnectionNotice, SaveStatus } from "@/components/save-status";
 
 /** "tr" = the candidate's own language (approved translation), falling back to English. */
 type Lang = "vi" | "en" | "tr";
-type SaveState = "idle" | "saving" | "saved" | "error";
 
 function pick(t: unknown, lang: Lang): string {
   if (!t) return "";
@@ -39,88 +41,87 @@ function fmt(ms: number) {
   return (h ? `${h}:` : "") + `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
-export function ExamRunner({ session, serverNow }: { session: ExamSession; serverNow: number }) {
-  const items = useMemo(() => [...session.items].sort((a, b) => a.position - b.position), [session.items]);
-  const [idx, setIdx] = useState(0);
+type Change = { answer: ExamAnswer | null; flagged: boolean };
+type SubmitReply = { ok: boolean; next?: string; outcome?: string; error?: string };
+const posKey = (id: string) => `aivac-pos:${id}`;
+
+export function ExamRunner({ session }: { session: ExamSession }) {
   const { t, locale } = useT();
+  const clock = useExamClock();
+  const id = session.session_id;
+  const items = useMemo(() => [...session.items].sort((a, b) => a.position - b.position), [session.items]);
+  // Changes the server has not confirmed yet (after a reload or a lost connection) win over the saved ones.
+  const [unsent] = useState(() => readStored<Change>(id));
+  const [idx, setIdx] = useState(() => {
+    try { return Math.min(items.length - 1, Math.max(0, Number(sessionStorage.getItem(posKey(id))) || 0)); } catch { return 0; }
+  });
+  useEffect(() => { try { sessionStorage.setItem(posKey(id), String(idx)); } catch { /* storage blocked */ } }, [id, idx]);
   const tr = session.translations;
   const hasTr = Boolean(tr && Object.keys(tr).length);
   const [lang, setLang] = useState<Lang>(hasTr ? "tr" : contentLang(locale));
   const base: "vi" | "en" = lang === "vi" ? "vi" : "en";
   const [answers, setAnswers] = useState<Record<string, ExamAnswer | null>>(
-    () => Object.fromEntries(items.map((i) => [i.item_id, i.answer ?? null])));
+    () => Object.fromEntries(items.map((i) => [i.item_id, unsent[i.item_id] ? unsent[i.item_id].answer : i.answer ?? null])));
   const [flags, setFlags] = useState<Record<string, boolean>>(
-    () => Object.fromEntries(items.map((i) => [i.item_id, i.is_flagged])));
-  const [save, setSave] = useState<SaveState>("idle");
-  const [saveErr, setSaveErr] = useState<string | null>(null);
+    () => Object.fromEntries(items.map((i) => [i.item_id, unsent[i.item_id]?.flagged ?? i.is_flagged])));
   const [confirm, setConfirm] = useState(false);
   const [submitErr, setSubmitErr] = useState<string | null>(null);
-  const [submitting, startSubmit] = useTransition();
+  const [submitting, setSubmitting] = useState(false);
+  const submitRef = useRef<(auto: boolean) => void>(() => {});
 
-  // Clock: trust the server's deadline, correct for the client's clock skew.
-  const skew = useRef(serverNow - Date.now());
+  const { box, state: save } = useOutbox<Change>(id, `/api/thi/${id}/luu`, {
+    onServerTime: clock.sync,
+    onResult: (r) => { if (r.outcome === "closed") submitRef.current(true); },
+  });
+
   const deadline = new Date(session.deadline).getTime();
-  const [left, setLeft] = useState(() => deadline - (Date.now() + skew.current));
-  const autoSubmitted = useRef(false);
+  const [left, setLeft] = useState(() => deadline - clock.now());
 
-  // Unsaved changes are retried in order; the latest value per item wins.
-  const pending = useRef(new Map<string, { answer: ExamAnswer | null; flagged: boolean }>());
-  const flushing = useRef(false);
+  const queue = useCallback((itemId: string, answer: ExamAnswer | null, flagged: boolean) => box.put(itemId, { answer, flagged }), [box]);
 
-  const flush = useCallback(async () => {
-    if (flushing.current) return;
-    flushing.current = true;
-    try {
-      while (pending.current.size) {
-        const [itemId, v] = pending.current.entries().next().value!;
-        setSave("saving");
-        const r = await saveAction(session.session_id, itemId, v.answer, v.flagged);
-        if (!r.ok) {
-          setSave("error");
-          setSaveErr(r.error ?? null);
-          return; // keep it queued; retried by the interval below
-        }
-        const latest = pending.current.get(itemId);
-        if (latest === v) pending.current.delete(itemId);
+  /**
+   * Hands the exam in: first every unsent answer, then the submit itself. When the time is over it
+   * keeps trying until the server answers; when the candidate presses the button it gives up after
+   * a while and says so, and the answers stay queued.
+   */
+  const busy = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const doSubmit = useCallback(async (auto: boolean) => {
+    if (busy.current) return;
+    busy.current = true;
+    setSubmitting(true); setSubmitErr(null);
+    for (let n = 0; alive.current && (auto || n < 3); n++) {
+      if (n) await new Promise((r) => setTimeout(r, Math.min(10_000, 1000 * 2 ** Math.min(n, 4)) * (0.7 + Math.random() * 0.6)));
+      // After the deadline the server accepts no more answers, so there is no point in waiting for them.
+      const sent = await box.drain(deadline > clock.now() ? 12_000 : 3_000);
+      if (!sent && deadline > clock.now()) { setSubmitErr(t("room.submitWaiting", { n: box.size })); continue; }
+      const r = await postJson<SubmitReply>(`/api/thi/${id}/nop`, {}, 60_000).catch((): SubmitReply => ({ ok: false, error: t("room.submitOffline") }));
+      if (r.ok && r.next) {
+        box.clear();
+        try { sessionStorage.removeItem(posKey(id)); } catch { /* storage blocked */ }
+        window.location.assign(r.next);
+        return;
       }
-      setSave("saved");
-      setSaveErr(null);
-    } finally {
-      flushing.current = false;
+      setSubmitErr(r.error ?? t("exam.errSubmit"));
     }
-  }, [session.session_id]);
+    busy.current = false;
+    if (alive.current) setSubmitting(false);
+  }, [box, clock, deadline, id, t]);
+  useEffect(() => { submitRef.current = (auto) => void doSubmit(auto); }, [doSubmit]);
 
-  const queue = useCallback((itemId: string, answer: ExamAnswer | null, flagged: boolean) => {
-    pending.current.set(itemId, { answer, flagged });
-    void flush();
-  }, [flush]);
-
-  const doSubmit = useCallback(() => {
-    startSubmit(async () => {
-      await flush();
-      const r = await submitAction(session.session_id);
-      if (r?.error) setSubmitErr(r.error);
-    });
-  }, [flush, session.session_id]);
-
+  const autoSubmitted = useRef(false);
   useEffect(() => {
-    const t = setInterval(() => {
-      const l = deadline - (Date.now() + skew.current);
+    const timer = setInterval(() => {
+      const l = deadline - clock.now();
       setLeft(l);
-      if (pending.current.size && !flushing.current) void flush();
-      if (l <= 0 && !autoSubmitted.current) {
+      if (l <= 0 && !autoSubmitted.current && !busy.current) {
         autoSubmitted.current = true;
-        doSubmit();
+        void doSubmit(true);
       }
-    }, 1000);
-    return () => clearInterval(t);
-  }, [deadline, flush, doSubmit]);
-
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (pending.current.size) e.preventDefault(); };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+    }, 500);
+    return () => clearInterval(timer);
+  }, [deadline, clock, doSubmit]);
 
   const item = items[idx];
   const mode = modeOf(item);
@@ -133,7 +134,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
     const cur = selectedOf(answers[item.item_id]);
     let sel: string[];
     if (mode === "multi") sel = cur.includes(key) ? cur.filter((k) => k !== key) : [...cur, key].sort();
-    else sel = cur[0] === key ? [] : [key];
+    else sel = [key]; // tapping the same choice again must not clear it
     setAnswer(sel.length ? { selected: sel } : null);
   }, [answers, item, mode, setAnswer]);
 
@@ -181,9 +182,7 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
         <span className="badge">{session.population}</span>
         {session.test_only && <span className="badge !bg-amber-100 !text-amber-800">{t("exam.testOnly")}</span>}
         <span className="text-sm">{t("exam.answered", { n: answered, total: items.length })}{flagged ? <> · {t("exam.flaggedCount", { n: flagged })}</> : null}</span>
-        <span className="text-xs text-slate-500" aria-live="polite">
-          {save === "saving" ? t("exam.saving") : save === "saved" ? t("exam.saved") : save === "error" ? <span className="text-red-600">{t("exam.saveRetry")}{saveErr ? `: ${saveErr}` : ""}</span> : ""}
-        </span>
+        <SaveStatus state={save} />
         <div className="ml-auto flex items-center gap-3">
           <label className="flex items-center gap-1 text-xs text-slate-500">
             <span className="hidden sm:inline">{t("exam.contentLang")}</span>
@@ -197,6 +196,8 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
           <button type="button" className="btn" onClick={() => setConfirm(true)} disabled={submitting}>{t("exam.submit")}</button>
         </div>
       </div>
+
+      <ConnectionNotice state={save} />
 
       <div className="grid gap-4 lg:grid-cols-[1fr_260px]">
         <article className="card space-y-4">
@@ -244,10 +245,10 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
             <button type="button" className="btn-ghost" disabled={idx === 0} onClick={() => setIdx(idx - 1)}>{t("exam.prevQ")}</button>
             <button type="button" className="btn-ghost" disabled={idx === items.length - 1} onClick={() => setIdx(idx + 1)}>{t("exam.nextQ")}</button>
           </div>
-          <p className="text-xs text-slate-400">{t("exam.shortcuts")}</p>
+          <p className="hidden text-xs text-slate-400 sm:block">{t("exam.shortcuts")}</p>
         </article>
 
-        <nav className="card h-fit" aria-label={t("exam.listAria")}>
+        <nav className="card h-fit lg:sticky lg:top-24 lg:max-h-[calc(100vh-19rem)] lg:overflow-y-auto" aria-label={t("exam.listAria")}>
           <p className="mb-2 text-sm font-semibold">{t("exam.list")}</p>
           <div className="grid grid-cols-8 gap-1 lg:grid-cols-6">
             {items.map((it, i) => (
@@ -278,12 +279,19 @@ export function ExamRunner({ session, serverNow }: { session: ExamSession; serve
             {submitErr && <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{submitErr}</p>}
             <div className="flex justify-end gap-2">
               <button type="button" className="btn-ghost" onClick={() => setConfirm(false)} disabled={submitting}>{t("exam.keepGoing")}</button>
-              <button type="button" className="btn" onClick={doSubmit} disabled={submitting}>{submitting ? t("exam.submitting") : t("exam.submit")}</button>
+              <button type="button" className="btn" onClick={() => void doSubmit(false)} disabled={submitting}>{submitting ? t("exam.submitting") : t("exam.submit")}</button>
             </div>
           </div>
         </div>
       )}
-      {submitting && !confirm && <p className="text-sm text-slate-500">{t("exam.autoSubmitting")}</p>}
+      {submitting && !confirm && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4" role="alertdialog" aria-modal="true">
+          <div className="card max-w-md space-y-2 text-center">
+            <p className="font-semibold">{t("exam.autoSubmitting")}</p>
+            {submitErr && <p className="text-sm text-amber-800">{submitErr} {t("room.retrying")}</p>}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

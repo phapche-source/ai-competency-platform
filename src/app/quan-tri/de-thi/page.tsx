@@ -1,5 +1,8 @@
 import { createUserClient } from "@/lib/supabase/server";
+import Link from "next/link";
 import { AssembleButton, FormStep } from "./form-buttons";
+import { FORM_ROLES } from "./shared";
+import { itemCounts } from "@/lib/bank/coverage";
 import { getSessionUser, hasAnyRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
 import type { MessageKey } from "@/i18n/config";
@@ -15,19 +18,20 @@ export default async function Forms() {
   const user = await getSessionUser();
   // Same roles as the database functions behind each button.
   const can = {
+    preview: hasAnyRole(user, FORM_ROLES),
     assemble: hasAnyRole(user, ["BLUEPRINT_OWNER", "PRODUCT_OWNER", "PSYCHOMETRIC_LEAD"]),
     submit: hasAnyRole(user, ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER"]),
     approve: hasAnyRole(user, ["EXAM_OPS", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "CHIEF_RATER"]),
     seal: hasAnyRole(user, ["EXAM_OPS", "EXAM_BOARD", "BLUEPRINT_OWNER", "PSYCHOMETRIC_LEAD", "PRODUCT_OWNER", "TECH_LEAD"]),
   };
   const formStatus = (s: string) => { const k = `adm.formStatus.${s}` as MessageKey; const v = t(k); return v === k ? s : v; };
-  const [{ data: bps, error: bpErr }, { data: forms, error: fErr }, { data: activeItems }] = await Promise.all([
+  const [{ data: bps, error: bpErr }, { data: forms, error: fErr }, items] = await Promise.all([
     supabase.from("blueprints").select("id,blueprint_code,population_framework_code,total_items,duration_minutes,status").like("blueprint_code", "VT-THEORY-%").neq("status", "RETIRED").order("blueprint_code"),
     supabase.from("exam_forms").select("id,blueprint_id,form_code,status,item_count,generated_at,sealed_at,sealed_hash").order("generated_at", { ascending: false }),
-    supabase.from("items").select("population_framework_code").eq("status", "ACTIVE").eq("item_kind", "THEORY_MCQ"),
+    itemCounts(),
   ]);
   const ready = new Map<string, number>();
-  for (const i of activeItems ?? []) ready.set(i.population_framework_code, (ready.get(i.population_framework_code) ?? 0) + 1);
+  for (const i of items) if (i.population && i.status === "ACTIVE" && i.kind === "THEORY_MCQ") ready.set(i.population, (ready.get(i.population) ?? 0) + i.n);
 
   return (
     <div className="space-y-5">
@@ -50,7 +54,7 @@ export default async function Forms() {
             </div>
             {can.assemble && <AssembleButton blueprintId={b.id} blueprintCode={b.blueprint_code} />}
             {mine.length > 0 && (
-              <table className="tbl">
+              <div className="overflow-x-auto"><table className="tbl">
                 <thead><tr><th>{t("adm.fmCode")}</th><th>{t("adm.fmCount")}</th><th>{t("adm.status")}</th><th>{t("adm.fmActions")}</th></tr></thead>
                 <tbody>
                   {mine.map((f) => (
@@ -59,6 +63,7 @@ export default async function Forms() {
                       <td>{f.item_count}/{b.total_items}</td>
                       <td>{formStatus(f.status)}{f.sealed_hash && <span className="ml-1 font-mono text-[10px] text-slate-400" title={f.sealed_hash}>#{f.sealed_hash.slice(0, 8)}</span>}</td>
                       <td className="space-x-2">
+                        {can.preview && <Link className="btn-ghost !px-2 !py-1 text-xs" href={`/quan-tri/de-thi/${f.id}`}>{t("fp.view")}</Link>}
                         {can.submit && ["draft", "generated"].includes(f.status) && <FormStep formId={f.id} step="submit" label={t("adm.fmSubmit")} />}
                         {can.approve && ["under_review", "approved"].includes(f.status) && <><FormStep formId={f.id} step="approve" label={t("adm.fmApprove")} /><FormStep formId={f.id} step="reject" label={t("adm.fmReject")} ghost /></>}
                         {can.seal && f.status === "approved" && <FormStep formId={f.id} step="seal" label={t("adm.fmSeal")} />}
@@ -66,7 +71,7 @@ export default async function Forms() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+              </table></div>
             )}
           </section>
         );

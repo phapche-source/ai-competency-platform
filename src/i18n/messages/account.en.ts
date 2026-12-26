@@ -4,7 +4,8 @@ type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const accountEn: Shape<typeof accountVi> = {
   acct: {
-    signupLead: "Your account receives the confirmation email, shows your admission ticket and lets you sit the exam. After you click Create account we send you a confirmation email.",
+    menu: "My account", signedInTitle: "You are already signed in", signedInAs: "Signed in as", switchNote: "Want to use or create another account? Sign out first.",
+    signupLead: "Your account receives the confirmation email, shows your admission ticket and lets you sit the exam. After you sign up, we send you a confirmation email.",
     termsPre: "I have read and agree to the", and: "and",
     termsRequired: "Please tick the box to accept the Terms of Use and Privacy Policy.",
     rateLimited: "Too many emails were sent just now. Please wait a few minutes and try again.",

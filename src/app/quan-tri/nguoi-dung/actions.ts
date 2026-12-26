@@ -52,7 +52,7 @@ export async function cancelInviteAction(id: string) {
   await requireRole(ROLE_ADMINS);
   if (!z.string().uuid().safeParse(id).success) return { error: (await getT()).t("adm.err.BAD_PARAM") };
   const supabase = await createUserClient();
-  const { error } = await supabase.from("role_invitations").update({ status: "CANCELLED" }).eq("id", id).eq("status", "PENDING");
+  const { error } = await supabase.from("role_invitations").update({ status: "REVOKED" }).eq("id", id).eq("status", "PENDING");
   if (error) return { error: error.message };
   revalidatePath("/quan-tri/nguoi-dung");
   return { ok: true };

@@ -25,15 +25,16 @@ export async function PracticalResult({ r }: { r: MyPracticalResult }) {
   const out = outcome(r.final);
   const tasks = f.tasks ?? [];
   const parts = tasks.length + (f.part1?.fr_max ? 1 : 0);
-  const partsDone = tasks.filter((x) => x.state === "FINAL").length + (f.part1?.fr_max && f.part1.fr_state === "FINAL" ? 1 : 0);
+  const partsDone = tasks.filter((x) => ["FINAL", "MARKED"].includes(x.state ?? "")).length + (f.part1?.fr_max && f.part1.fr_state === "FINAL" ? 1 : 0);
   const signed = r.signatures ?? 0;
   const cred = r.credential;
-  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale)) : "");
-  const ratingDone = f.state === "FINAL";
+  const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "");
+  const waitingBoard = f.state === "AWAITING_BOARD"; // marked, marks stay hidden until the board has signed
+  const ratingDone = f.state === "FINAL" || waitingBoard;
   const boardDone = !!r.decided || signed >= 2;
 
   const outText = {
-    pending: t("pres.outPending"), third: t("pres.outThird"),
+    pending: t(waitingBoard ? "ops.pracWaitBoard" : "pres.outPending"), third: t("pres.outThird"),
     pass: t(r.decided ? "pres.outPassDecided" : "pres.outPass", { level: f.proposed_level ?? r.level }),
     fail: t("pres.outFail", { level: r.level }), critical: t("pres.outCritical"),
   }[out];
@@ -79,7 +80,7 @@ export async function PracticalResult({ r }: { r: MyPracticalResult }) {
                 <span className="ml-1 text-xs text-slate-500">· {x.status === "submitted" ? t("pres.taskSubmitted") : t("pres.taskOpen")}</span>
               </td>
               <td className="text-right">
-                {x.state === "FINAL" ? t("pres.points", { p: r1(x.points ?? 0), m: r1(x.marks ?? 0) })
+                {x.state === "MARKED" ? <span className="text-slate-500">{t("ops.pracMarked")}</span> : x.state === "FINAL" ? t("pres.points", { p: r1(x.points ?? 0), m: r1(x.marks ?? 0) })
                   : <span className="text-slate-500">{x.state === "AWAITING_THIRD_RATER" ? t("pres.third") : t("pres.pending")}</span>}
               </td>
             </tr>

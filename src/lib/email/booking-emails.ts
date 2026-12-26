@@ -1,7 +1,7 @@
 import { dateLocale } from "@/i18n/config";
 import "server-only";
 import QRCode from "qrcode";
-import { centerText, formatExamDate, formatVnd, mapsUrl, shiftLabel, vietQrUrl, type BookingCard } from "@/lib/booking/types";
+import { centerText, formatExamDate, formatVnd, mapsUrl, REFUND_POLICY_URL, shiftLabel, vietQrUrl, type BookingCard } from "@/lib/booking/types";
 import { esc, sendEmail, type Attachment, type SendResult } from "./resend";
 
 export const BRAND = "#0052CC";
@@ -90,7 +90,7 @@ function ics(b: BookingCard) {
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AIVAC//V-THRIVE//VI", "METHOD:PUBLISH",
     "BEGIN:VTIMEZONE", "TZID:Asia/Ho_Chi_Minh", "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:+0700", "TZOFFSETTO:+0700", "END:STANDARD", "END:VTIMEZONE",
-    "BEGIN:VEVENT", `UID:${b.booking_code}@aivac.vn`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    "BEGIN:VEVENT", `UID:${b.booking_code}@aivac.vn`, `SEQUENCE:${Math.floor(Date.now() / 60000) - 29000000}`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
     `DTSTART;TZID=Asia/Ho_Chi_Minh:${icsDate(b.exam_date, b.checkin_time ?? b.start_time)}`,
     `DTEND;TZID=Asia/Ho_Chi_Minh:${icsDate(b.exam_date, b.end_time)}`,
     `SUMMARY:V-THRIVE ${b.framework_code ?? ""} — ${b.candidate_code}`,
@@ -180,4 +180,81 @@ ${qr ? `<p style="text-align:center"><img src="${esc(qr)}" alt="VietQR" width="2
     `${l.payContent}: ${b.transfer_reference}`, "", l.payNote, "", `${l.portal}: ${ticket}`, "", l.sign,
   ].join("\n");
   return sendEmail({ to: b.email, subject: l.receiptSubject(b), html, text, idempotencyKey: `receipt-${b.id}` });
+}
+
+const CHANGE = {
+  vi: {
+    movedSubject: (c: string) => `Lịch thi V-THRIVE của bạn đã đổi — ${c}`,
+    movedLead: "Lịch thi của bạn đã được đổi. Vui lòng dùng lịch và địa điểm mới dưới đây. Mã QR check-in vẫn là mã này.",
+    old: "Lịch cũ (không còn dùng)", new: "Lịch thi mới", fee: "Phí đổi lịch",
+    cancelSubject: (c: string) => `Đã hủy đăng ký thi V-THRIVE — ${c}`,
+    cancelLead: "Đăng ký thi dưới đây đã được hủy.",
+    refund: (a: string) => `AIVAC sẽ hoàn ${a} về tài khoản đã chuyển lệ phí, theo chính sách hủy, đổi, hoàn tiền.`,
+    noRefund: "Theo chính sách hủy, đổi, hoàn tiền, đăng ký này không được hoàn lệ phí.",
+    policy: "Xem chính sách", ask: "Nếu bạn không yêu cầu việc này, hãy trả lời thư này hoặc gọi 0786 751 313.",
+  },
+  en: {
+    movedSubject: (c: string) => `Your V-THRIVE exam schedule has changed — ${c}`,
+    movedLead: "Your exam has been moved. Please use the new schedule and venue below. Your check-in QR code stays the same.",
+    old: "Previous schedule (no longer valid)", new: "New exam schedule", fee: "Change fee",
+    cancelSubject: (c: string) => `Your V-THRIVE registration was cancelled — ${c}`,
+    cancelLead: "The exam registration below has been cancelled.",
+    refund: (a: string) => `AIVAC will refund ${a} to the account that paid the fee, under the cancellation and refund policy.`,
+    noRefund: "Under the cancellation and refund policy, this registration is not refundable.",
+    policy: "Read the policy", ask: "If you did not ask for this, please reply to this email or call +84 786 751 313.",
+  },
+} as const;
+
+/** The exam was moved to another session: new schedule, same check-in QR, new calendar file. */
+export async function sendBookingMoved(raw: BookingCard, change: { old_date: string; old_time: string | null; fee_vnd: number }): Promise<SendResult> {
+  const b = localize(raw);
+  const l = lang(b);
+  const c = b.locale === "vi" ? CHANGE.vi : CHANGE.en;
+  const confirmed = b.hold_status === "CONFIRMED";
+  const ticket = `${portalUrl()}/dang-ky-thi/${encodeURIComponent(b.booking_code)}`;
+  const map = mapsUrl(b.center_address, b.center_name);
+  const before = `${formatExamDate(change.old_date, b.locale)}${change.old_time ? ` · ${change.old_time}` : ""}`;
+  const html = shell(`
+<p>${esc(l.hello(b.full_name))}</p><p>${esc(c.movedLead)}</p>
+<h2 style="font-size:16px;margin:20px 0 6px">${esc(c.new)}</h2>
+<table style="border-collapse:collapse">
+${row(l.candidateCode, esc(b.candidate_code), true)}${row(l.date, esc(formatExamDate(b.exam_date, b.locale)), true)}${row(l.time, esc(timeRange(b)), true)}
+${b.checkin_time ? row(l.checkin, esc(b.checkin_time)) : ""}${b.room_name ? row(l.room, esc(b.room_name)) : ""}
+${row(l.place, `<b>${esc(b.center_name)}</b><br>${esc(b.center_address ?? "")}<br><a href="${esc(map)}" style="color:${BRAND}">${esc(l.map)}</a>`)}
+${row(c.old, `<s>${esc(before)}</s>`)}${change.fee_vnd > 0 ? row(c.fee, esc(formatVnd(change.fee_vnd))) : ""}
+</table>
+${confirmed ? `<p style="text-align:center"><img src="cid:checkin-qr" alt="${esc(b.candidate_code)}" width="180" height="180"></p>` : ""}
+<p><a href="${esc(ticket)}" style="display:inline-block;background:${BRAND};color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px">${esc(l.portal)}</a></p>
+<p style="font-size:13px;color:#64748b">${esc(c.ask)}</p>
+<p style="white-space:pre-line">${esc(l.sign)}</p>`);
+  const text = [
+    l.hello(b.full_name), "", c.movedLead, "", `${l.candidateCode}: ${b.candidate_code}`,
+    `${l.date}: ${formatExamDate(b.exam_date, b.locale)}`, `${l.time}: ${timeRange(b)}`, `${l.place}: ${b.center_name}, ${b.center_address ?? ""}`,
+    `${c.old}: ${before}`, change.fee_vnd > 0 ? `${c.fee}: ${formatVnd(change.fee_vnd)}` : "", "", `${l.portal}: ${ticket}`, "", c.ask, "", l.sign,
+  ].join("\n");
+  const attachments: Attachment[] = [{ filename: `lich-thi-${b.candidate_code}.ics`, content: ics(b), contentType: "text/calendar" }];
+  if (confirmed) attachments.push({ filename: "checkin-qr.png", content: await QRCode.toBuffer(checkinQrText(b), { width: 360, margin: 1, errorCorrectionLevel: "M" }), contentType: "image/png", contentId: "checkin-qr" });
+  return sendEmail({ to: b.email, subject: c.movedSubject(b.candidate_code), html, text, attachments, idempotencyKey: `moved-${b.id}-${change.old_date}-${change.old_time}-${b.exam_date}-${b.start_time}-${b.center_code}` });
+}
+
+/** The registration was cancelled by staff, with the refund that follows from the policy. */
+export async function sendBookingCancelled(raw: BookingCard, refund: { paid: boolean; refund_vnd: number }): Promise<SendResult> {
+  const b = localize(raw);
+  const l = lang(b);
+  const c = b.locale === "vi" ? CHANGE.vi : CHANGE.en;
+  const money = !refund.paid ? "" : refund.refund_vnd > 0 ? c.refund(formatVnd(refund.refund_vnd)) : c.noRefund;
+  const html = shell(`
+<p>${esc(l.hello(b.full_name))}</p><p>${esc(c.cancelLead)}</p>
+<table style="border-collapse:collapse">
+${row(l.candidateCode, esc(b.candidate_code), true)}${row(l.bookingCode, esc(b.booking_code))}
+${row(l.date, esc(formatExamDate(b.exam_date, b.locale)))}${row(l.time, esc(timeRange(b)))}${row(l.place, esc(b.center_name))}
+</table>
+${money ? `<p>${esc(money)} <a href="${esc(REFUND_POLICY_URL)}" style="color:${BRAND}">${esc(c.policy)}</a></p>` : ""}
+<p style="font-size:13px;color:#64748b">${esc(c.ask)}</p>
+<p style="white-space:pre-line">${esc(l.sign)}</p>`);
+  const text = [
+    l.hello(b.full_name), "", c.cancelLead, "", `${l.candidateCode}: ${b.candidate_code}`, `${l.bookingCode}: ${b.booking_code}`,
+    `${l.date}: ${formatExamDate(b.exam_date, b.locale)} ${timeRange(b)}`, "", money ? `${money} ${REFUND_POLICY_URL}` : "", "", c.ask, "", l.sign,
+  ].join("\n");
+  return sendEmail({ to: b.email, subject: c.cancelSubject(b.candidate_code), html, text, idempotencyKey: `cancelled-${b.id}` });
 }

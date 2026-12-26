@@ -10,7 +10,7 @@ export async function generateMetadata() {
 export default async function MyCredentialsPage() {
   const { t, locale } = await getT();
   const list = await myCredentials();
-  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale)) : "—");
+  const date = (d?: string | null) => (d ? new Date(d).toLocaleDateString(dateLocale(locale), { timeZone: "Asia/Ho_Chi_Minh" }) : "—");
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t("cred.mine")}</h1>

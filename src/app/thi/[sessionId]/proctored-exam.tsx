@@ -1,65 +1,115 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useT } from "@/i18n/client";
 import { dateLocale, type MessageKey } from "@/i18n/config";
 import type { ExamSession } from "@/lib/exam/theory";
 import { captureJpeg, countFaces, isLookingAway, loadFaceLandmarker, openMedia, Proctor, type FaceReading, type ProctorMode } from "@/lib/proctor/engine";
 import type { ProctorEventType } from "@/lib/proctor/types";
-import { proctorEventAction, proctorSnapshotAction } from "../proctor-actions";
+import type { ProctorResult } from "@/lib/proctor/record";
+import { ExamClock } from "@/components/exam-clock";
 import { beginAction } from "../actions";
 import { ExamRunner } from "./exam-runner";
 import { DeviceTest, type DeviceReport } from "./device-test";
 import type { CheckinIdentity } from "@/lib/candidate/profile";
 
-type Stage = "devices" | "checkin" | "exam";
+type Stage = "devices" | "checkin" | "resume" | "exam";
 
-export function ProctoredExam({ session, serverNow, identity }: { session: ExamSession; serverNow: number; identity: CheckinIdentity }) {
+async function sendRecord(sessionId: string, fd: FormData): Promise<ProctorResult> {
+  const r = await fetch(`/api/thi/${sessionId}/giam-sat`, { method: "POST", body: fd, signal: AbortSignal.timeout(30_000) });
+  return (await r.json()) as ProctorResult;
+}
+
+export function ProctoredExam({ session, serverNow, identity, resume }: { session: ExamSession; serverNow: number; identity: CheckinIdentity; resume: boolean }) {
+  const [begun, setBegun] = useState<ExamSession | null>(null);
+  const current = begun ?? session;
   return (
-    <Proctored sessionId={session.session_id} mode="theory" identity={identity}>
-      {session.started_at ? <ExamRunner session={session} serverNow={serverNow} /> : <StartClock sessionId={session.session_id} />}
+    <Proctored sessionId={session.session_id} mode="theory" identity={identity} serverNow={serverNow} resume={resume}>
+      {current.started_at ? <ExamRunner session={current} /> : <StartClock sessionId={session.session_id} onStarted={setBegun} />}
     </Proctored>
   );
 }
 
-/** Shown once check-in is done: starts the clock, then reloads the page data so the questions arrive. */
-function StartClock({ sessionId }: { sessionId: string }) {
+/** Shown once check-in is done: starts the clock and opens the paper. */
+function StartClock({ sessionId, onStarted }: { sessionId: string; onStarted: (s: ExamSession) => void }) {
   const { t } = useT();
-  const router = useRouter();
+  const asked = useRef(false);
   const [err, setErr] = useState<string | null>(null);
   const begin = useCallback(async () => {
     setErr(null);
-    const r = await beginAction(sessionId).catch((e) => ({ error: String(e) }));
-    if ("error" in r && r.error) setErr(r.error);
-    else router.refresh();
-  }, [sessionId, router]);
-  useEffect(() => { void begin(); }, [begin]);
+    const r = await beginAction(sessionId).catch(() => ({ error: t("room.startOffline") }));
+    if ("session" in r && r.session) onStarted(r.session);
+    else setErr(r.error ?? t("room.startOffline"));
+  }, [sessionId, onStarted, t]);
+  useEffect(() => {
+    if (asked.current) return; // one request, however often the page redraws
+    asked.current = true;
+    void begin();
+  }, [begin]);
   return (
     <div className="card space-y-3 text-center">
-      <p>{err ?? t("ops.startingClock")}</p>
-      {err && <button type="button" className="btn mx-auto" onClick={() => void begin()}>{t("ops.retry")}</button>}
+      <p>{err ?? t("room.startingClock")}</p>
+      {err && <button type="button" className="btn mx-auto" onClick={() => void begin()}>{t("room.retry")}</button>}
     </div>
   );
 }
 
 /** Device test, then check-in, then render children with the proctoring panel running. */
-export function Proctored({ sessionId, mode, identity, children }: { sessionId: string; mode: ProctorMode; identity: CheckinIdentity; children: React.ReactNode }) {
-  const [stage, setStage] = useState<Stage>("devices");
+export function Proctored({ sessionId, mode, identity, serverNow, resume = false, children }: {
+  sessionId: string; mode: ProctorMode; identity: CheckinIdentity; serverNow: number;
+  /** The candidate checked in on this browser and the clock is running: one click takes them back. */
+  resume?: boolean; children: React.ReactNode;
+}) {
+  // Decided once: the page data reloads when the clock starts, and by then the candidate has already checked in here.
+  const [resumed] = useState(resume);
+  const [stage, setStage] = useState<Stage>(resumed ? "resume" : "devices");
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [devices, setDevices] = useState<DeviceReport | null>(null);
   const [pendingServer, setPendingServer] = useState(false);
   useEffect(() => () => stream?.getTracks().forEach((t) => t.stop()), [stream]);
 
-  if (stage === "devices")
-    return <DeviceTest mode={mode} onDone={(s, report) => { setStream(s); setDevices(report); setStage("checkin"); }} />;
-  if (stage === "checkin" || !stream)
-    return <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
+  // The buttons that lead here sit low on the page; every step starts from its top.
+  useEffect(() => { window.scrollTo(0, 0); }, [stage]);
+
+  let body: React.ReactNode;
+  if (stage === "resume")
+    body = <Resume onDone={(s) => { setStream(s); setStage("exam"); }} fullscreen={mode === "theory"} />;
+  else if (stage === "devices")
+    body = <DeviceTest mode={mode} onDone={(s, report) => { setStream(s); setDevices(report); setStage("checkin"); }} />;
+  else if (stage === "checkin" || !stream)
+    body = <CheckIn sessionId={sessionId} mode={mode} identity={identity} stream={stream} setStream={setStream} devices={devices}
       onDone={(pending) => { setPendingServer(pending); setStage("exam"); }} />;
+  else
+    body = (
+      <>
+        <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} photoAtStart={resumed} />
+        <div data-exam-room className="pb-28 lg:pb-0">{children}</div>
+      </>
+    );
+  return <ExamClock serverNow={serverNow}>{body}</ExamClock>;
+}
+
+/** After a reload in the middle of an exam: reopen the camera and go straight back to the questions. */
+function Resume({ onDone, fullscreen }: { onDone: (s: MediaStream) => void; fullscreen: boolean }) {
+  const { t } = useT();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const go = async () => {
+    setBusy(true); setErr(false);
+    try {
+      if (fullscreen) await document.documentElement.requestFullscreen?.().catch(() => {});
+      onDone(await openMedia());
+    } catch {
+      setErr(true);
+      setBusy(false);
+    }
+  };
   return (
-    <>
-      <ProctorPanel sessionId={sessionId} mode={mode} stream={stream} pendingServer={pendingServer} />
-      {children}
-    </>
+    <div className="card mx-auto max-w-lg space-y-4 text-center">
+      <h1 className="text-xl font-bold">{t("room.resumeTitle")}</h1>
+      <p className="text-slate-600">{t("room.resumeText")}</p>
+      {err && <p className="text-sm text-red-600">{t("proctor.cameraDenied")}</p>}
+      <button type="button" className="btn mx-auto" disabled={busy} onClick={() => void go()}>{busy ? t("room.resuming") : t("room.resumeButton")}</button>
+    </div>
   );
 }
 
@@ -147,15 +197,15 @@ function CheckIn({ sessionId, mode, identity, stream, setStream, devices, onDone
       const fd = new FormData();
       fd.set("sessionId", sessionId); fd.set("kind", "checkin"); fd.set("photo", jpeg, "checkin.jpg");
       fd.set("faces", String(faces)); fd.set("detail", JSON.stringify({ consent: true, identity_confirmed: true, model, ua: navigator.userAgent.slice(0, 160), devices }));
-      const r = await proctorSnapshotAction(fd);
+      const r = await sendRecord(sessionId, fd);
       if (r.ok && r.score != null && r.score < 0.6 && tries.current < 2) {
         tries.current += 1;
         setErr(t("proctor.mismatch", { pct: Math.round(r.score * 100), n: 3 - tries.current }));
       } else if (r.ok) onDone(false);
       else if (r.notReady) onDone(true);
-      else setErr(t("proctor.uploadError", { msg: r.error }));
-    } catch (e) {
-      setErr(t("proctor.uploadError", { msg: String(e) }));
+      else setErr(t("room.photoFailed"));
+    } catch {
+      setErr(t("room.photoFailed"));
     } finally {
       setBusy(false);
     }
@@ -224,7 +274,7 @@ function IdentityCard({ identity, isMe, setIsMe }: { identity: CheckinIdentity; 
         {t("proctor.idMissing")} <a className="font-semibold underline" href="/ho-so">{t("profile.nav")}</a>
       </p>
     );
-  const dob = identity.dob ? new Date(identity.dob).toLocaleDateString(dateLocale(locale)) : "—";
+  const dob = identity.dob ? new Date(identity.dob).toLocaleDateString(dateLocale(locale), { timeZone: "UTC" }) : "—";
   return (
     <div className="rounded-lg border border-slate-200 p-3 text-sm">
       <p className="mb-2 font-semibold">{t("proctor.idTitle")}</p>
@@ -258,14 +308,14 @@ function Step({ ok, label }: { ok: boolean; label: string }) {
 
 type Toast = { id: number; type: ProctorEventType };
 
-function ProctorPanel({ sessionId, mode, stream, pendingServer }: { sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean }) {
+function ProctorPanel({ sessionId, mode, stream, pendingServer, photoAtStart }: { sessionId: string; mode: ProctorMode; stream: MediaStream; pendingServer: boolean; photoAtStart: boolean }) {
   const { t } = useT();
   const video = useVideo(stream);
   const [count, setCount] = useState(0);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [reading, setReading] = useState<FaceReading | null>(null);
   const [fsLost, setFsLost] = useState(false);
-  const outbox = useRef<FormData[]>([]);
+  const outbox = useRef<{ fd: FormData; tries: number }[]>([]);
   const sending = useRef(false);
 
   const flush = useCallback(async () => {
@@ -273,15 +323,27 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer }: { sessionId: s
     sending.current = true;
     try {
       while (outbox.current.length) {
-        const fd = outbox.current[0];
-        const r = fd.has("type") ? await proctorEventAction(fd) : await proctorSnapshotAction(fd);
-        if (!r.ok && !r.notReady && r.error !== "BAD_INPUT") return; // retry later
+        const job = outbox.current[0];
+        const r = await sendRecord(sessionId, job.fd).catch(() => null);
+        if (!r) return; // no connection: keep everything and try again later
+        // A record the server keeps refusing must not hold back the ones after it.
+        if (!r.ok && !r.notReady && r.error !== "BAD_INPUT" && ++job.tries < 5) return;
         outbox.current.shift();
       }
     } finally {
       sending.current = false;
     }
-  }, []);
+  }, [sessionId]);
+
+  const enqueue = useCallback((fd: FormData) => {
+    outbox.current.push({ fd, tries: 0 });
+    // Long outage: photos take memory, so the oldest periodic one goes first; events are always kept.
+    if (outbox.current.length > 60) {
+      const i = outbox.current.findIndex((j, n) => n > 0 && !j.fd.has("type"));
+      if (i > 0) outbox.current.splice(i, 1);
+    }
+    void flush();
+  }, [flush]);
 
   useEffect(() => {
     const v = video.current;
@@ -290,10 +352,9 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer }: { sessionId: s
     const p = new Proctor(v, stream, {
       onEvent: (e, photo) => {
         const fd = new FormData();
-        fd.set("sessionId", sessionId); fd.set("type", e.type); fd.set("detail", JSON.stringify(e.detail ?? {}));
+        fd.set("sessionId", sessionId); fd.set("type", e.type); fd.set("detail", JSON.stringify({ ...e.detail, at: new Date(e.at).toISOString() }));
         if (photo) fd.set("photo", photo, "event.jpg");
-        outbox.current.push(fd);
-        void flush();
+        enqueue(fd);
         if (e.type !== "SNAPSHOT_FAILED" && e.detail?.severity !== "info") {
           setCount((c) => c + 1);
           const toast = { id: ++id, type: e.type };
@@ -304,21 +365,28 @@ function ProctorPanel({ sessionId, mode, stream, pendingServer }: { sessionId: s
       onSnapshot: (kind, jpeg) => {
         const fd = new FormData();
         fd.set("sessionId", sessionId); fd.set("kind", kind); fd.set("photo", jpeg, "snap.jpg");
-        outbox.current.push(fd);
-        void flush();
+        enqueue(fd);
       },
       onReading: setReading,
       onFullscreenLost: () => { if (mode === "theory") setFsLost(true); },
     }, mode);
     void p.start();
+    // Back after a reload: one photo now, so the identity check has no gap.
+    const first = photoAtStart ? setTimeout(async () => {
+      const jpeg = await captureJpeg(v, 640, 0.85).catch(() => null);
+      if (!jpeg) return;
+      const fd = new FormData();
+      fd.set("kind", "checkin"); fd.set("photo", jpeg, "resume.jpg"); fd.set("detail", JSON.stringify({ resumed: true, at: new Date().toISOString() }));
+      enqueue(fd);
+    }, 1500) : undefined;
     const retry = setInterval(() => void flush(), 10_000);
-    return () => { p.stop(); clearInterval(retry); };
-  }, [sessionId, stream, video, flush, mode]);
+    return () => { p.stop(); clearInterval(retry); clearTimeout(first); };
+  }, [sessionId, stream, video, flush, enqueue, mode, photoAtStart]);
 
   const ok = reading ? reading.faces === 1 && !reading.lookingAway : true;
   return (
     <>
-      <div className="fixed bottom-3 right-3 z-30 w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
+      <div className="fixed bottom-3 right-3 z-30 w-28 sm:w-44 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg">
         <video ref={video} muted playsInline className="aspect-[4/3] w-full -scale-x-100 bg-slate-900 object-cover" />
         <div className="flex items-center justify-between px-2 py-1 text-[11px]">
           <span className="flex items-center gap-1"><span className={`h-2 w-2 rounded-full ${ok ? "bg-emerald-500" : "bg-amber-500"}`} />{t("proctor.monitoring")}</span>

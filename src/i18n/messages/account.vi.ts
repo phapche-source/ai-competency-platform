@@ -1,7 +1,8 @@
 /** Sign-up, sign-in, password reset and legal pages (vi). Merged into vi.ts. */
 const accountVi = {
   acct: {
-    signupLead: "Tài khoản dùng để nhận thư xác nhận, xem phiếu dự thi và vào thi. Sau khi bấm Tạo tài khoản, bạn sẽ nhận một email xác nhận.",
+    menu: "Tài khoản của tôi", signedInTitle: "Bạn đã đăng nhập", signedInAs: "Đang đăng nhập bằng", switchNote: "Muốn dùng hoặc tạo tài khoản khác? Hãy đăng xuất trước.",
+    signupLead: "Tài khoản dùng để nhận thư xác nhận, xem phiếu dự thi và vào thi. Sau khi đăng ký, bạn sẽ nhận một email xác nhận.",
     termsPre: "Tôi đã đọc và đồng ý với", and: "và",
     termsRequired: "Vui lòng đánh dấu đồng ý với Điều khoản sử dụng và Chính sách bảo mật.",
     rateLimited: "Hệ thống vừa gửi quá nhiều email. Vui lòng chờ vài phút rồi thử lại.",

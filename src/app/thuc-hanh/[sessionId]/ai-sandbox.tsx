@@ -20,7 +20,7 @@ export function AiSandbox({ sessionId, onExchange }: { sessionId: string; onExch
     if (!q || busy) return;
     const history: Turn[] = [...turns, { role: "user" as const, content: q }].slice(-20);
     setTurns(history); setInput(""); setBusy(true); setErr(null);
-    const r = await sandboxAction(sessionId, history);
+    const r = await sandboxAction(sessionId, history).catch(() => ({ ok: false as const, error: t("room.sandboxOffline") }));
     setBusy(false);
     if (r.ok) {
       setTurns([...history, { role: "assistant", content: r.text }]);

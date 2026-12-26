@@ -1,5 +1,6 @@
 import "server-only";
 import { publicClient } from "@/lib/supabase/public";
+import { ttlCache } from "@/lib/ttl-cache";
 
 export type Bi = Record<string, string>;
 export type NewsItem = {
@@ -8,10 +9,16 @@ export type NewsItem = {
 };
 
 export async function listNews(kind: "AIVAC" | "INTERNATIONAL" | null, limit = 20, offset = 0) {
-  const { data, error } = await publicClient().rpc("app_news_list", { p_kind: kind, p_limit: limit, p_offset: offset });
-  if (error) return { total: 0, items: [] as NewsItem[], error: error.message };
-  const d = data as { total: number; items: NewsItem[] };
-  return { total: d.total, items: d.items, error: null };
+  try {
+    const d = await ttlCache(`news:${kind}:${limit}:${offset}`, 60_000, async () => {
+      const { data, error } = await publicClient().rpc("app_news_list", { p_kind: kind, p_limit: limit, p_offset: offset });
+      if (error) throw new Error(error.message);
+      return data as { total: number; items: NewsItem[] };
+    });
+    return { total: d.total, items: d.items, error: null };
+  } catch (e) {
+    return { total: 0, items: [] as NewsItem[], error: e instanceof Error ? e.message : String(e) };
+  }
 }
 
 export async function getNews(id: string): Promise<NewsItem | null> {

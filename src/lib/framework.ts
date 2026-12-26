@@ -1,6 +1,9 @@
 import "server-only";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { publicClient } from "@/lib/supabase/public";
+import { getSessionUser } from "@/lib/auth";
 import { createUserClient } from "@/lib/supabase/server";
+import { ttlCache } from "@/lib/ttl-cache";
 
 export type Bilingual = { vi: string; en: string };
 export type Population = { code: string; name: Bilingual; description: string | null; minLevel: string | null; maxLevel: string | null; trackId: string | null };
@@ -13,14 +16,17 @@ export type PracticalSpec = { level: string; titleVi: string; titleEn: string; d
 /** Population (đối tượng) codes are fixed by V-THRIVE 1.2. */
 export const POPULATION_CODES = ["F1", "F2", "F3", "F4", "F5", "F6"] as const;
 
+/** Reference data that rarely changes: read once a minute per set of roles, because roles decide which rows are visible. */
 export async function loadFramework() {
-  // Signed-in users read through their own session (staff also see tracks); visitors use the anon client.
-  const user = await createUserClient();
-  const { data: auth } = await user.auth.getUser();
-  const db = auth.user ? user : publicClient();
+  const user = await getSessionUser().catch(() => null);
+  const who = user ? `user:${[...user.roles].sort().join(",")}` : "visitor";
+  return ttlCache(`framework:${who}`, 60_000, async () => readFramework(user ? await createUserClient() : publicClient(), Boolean(user)));
+}
+
+async function readFramework(db: SupabaseClient, signedIn: boolean) {
   const [pop, tracks, ref, comp, lv, bands, pls] = await Promise.all([
     db.from("population_profiles").select("population_code,name,name_vi,description,minimum_level,maximum_level"),
-    auth.user
+    signedIn
       ? db.from("tracks").select("id,code,name,name_en")
       : db.from("tracks").select("code,name,name_en").then((r) => ({ ...r, data: (r.data ?? []).map((t) => ({ ...t, id: null as string | null })) })),
     db.from("vthrive_reference").select("domain_code,name,focus,display_order"),

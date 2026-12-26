@@ -2,6 +2,7 @@ import { requireRole } from "@/lib/auth";
 import { examErrorText, getT } from "@/i18n/server";
 import { dateLocale, type MessageKey } from "@/i18n/config";
 import { filterSummary, loadSummary, summaryState, type SummaryRow } from "@/lib/exam/results";
+import { Pager, PAGE_SIZE, pageNumber } from "../pager";
 import { cleanQuery, LEVELS, POPULATIONS, STATES, SUMMARY_ROLES, type SummaryQuery } from "./shared";
 
 const r1 = (n: unknown) => Math.round(Number(n) * 10) / 10;
@@ -11,7 +12,8 @@ const STATE_CLS: Record<string, string> = {
 
 export default async function ScoreSummary({ searchParams }: { searchParams: Promise<SummaryQuery> }) {
   await requireRole(SUMMARY_ROLES);
-  const q = cleanQuery(await searchParams);
+  const sp = await searchParams;
+  const q = cleanQuery(sp);
   const { t, locale } = await getT();
   let data: { rows: SummaryRow[]; fallback: boolean };
   try {
@@ -23,6 +25,8 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
   const st = rows.map(summaryState);
   const decided = st.filter((s) => s === "pass" || s === "fail" || s === "critical").length;
   const passed = st.filter((s) => s === "pass").length;
+  const page = pageNumber(sp.p, rows.length);
+  const first = (page - 1) * PAGE_SIZE;
   const kpis: [MessageKey, string | number][] = [
     ["sum.kpiCandidates", new Set(rows.map((r) => r.email ?? r.registration_id)).size],
     ["ops.kpiAttempts", rows.length],
@@ -80,8 +84,8 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
               <th>{t("sum.tasks")}</th><th>{t("sum.total")}</th><th>{t("sum.result")}</th><th>{t("sum.board")}</th><th>{t("sum.credential")}</th>
             </tr></thead>
             <tbody>
-              {rows.map((r, i) => {
-                const p = r.practical; const f = p?.final ?? null; const s = st[i];
+              {rows.slice(first, first + PAGE_SIZE).map((r, i) => {
+                const p = r.practical; const f = p?.final ?? null; const s = st[first + i];
                 return (
                   <tr key={r.registration_id}>
                     <td>{r.candidate_name ?? "—"}<div className="text-xs text-slate-500">{[r.population, r.candidate_code, r.email].filter(Boolean).join(" · ")}</div></td>
@@ -104,6 +108,7 @@ export default async function ScoreSummary({ searchParams }: { searchParams: Pro
           </table>
         </div>
       )}
+      <Pager page={page} total={rows.length} query={q} />
       <p className="text-xs text-slate-500">{t("sum.testNote")}</p>
     </div>
   );

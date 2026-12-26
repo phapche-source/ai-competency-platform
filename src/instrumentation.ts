@@ -7,6 +7,8 @@
  */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // The server runs on UTC; dates written by server pages must show Vietnam time.
+  process.env.TZ ??= "Asia/Ho_Chi_Minh";
   await startExpiredExamSweep();
   await startLifecycleEmails();
   if ((process.env.NEWS_INGEST_SECRET ?? "").length < 24 || process.env.NEWS_AUTO === "off") return;

@@ -1,6 +1,7 @@
 import "server-only";
 import { createUserClient } from "@/lib/supabase/server";
-import { classify, ExamError, type ExamItem } from "./theory";
+import { inTurn } from "@/lib/gate";
+import { examCall, ExamError, type ExamItem } from "./theory";
 
 export type PracticalTask = {
   task_id: string; task_code: string; level_code: string; title_vi: string; title_en: string;
@@ -9,6 +10,8 @@ export type PracticalTask = {
 export type PracticalOptions = {
   theory_session_id: string | null; M: number | null; max_level: string | null; selectable_levels: string[];
   population: string | null; tasks: PracticalTask[];
+  /** The practical exam already started from this theory result, if any. */
+  practical?: { session_id: string; level: string; open: boolean } | null;
 };
 export type Submission = { text: string; files: string[]; ai_log: string; declaration: boolean; saved_at?: string | null; submitted_at?: string | null };
 export type TaskContent = {
@@ -42,21 +45,17 @@ export function taskSlots(s: PracticalSession): TaskSlot[] {
 }
 export const isProjectTask = (t: Pick<TaskSlot, "component_type">) => !!t.component_type?.endsWith("PROJECT_DEFENSE");
 
-async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {
-  const supabase = await createUserClient();
-  const { data, error } = await supabase.rpc(fn, args);
-  if (error) throw new ExamError(classify(error.message), error.message);
-  return data as T;
-}
+const call = <T,>(fn: string, args: Record<string, unknown> = {}) => examCall<T>(fn, args);
 
 export const practicalOptions = () => call<PracticalOptions>("app_practical_options");
 export const startPractical = (level: string, taskId: string) =>
-  call<{ session_id: string; deadline: string }>("app_practical_start", { p_level: level, p_task_id: taskId });
+  inTurn("start", 4, () => call<{ session_id: string; deadline: string }>("app_practical_start", { p_level: level, p_task_id: taskId }));
 export const loadPractical = (sessionId: string) => call<PracticalSession | null>("app_practical_session", { p_session_id: sessionId });
 export type SavePayload = { declaration?: boolean; seq?: number } & Partial<TaskWork>;
 export const savePractical = (sessionId: string, payload: SavePayload) => call<unknown>("app_practical_save", { p_session_id: sessionId, p_payload: payload });
 export const submitPractical = (sessionId: string) =>
-  call<{ ok: boolean; status?: string; already_submitted?: boolean; tasks?: { seq: number; status: string }[] }>("app_practical_submit", { p_session_id: sessionId });
+  inTurn("submit", 4, () =>
+    call<{ ok: boolean; status?: string; already_submitted?: boolean; tasks?: { seq: number; status: string }[] }>("app_practical_submit", { p_session_id: sessionId }));
 export const submitPracticalTask = (sessionId: string, seq: number) =>
   call<{ ok: boolean; seq: number; submitted_at: string | null }>("app_practical_submit_task", { p_session_id: sessionId, p_seq: seq });
 export const requestDefense = (sessionId: string, seq: number, preferredAt: string) =>

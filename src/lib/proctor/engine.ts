@@ -46,7 +46,10 @@ export function loadFaceLandmarker(): Promise<FL> {
       numFaces: 3,
       outputFaceBlendshapes: true,
     });
-  })();
+  })().catch((e) => {
+    landmarkerPromise = null; // a failed download may be tried again
+    throw e;
+  });
   return landmarkerPromise;
 }
 

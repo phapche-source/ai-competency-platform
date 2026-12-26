@@ -3,6 +3,7 @@ import bookingVi from "./booking.vi";
 import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
+import deskVi from "./desk.vi";
 
 const vi = {
   ...accountVi,
@@ -10,6 +11,7 @@ const vi = {
   ...siteVi,
   ...tlVi,
   ...opsVi,
+  ...deskVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
@@ -220,7 +222,7 @@ const vi = {
     part1: "Phần 1 · Câu hỏi tình huống", part1Detail: "{c}/{t} câu trắc nghiệm đúng", part1Free: "Tự luận: {p}/{m}", part1FreeWait: "Tự luận: đang chấm",
     task: "Nhiệm vụ {n}", pending: "Đang chấm", third: "Giám khảo thứ ba đang phân xử", points: "{p}/{m} điểm",
     total: "Tổng điểm", pct: "{pct}%", threshold: "Ngưỡng đạt: trên {pct}%",
-    outPending: "Bài của bạn đang được 2 giám khảo chấm độc lập theo rubric. Điểm tổng sẽ hiện khi cả hai chấm xong.",
+    outPending: "Bài của bạn đang được 2 giám khảo chấm độc lập theo rubric. Điểm và kết quả hiện sau khi Hội đồng thi ký.",
     outThird: "Điểm của hai giám khảo lệch nhau; giám khảo thứ ba đang chấm phân xử.",
     outPass: "Đạt cấp {level} (chờ Hội đồng thi ký kết luận).", outPassDecided: "Đạt cấp {level}. Hội đồng thi đã kết luận.",
     outFail: "Chưa đạt cấp {level}.", outCritical: "Không đạt do vi phạm điều kiện loại của rubric.",
@@ -287,7 +289,7 @@ const vi = {
     rtTotal: "Tổng điểm: {score}/{max}", rtSave: "Gửi điểm", rtSaving: "Đang gửi…", rtSaved: "Đã gửi điểm. {mod}", rtNeedAll: "Hãy chọn mức cho mọi tiêu chí và ghi nhận xét.",
     rtModPending: "Đang chờ giám khảo còn lại.", rtModAgreed: "Hai giám khảo thống nhất.", rtModThird: "Điểm lệch, đã giao giám khảo phân xử.", rtNotReady: "Phần chấm thi trong cơ sở dữ liệu (app_07) chưa được áp dụng.",
     dcTitle: "Kết luận cấp và cấp chứng chỉ", dcLead: "Hội đồng thi xem điểm thực hành đã thống nhất, so với ngưỡng đạt của cấp. Cần 2 thành viên khác nhau ký; chữ ký thứ hai sẽ chốt kết quả và cấp chứng chỉ có mã QR.",
-    dcNav: "Kết luận và chứng chỉ", dcEmpty: "Chưa có bài nào chờ kết luận.", dcScore: "Điểm", dcThreshold: "Ngưỡng đạt", dcProposed: "Đề xuất", dcSigned: "Đã ký", dcSign: "Ký kết luận", dcSigning: "Đang ký…", dcFail: "Không đạt", dcWaitRaters: "Chờ giám khảo chấm xong", dcWaitThird: "Chờ giám khảo phân xử", dcCriticalFail: "Vi phạm điều kiện loại",
+    dcNav: "Ký kết quả", dcEmpty: "Chưa có bài nào chờ kết luận.", dcScore: "Điểm", dcThreshold: "Ngưỡng đạt", dcProposed: "Đề xuất", dcSigned: "Đã ký", dcSign: "Ký kết luận", dcSigning: "Đang ký…", dcFail: "Không đạt", dcWaitRaters: "Chờ giám khảo chấm xong", dcWaitThird: "Chờ giám khảo phân xử", dcCriticalFail: "Vi phạm điều kiện loại",
     noAccessTitle: "Tài khoản chưa có quyền vào khu vực này", noAccessText: "Vui lòng liên hệ quản trị viên AIVAC để được cấp vai trò phù hợp.",
     ovTitle: "Tổng quan ngân hàng câu hỏi lý thuyết", ovLead: "So với Blueprint lý thuyết: mỗi khung cần 130 câu cho một đề (42 Dễ / 50 Trung bình / 38 Khó; L1 50 câu, L2–L5 mỗi cấp 20 câu).",
     population: "Khung", blueprint: "Blueprint", haveNeed: "Đã có / cần", easy: "Dễ", medium: "Trung bình", hard: "Khó", readyActive: "Sẵn sàng thi (ACTIVE)", none: "chưa có",
@@ -314,7 +316,7 @@ const vi = {
     fmMeta: "{n} câu · {m} phút · ma trận {s}", fmReady: "Câu đã duyệt sẵn sàng: {have}/{total}", fmCode: "Mã đề", fmCount: "Số câu", fmActions: "Thao tác",
     fmSubmit: "Gửi duyệt", fmApprove: "Ký duyệt", fmReject: "Không duyệt", fmSeal: "Niêm phong", fmRejectReason: "Lý do không duyệt",
     fmAssemble: "Lắp đề tự động", fmAssembling: "Đang lắp đề…", fmAssembled: "Đã lắp {n}/{total} câu ({state}).", fmFull: "đủ", fmShort: "thiếu câu, xem bảng ô ma trận", fmLetter: "Mã đề",
-    usTitle: "Người dùng và vai trò", usLead: "Tích vào ô để giao vai trò. Câu hỏi muốn lên trạng thái dùng thi phải qua đủ các vai trò thẩm định (chuyên môn, đo lường, công bằng, tiếp cận, bản dịch, bảo mật) và Hội đồng thi; người soạn không được tự duyệt.",
+    usSearch: "Tìm tên hoặc email (tìm trong mọi tài khoản)", usShow: "Hiển thị", usStaff: "Người có vai trò", usAll: "Mọi tài khoản", pqSearch: "Tìm tên thí sinh hoặc mã bài thi", usTitle: "Người dùng và vai trò", usLead: "Tích vào ô để giao vai trò. Câu hỏi muốn lên trạng thái dùng thi phải qua đủ các vai trò thẩm định (chuyên môn, đo lường, công bằng, tiếp cận, bản dịch, bảo mật) và Hội đồng thi; người soạn không được tự duyệt.",
     usUser: "Người dùng", usYou: "bạn", usFor: "{role} cho {email}", usAudit: "Mỗi lần tích hoặc bỏ tích được ghi lại kèm người thực hiện và thời gian. Không ai tự cấp được vai trò quyền cao cho chính mình.",
     usInvite: "Mời người mới", usLabel: "Chức danh / ban (không bắt buộc)", usLabelPh: "Ví dụ: Ban thẩm định chuyên môn", usRolesOnSignup: "Vai trò sẽ được cấp khi người này đăng ký",
     usInviting: "Đang mời…", usSendInvite: "Gửi lời mời", usInvites: "Lời mời", usNoInvites: "Chưa có lời mời nào.", usRoles: "Vai trò",

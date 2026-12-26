@@ -1,6 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import { useT } from "@/i18n/client";
+import { SlowNote } from "@/components/slow-note";
 import { startAction } from "./actions";
 
 type Pop = { code: string; main: string; sub: string };
@@ -29,6 +30,7 @@ export function StartForm({ populations }: { populations: Pop[] }) {
       </label>
       {state?.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{state.error}</p>}
       <button className="btn" disabled={pending}>{pending ? t("exam.preparing") : t("exam.start")}</button>
+      <SlowNote active={pending}>{t("room.queue")}</SlowNote>
     </form>
   );
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { itemCounts } from "@/lib/bank/coverage";
 import { createUserClient } from "@/lib/supabase/server";
 import { PIPELINE, STAGES } from "@/lib/review/stages";
 import { getT } from "@/i18n/server";
@@ -19,10 +20,9 @@ export default async function ReviewQueue({ searchParams }: { searchParams: Prom
   const page = Math.max(1, Number(sp.p) || 1);
   const supabase = await createUserClient();
 
-  // Counts per stage (only rows this user may see under RLS).
-  const { data: all } = await supabase.from("items").select("status,population_framework_code").limit(10000);
+  const all = await itemCounts();
   const counts = new Map<string, number>();
-  for (const r of all ?? []) if (!sp.f || r.population_framework_code === sp.f) counts.set(r.status, (counts.get(r.status) ?? 0) + 1);
+  for (const r of all) if (!sp.f || r.population === sp.f) counts.set(r.status, (counts.get(r.status) ?? 0) + r.n);
 
   let q = supabase.from("items")
     .select("item_code,population_framework_code,competency_code,target_level,difficulty_class,item_kind,stem,updated_at", { count: "exact" })

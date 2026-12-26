@@ -2,9 +2,8 @@
 import { revalidatePath } from "next/cache";
 import { requireRole } from "@/lib/auth";
 import { getT } from "@/i18n/server";
+import { rpcError, UUID, type ActionResult } from "@/lib/rpc-error";
 import { createUserClient } from "@/lib/supabase/server";
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function scoreAction(assignmentId: string, levels: Record<string, string>, critical: boolean, rationale: string) {
   await requireRole(["RATER", "CHIEF_RATER", "MODERATOR"]);
@@ -42,6 +41,19 @@ export async function scoreFreeAction(assignmentId: string, points: Record<strin
   return { ok: true, message: t("adm.rtSaved", { mod: modText }) };
 }
 
+export type Draft = { levels?: Record<string, string>; points?: Record<string, string>; critical?: boolean; rationale?: string };
+
+/** Autosave of unfinished marks; only the assigned rater can read them back. */
+export async function saveDraftAction(assignmentId: string, draft: Draft): Promise<{ savedAt?: string; error?: string }> {
+  await requireRole(["RATER", "CHIEF_RATER", "MODERATOR"]);
+  const { t } = await getT();
+  if (!UUID.test(assignmentId)) return { error: t("adm.err.BAD_PARAM") };
+  const supabase = await createUserClient();
+  const { data, error } = await supabase.rpc("app_rater_draft_save", { p_assignment_id: assignmentId, p_draft: draft });
+  if (error) return { error: rpcError(t, error) };
+  return { savedAt: (data as { saved_at: string }).saved_at };
+}
+
 export async function signDecisionAction(sessionId: string, fingerprint: string | null) {
   await requireRole(["EXAM_BOARD"]);
   const { t } = await getT();
@@ -52,9 +64,24 @@ export async function signDecisionAction(sessionId: string, fingerprint: string 
   if (error) {
     if (error.message.includes("SCORE_CHANGED")) { revalidatePath("/quan-tri/ket-luan"); return { error: t("ops.dcScoreChanged") }; }
     if (error.message.includes("MISSING_TASKS")) return { error: t("ops.dcIncomplete") };
-    return { error: error.message };
+    return { error: rpcError(t, error) };
   }
-  revalidatePath("/quan-tri/ket-luan");
+  // No revalidation here: the row would leave the list at once and take the answer below with it.
   const r = data as { status?: string; credential_status?: string } | null;
   return { ok: true, status: r?.status ?? null, credential: r?.credential_status ?? null };
+}
+
+/** Send one finished marking back to its rater. Existing signatures on the paper are cleared by the database. */
+export async function returnRatingAction(f: FormData): Promise<ActionResult> {
+  await requireRole(["EXAM_BOARD", "CHIEF_RATER"]);
+  const { t } = await getT();
+  const id = String(f.get("session_id") ?? "");
+  const [seq, pass] = String(f.get("pick") ?? "").split(":");
+  if (!UUID.test(id) || !/^\d*$/.test(seq) || !/^[123]$/.test(pass ?? "")) return { error: t("adm.err.BAD_PARAM") };
+  const supabase = await createUserClient();
+  const { error } = await supabase.rpc("app_rating_return", {
+    p_session_id: id, p_seq: seq ? Number(seq) : null, p_pass: Number(pass), p_reason: String(f.get("reason") ?? "").trim(),
+  });
+  if (error) return { error: rpcError(t, error) };
+  return { ok: t("bd.retOk") };
 }

@@ -10,20 +10,20 @@ export default function Page() {
   const email = useSearchParams().get("email") ?? "";
   if (state?.sent)
     return (
-      <div className="card mx-auto max-w-sm space-y-3">
-        <h1 className="text-xl font-semibold">{t("auth.checkEmail")}</h1>
+      <div className="space-y-4">
+        <h1 className="auth-title">{t("auth.checkEmail")}</h1>
         <p className="text-sm text-slate-600">{t("acct.resetSent")}</p>
         <p className="text-sm text-slate-500">{t("acct.tipSpam")}</p>
-        <a href="/dang-nhap" className="btn w-full justify-center">{t("auth.toLogin")}</a>
+        <a href="/dang-nhap" className="btn auth-btn">{t("auth.toLogin")}</a>
       </div>
     );
   return (
-    <form action={action} className="card mx-auto max-w-sm space-y-4">
-      <h1 className="text-xl font-semibold">{t("acct.forgotTitle")}</h1>
+    <form action={action} className="space-y-5">
+      <h1 className="auth-title">{t("acct.forgotTitle")}</h1>
       <p className="text-sm text-slate-500">{t("acct.forgotLead")}</p>
-      <label className="block text-sm">{t("auth.email")}<input name="email" type="email" required defaultValue={email} className="input mt-1" autoComplete="email" /></label>
+      <label className="auth-label">{t("auth.email")}<input name="email" type="email" required defaultValue={email} className="input auth-input" autoComplete="email" /></label>
       {state?.error && <p className="text-sm text-red-600">{state.error}</p>}
-      <button className="btn w-full justify-center" disabled={pending}>{t("acct.sendReset")}</button>
+      <button className="btn auth-btn" disabled={pending}>{t("acct.sendReset")}</button>
       <p className="text-center text-sm"><a href="/dang-nhap" className="text-[var(--brand)] underline">{t("auth.toLogin")}</a></p>
     </form>
   );

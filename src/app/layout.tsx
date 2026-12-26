@@ -5,6 +5,8 @@ import "./globals.css";
 import { getSessionUser, hasAnyRole, STAFF_ROLES } from "@/lib/auth";
 import { signOut } from "@/app/dang-nhap/actions";
 import { I18nProvider } from "@/i18n/client";
+import { BASE_SECTIONS, pickSections } from "@/i18n/sections";
+import { PageErrorBoundary } from "@/components/page-error";
 import { getT } from "@/i18n/server";
 import { LangSwitch } from "./lang-switch";
 import { Logo, SiteHeader } from "./site-header";
@@ -23,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale}>
       <body className={font.className}>
-        <I18nProvider locale={locale} messages={messages}>
+        <I18nProvider locale={locale} messages={pickSections(messages, BASE_SECTIONS)}>
           <SiteHeader
             menuLabel={t("nav.menu")}
             items={[
@@ -31,28 +33,23 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               { href: "/khung-quoc-te", label: t("site.navIntl") },
               { href: "/tin-tuc", label: t("site.navNews") },
               { href: "/thi", label: t("nav.theory") },
-              ...(user ? [
-                { href: "/thuc-hanh", label: t("prac.nav") },
+              ...(user ? [{ href: "/thuc-hanh", label: t("prac.nav") }] : []),
+              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
+            ]}
+            account={user ? {
+              email: user.email ?? "",
+              menuLabel: t("acct.menu"), signedInLabel: t("acct.signedInAs"), logoutLabel: t("nav.logout"), logout: signOut,
+              items: [
                 { href: "/ho-so", label: t("profile.nav") },
                 { href: "/ket-qua", label: t("nav.results") },
                 { href: "/chung-chi", label: t("cred.nav") },
-              ] : []),
-              ...(hasAnyRole(user, STAFF_ROLES) ? [{ href: "/quan-tri", label: t("nav.admin"), strong: true }] : []),
-            ]}
-            right={<>
-              <LangSwitch locale={locale} label={t("nav.language")} />
-              {user ? (
-                <form action={signOut} className="flex items-center gap-3">
-                  <span className="hidden text-white/70 lg:inline">{user.email}</span>
-                  <button className="rounded-full border border-white/40 px-4 py-1.5 text-sm font-medium hover:bg-white/15">{t("nav.logout")}</button>
-                </form>
-              ) : (
-                <Link href="/dang-nhap" className="rounded-full border border-white/40 px-4 py-1.5 font-medium hover:bg-white/15">{t("nav.login")}</Link>
-              )}
-              <Link href="/dang-ky-thi" className="rounded-full bg-white px-4 py-1.5 font-semibold text-[var(--blue)] hover:bg-[var(--sky)]">{t("book.nav")}</Link>
-            </>}
+              ],
+            } : null}
+            login={{ href: "/dang-nhap", label: t("nav.login") }}
+            cta={{ href: "/dang-ky-thi", label: t("book.nav") }}
+            lang={<LangSwitch locale={locale} label={t("nav.language")} />}
           />
-          <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+          <main className="mx-auto max-w-6xl px-4 py-8"><PageErrorBoundary>{children}</PageErrorBoundary></main>
           <footer className="mt-16 bg-[var(--ink)] text-white/70">
             <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4">
               <div className="space-y-3">
