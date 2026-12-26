@@ -4,6 +4,7 @@ import siteVi from "./site.vi";
 import tlVi from "./tl.vi";
 import opsVi from "./ops.vi";
 import deskVi from "./desk.vi";
+import roomVi from "./room.vi";
 
 const vi = {
   ...accountVi,
@@ -12,6 +13,7 @@ const vi = {
   ...tlVi,
   ...opsVi,
   ...deskVi,
+  ...roomVi,
   meta: { title: "AIVAC · Khung năng lực AI và chứng chỉ", description: "Hệ thống đánh giá và chứng chỉ năng lực AI theo khung V-THRIVE 1.2 (USAII) — AIVAC Việt Nam" },
   nav: { framework: "Khung năng lực", theory: "Thi lý thuyết", results: "Kết quả của tôi", admin: "Quản trị", login: "Đăng nhập", logout: "Đăng xuất", language: "Ngôn ngữ", menu: "Mở menu" },
   footer: "AIVAC Việt Nam · Khung V-THRIVE 1.2 của Viện Trí tuệ nhân tạo Hoa Kỳ (USAII)",
@@ -66,6 +68,13 @@ const vi = {
       NOT_AUTHENTICATED: "Vui lòng đăng nhập lại.", UNKNOWN_POPULATION: "Khung đối tượng không hợp lệ.", NO_THEORY_BLUEPRINT: "Khung này chưa có ma trận đề lý thuyết.",
       NO_APPROVED_FORM: "Chưa có đề thi đã niêm phong cho khung này. Hội đồng thi đang chuẩn bị đề.", NOT_FOUND: "Không tìm thấy bài thi.", SESSION_CLOSED: "Bài thi đã kết thúc.",
       TIME_UP: "Đã hết giờ làm bài.", ITEM_NOT_IN_SESSION: "Câu hỏi không thuộc bài thi này.", BAD_ANSWER_FORMAT: "Định dạng câu trả lời không hợp lệ.", UNKNOWN_OPTION: "Lựa chọn không hợp lệ.",
+      NO_BOOKING: "Bạn chưa có đơn đăng ký thi chính thức cho nhóm này.", PAYMENT_REQUIRED: "Đơn đăng ký chưa được xác nhận đóng phí. Hãy hoàn tất thanh toán hoặc hỏi bàn check-in.",
+      NOT_EXAM_DAY: "Hôm nay chưa phải ngày thi ghi trên phiếu dự thi.", TOO_EARLY: "Chưa đến giờ check-in của ca thi.", SLOT_ENDED: "Ca thi của bạn đã kết thúc. Hãy liên hệ cán bộ tại điểm thi.",
+      CHECKIN_REQUIRED: "Bạn cần check-in với cán bộ tại bàn trước khi vào thi.", PRIVACY_CONSENT_REQUIRED: "Đơn đăng ký chưa có đồng ý xử lý dữ liệu cá nhân. Hãy báo cán bộ tại bàn.",
+      BIRTH_DATE_REQUIRED: "Hồ sơ của bạn chưa có họ tên hoặc ngày sinh. Hãy bổ sung ở trang Hồ sơ rồi quay lại.", GUARDIAN_CONSENT_REQUIRED: "Bạn chưa đủ 18 tuổi nên cần cha mẹ hoặc người giám hộ đồng ý trước khi vào thi.",
+      GUARDIAN_DETAILS_REQUIRED: "Hãy điền đủ họ tên, quan hệ và số điện thoại đúng của người giám hộ.", OFFICIAL_ALREADY_TAKEN: "Đơn đăng ký này đã dùng cho một bài thi. Muốn thi lại, bạn đăng ký lượt mới.",
+      NO_OFFICIAL_FORM: "Chưa có đề chính thức được duyệt cho nhóm này. Hãy báo cán bộ tại điểm thi.", OFFICIAL_IN_PROGRESS: "Bạn đang có bài thi chính thức chưa nộp. Hãy hoàn thành bài đó trước.",
+      TRIAL_CLOSED: "Đợt thi thử này không mở.", WRONG_ACCESS_CODE: "Mã vào đợt thi không đúng.", TRIAL_ATTEMPTS_USED: "Bạn đã dùng hết số lần thi của đợt này.",
       ALREADY_SUBMITTED: "Bài thi đã được nộp.", FORBIDDEN: "Bạn không có quyền với bài thi này.",
       NOT_READY: "Chức năng thi đang được hoàn thiện ở phía cơ sở dữ liệu. Vui lòng quay lại sau.", OTHER: "Có lỗi xảy ra: {msg}",
     },
